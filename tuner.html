@@ -156,11 +156,25 @@
   .notes { letter-spacing: .32em; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pill > svg { margin-left: auto; flex: none; width: 18px; height: 18px; color: var(--muted); }
   /* The landscape fills whatever height is left under the tools, edge to edge: a river winds down from the valley */
-  .scene { position: relative; flex: 1; min-height: 128px; margin: 14px calc(-1 * max(18px, env(safe-area-inset-left, 0px))) calc(-24px - env(safe-area-inset-bottom, 0px)); overflow: hidden; pointer-events: none; }
-  .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scene { position: relative; flex: 1; min-height: 128px; margin: 14px calc(-1 * max(18px, env(safe-area-inset-left, 0px))) calc(-24px - env(safe-area-inset-bottom, 0px)); z-index: -1; clip-path: inset(-100vh 0 0 0); pointer-events: none; }
+  .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .drift { animation: drift 22s ease-in-out infinite alternate; }
   @keyframes drift { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
   @media (prefers-reduced-motion: reduce) { .drift { animation: none; } }
+  /* Opening story: the valley and sun rise, the river flows down to you, then the title, instruments and tools drift in */
+  #home.story { animation: none; }
+  #home.story .scene { animation: valley-in 1.8s cubic-bezier(.2, .7, .2, 1) both; }
+  #home.story .sunrise { animation: sun-up 2.6s cubic-bezier(.25, .6, .25, 1) both; }
+  #home.story .flow-in { transform-box: fill-box; transform-origin: top; animation: flow-in 2.2s ease-in-out .9s both; }
+  #home.story .ripples { animation: fade-in 1.4s ease 2.6s both; }
+  #home.story .ridge { animation: fade-in 2s ease .5s both; }
+  #home.story .home-head, #home.story > .tag { animation: fade-up 1.3s ease 2.1s both; }
+  #home.story .carousel, #home.story .dots { animation: fade-up 1.4s ease 2.5s both; }
+  #home.story .pill, #home.story .tools { animation: fade-up 1.4s ease 2.9s both; }
+  @keyframes valley-in { from { opacity: 0; transform: translateY(36px); } }
+  @keyframes sun-up { from { opacity: 0; transform: translateY(34px); } }
+  @keyframes flow-in { from { transform: scaleY(0); } }
+  @keyframes fade-in { from { opacity: 0; } }
   .ripples { position: absolute; inset: 0; pointer-events: none; }
   .ripples i { position: absolute; left: -9px; top: -1.5px; width: 18px; height: 3px; border-radius: 50%; background: var(--flow); box-shadow: 0 0 6px var(--flow); will-change: transform, opacity; opacity: 0; }
 
@@ -369,20 +383,21 @@
     <div class="scene" aria-hidden="true">
       <svg viewBox="0 70 400 172" preserveAspectRatio="xMidYMax slice">
         <defs>
-          <radialGradient id="sunGlow"><stop offset="0" style="stop-color: var(--sun-glow)"/><stop offset="1" style="stop-color: var(--sun-glow); stop-opacity: 0"/></radialGradient>
+          <radialGradient id="sunGlow"><stop offset="0" style="stop-color: var(--sun-glow)"/><stop offset=".35" style="stop-color: var(--sun-glow); stop-opacity: .45"/><stop offset="1" style="stop-color: var(--sun-glow); stop-opacity: 0"/></radialGradient>
           <linearGradient id="riverFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--sun)"/><stop offset=".3" style="stop-color: var(--sun); stop-opacity: .55"/><stop offset=".65" style="stop-color: var(--river)"/><stop offset="1" style="stop-color: var(--river)"/></linearGradient>
+          <mask id="riverReveal"><rect class="flow-in" x="0" y="150" width="400" height="100" fill="#fff"/></mask>
           <linearGradient id="bankFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--near)"/><stop offset="1" style="stop-color: var(--bank)"/></linearGradient>
         </defs>
-        <circle cx="200" cy="126" r="96" fill="url(#sunGlow)"/>
-        <circle cx="200" cy="126" r="22" style="fill: var(--sun)"/>
+        <g class="sunrise"><ellipse cx="200" cy="126" rx="330" ry="230" fill="url(#sunGlow)"/>
+        <circle cx="200" cy="126" r="22" style="fill: var(--sun)"/></g>
         <path d="M0 128 L44 100 L86 116 L128 90 L166 120 L200 132 L236 118 L276 92 L318 114 L356 96 L400 110 V160 H0Z" style="fill: var(--far)"/>
         <path d="M0 98 C60 118 110 126 160 122 S300 112 400 126" fill="none" style="stroke: var(--mist)" stroke-width="14"/>
         <path d="M0 144 L42 124 L96 140 L146 122 L190 146 L226 140 L270 126 L324 144 L366 128 L400 138 V160 H0Z" style="fill: var(--mid)"/>
         <path d="M0 156 C80 146 150 150 210 154 S330 148 400 154 V160 H0Z" style="fill: var(--near)"/>
         <rect x="0" y="155" width="400" height="90" fill="url(#bankFill)"/>
         <!-- the river leaves the valley under the sun and winds toward you, widening as it comes -->
-        <path d="M190 156H210C214 162 196 166 204 172C214 180 248 184 236 194C226 203 256 206 262 212C276 222 300 232 340 244H60C100 232 120 222 136 212C150 206 176 202 168 194C158 184 178 178 184 172C190 166 182 162 190 156Z" fill="url(#riverFill)"/>
-        <path d="M184 172C178 178 158 184 168 194C176 202 150 206 136 212C120 222 100 232 60 244M204 172C214 180 248 184 236 194C226 203 256 206 262 212C276 222 300 232 340 244" fill="none" style="stroke: var(--mist)" stroke-width="1.4"/>
+        <g mask="url(#riverReveal)"><path d="M190 156H210C214 162 196 166 204 172C214 180 248 184 236 194C226 203 256 206 262 212C276 222 300 232 340 244H60C100 232 120 222 136 212C150 206 176 202 168 194C158 184 178 178 184 172C190 166 182 162 190 156Z" fill="url(#riverFill)"/>
+        <path d="M184 172C178 178 158 184 168 194C176 202 150 206 136 212C120 222 100 232 60 244M204 172C214 180 248 184 236 194C226 203 256 206 262 212C276 222 300 232 340 244" fill="none" style="stroke: var(--mist)" stroke-width="1.4"/></g>
         <path id="riverLine" d="M200 157C204 163 190 167 196 173C204 181 226 185 214 195C204 204 214 209 222 214C232 224 214 232 226 244" fill="none"/>
         <g class="drift"><path d="M-20 160C70 152 150 162 230 157S370 152 420 158" fill="none" style="stroke: var(--mist)" stroke-width="9"/>
           <path d="M-20 188C90 182 170 192 250 186S380 182 420 188" fill="none" style="stroke: var(--mist)" stroke-width="12" opacity=".6"/></g>
@@ -1626,7 +1641,7 @@ $('perks').innerHTML = [[ICON.wave, `${INSTRUMENTS.length} instruments and ${Obj
   .map(([icon, text]) => `<li><span class="ico">${icon}</span>${text}</li>`).join('');
 function finishWelcome() {
   onboarded = true; save();
-  $('welcome').hidden = true; $('home').hidden = false; requestAnimationFrame(startRipples);
+  $('welcome').hidden = true; $('home').hidden = false; tellStory(); requestAnimationFrame(startRipples);
   centerOn(inst, false);
 }
 $('allowMic').onclick = async () => {
@@ -1669,11 +1684,17 @@ function endIntro() {
   if (!intro.isConnected || intro.classList.contains('done')) return;
   intro.classList.add('done');
   const first = document.querySelector('.screen:not([hidden])');
-  first.style.animation = 'none'; void first.offsetHeight; first.style.animation = ''; // replay its glide-in
+  if (first.id === 'home') tellStory();
+  else { first.style.animation = 'none'; void first.offsetHeight; first.style.animation = ''; } // replay its glide-in
   setTimeout(() => intro.remove(), 1000);
 }
-// Once, on first launch. Later, Android opens on its snapshot of the last screen (home): an intro after it flashed
-if (onboarded || matchMedia('(prefers-reduced-motion: reduce)').matches) intro.remove();
+// Removed once told, so coming back from the tuner doesn't replay it
+function tellStory() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $('home').classList.add('story'); setTimeout(() => $('home').classList.remove('story'), 4400);
+}
+// Every cold start; a warm start resumes the page, so it never replays
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) intro.remove();
 else { setTimeout(endIntro, 2600); intro.addEventListener('click', endIntro); }
 </script>
 </body>
