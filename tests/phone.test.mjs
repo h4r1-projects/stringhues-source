@@ -14,7 +14,7 @@ const grab = re => { const m = src.match(re); assert(m, `code block not found: $
 const app = new Function('performance', 'clock', `
   ${grab(/const NAMES[\s\S]*?\nconst NOTE_RE.*\n/)}${grab(/const midiOf[\s\S]*?function foldOctave[\s\S]*?\n}\n/)}
   const DIAL_DEG = 110, inTuneCents = () => fine ? 2 : 5, el = { classList: { add() {}, remove() {} }, dataset: {}, style: { setProperty() {} } }, $ = () => el;
-  let mode = 'auto', sel = 0, tuned = new Set(), recent = [], hold = 0, silent = 0, smoothed = -Infinity, noteRef = -Infinity, stream = true, a4 = 440, fine = false;
+  let mode = 'auto', sel = 0, tuned = new Set(), recent = [], wobble = [], hold = 0, silent = 0, smoothed = -Infinity, noteRef = -Infinity, stream = true, a4 = 440, fine = false;
   let sensitivity = 'Normal', armed = true, chimeUntil = 0, needleTarget = 0, needleNow = 0, arcFull = false, color = '', locks = 0;
   const shown = {}, put = (id, html) => { shown[id] = html; if (id === 'note') shown.at = clock(); }, setColor = c => { color = c; }, renderStrings = () => {};
   const lockIn = () => { if (armed) { armed = false; locks++; } };
@@ -47,6 +47,7 @@ function replay(file) {
   // after the attack skip (all clean on this recording); a frame shows the wrong string if its highlighted string differs while that note rings.
   const pluckList = name => { const out = []; for (const s of steps[name]) if (s.pluck > -Infinity && s.pluck !== out.at(-1)?.t) out.push({ t: s.pluck, first: [] });
     for (const p of out) { p.first = steps[name].filter(s => s.pluck === p.t && s.f > 0 && s.t - p.t >= 80).slice(0, 5).map(s => midi(s.f)); p.end = steps[name].filter(s => s.pluck === p.t).at(-1).t; } return out.filter(p => p.first.length === 5); };
+  if (!steps.step3) return { report: {}, steps, frames };
   const plucks = pluckList('step3');
   // The string played is the highest one that 5+ of the pluck's readings land on: a second string still ringing only ever
   // adds readings below it (the pair's shared period), so the highest is the one just plucked
@@ -77,10 +78,15 @@ function replay(file) {
     'step4 times the screen went back to Listening while a string rang': steps.step4.filter((s, i, a) => i && !noteShown(s) && noteShown(a[i - 1]) && a.slice(i, i + 20).some(x => x.f > 0)).length,
     'in-tune ticks over the session': frames.at(-1).locks,
   };
-  return report;
+  return { report, steps, frames };
 }
 
-const report = replay('./phone-session.json'), report2 = replay('./phone-session-2.json');
+const { report } = replay('./phone-session.json'), { report: report2 } = replay('./phone-session-2.json');
+// Session 3: singing held notes at a phone on a table, no guitar. Share of the time a note was on screen
+const sung = replay('./phone-session-3.json').steps.sing, onScreen = sung.filter(s => s.note && s.note !== '–' && !/Play|Listening/.test(s.state)).length;
+report['singing: frames with a note on screen'] = `${onScreen} of ${sung.length}`;
+report['singing: frames shown in tune'] = sung.filter(s => s.green).length;
+report['singing: fresh readings shown'] = sung.filter(s => s.fresh && s.note && !/Play|Listening/.test(s.state)).length;
 for (const [k, v] of Object.entries(report)) console.log(`phone ${k.padEnd(62)} ${v}`);
 for (const [k, v] of Object.entries(report2)) console.log(`phone 2 ${k.padEnd(60)} ${v}`);
 export { report, report2 };
@@ -101,4 +107,6 @@ assert(report2['step2 needle reversals'] <= 10, 'session 2: needle swings across
 assert(num(report2['step3 shown frames on the wrong string']) <= 50 && report2['step3 highlighted-string changes'] <= 24, 'session 2: string changes read as another string');
 assert(report2['step3 needle reversals'] <= 28 && report2['step4 needle reversals (peg turn)'] <= 13, 'session 2: needle unsteady while tuning');
 assert(report2['step2 ms from pluck to a note (median)'] <= 200 && report2['step3 ms from pluck to a note (median)'] <= 200, 'session 2: too slow to show a plucked note');
+// Singing: before the vibrato check 607 fresh readings reached the needle. Pitch alone can't reject a voice entirely
+assert(report['singing: fresh readings shown'] <= 350 && report['singing: frames shown in tune'] === 0, 'singing moves the needle or turns it green');
 console.log('phone session replay passes');

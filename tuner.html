@@ -602,7 +602,7 @@ let tuning = TUNINGS[inst][saved.tuning] ? saved.tuning : firstTuning(inst);
 let a4 = Number.isInteger(saved.a4) && saved.a4 >= 415 && saved.a4 <= 466 ? saved.a4 : 440;
 let fine = saved.fine === true, sensitivity = SENSITIVITY[saved.sensitivity] ? saved.sensitivity : 'Normal';
 let onboarded = saved.onboarded === true, headView = saved.headView !== false, lefty = saved.lefty === true;
-let mode = 'auto', sel = 0, strings = [], tuned = new Set(), draft = [], nextUp = -1, haptics = saved.haptics !== false, chimeOn = saved.chime !== false, recent = [];
+let mode = 'auto', sel = 0, strings = [], tuned = new Set(), draft = [], nextUp = -1, haptics = saved.haptics !== false, chimeOn = saved.chime !== false, recent = [], wobble = [];
 let hold = 0, silent = 0, smoothed = -Infinity, noteRef = -Infinity, ctx, stream = null, raf = 0, wakeLock = null, chordRoot = 'C';
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ inst, tuning, custom, haptics, chime: chimeOn, a4, fine, sensitivity, onboarded, headView, lefty, bpm: metro.bpm, earBest: ear.best, changeBest: changes.best })); } catch {} };
 const hzOf = m => a4 * 2 ** ((m - 69) / 12);
@@ -900,20 +900,34 @@ function idle() {
   if (!stream) { needleNow = 0; $('needle').style.transform = 'rotate(0deg)'; }
 }
 
+// How far [ms, midi] readings swing around their straight-line trend: a peg turn is a trend, vibrato is a swing
+const swing = ps => {
+  const n = ps.length, mt = ps.reduce((a, p) => a + p[0], 0) / n, mm = ps.reduce((a, p) => a + p[1], 0) / n;
+  const b = ps.reduce((a, p) => a + (p[0] - mt) * (p[1] - mm), 0) / (ps.reduce((a, p) => a + (p[0] - mt) ** 2, 0) || 1);
+  const res = ps.map(p => p[1] - mm - b * (p[0] - mt));
+  return Math.max(...res) - Math.min(...res);
+};
+
 function show(freq) {
-  if (freq < 0) { hold = 0; recent = []; if (++silent === 40) idle(); return; }
+  if (freq < 0) { hold = 0; recent = []; wobble = []; if (++silent === 40) idle(); return; }
   let r = 69 + 12 * Math.log2(freq / a4);
   // With the last string still ringing, the pair reads as their shared period: the note being played ÷2, ÷3, ÷4 (or ×2).
   // Fold those back onto that note (seen on a phone: a D3 read as D1 while A2 rang, tests/phone.test.mjs)
   for (const d of [12, 19.02, 24, -12]) if (Math.abs(r + d - noteRef) < 0.3) { r += d; break; }
   // Median of the last 5 readings throws out glitches from noise, pick attack and sympathetic strings
   recent = [...recent.slice(-4), r];
+  const now = performance.now();
+  wobble = [...wobble.filter(p => p[0] > now - 300), [now, r]];
   // Show nothing new until the last 5 readings agree within 16 cents. A ringing string does that most of the time;
   // speech and a dying or damped string's last readings mostly don't, so the needle holds still instead of chasing them,
   // and readings that keep disagreeing count as silence: the screen goes back to "Listening…" rather than guess.
   // Waiting for the first 5 after a pluck doesn't count, or fast re-plucking while tuning would clear the screen
   if (recent.length < 5) return;
   if (Math.max(...recent) - Math.min(...recent) > 0.16) { if (++silent === 40) idle(); return; }
+  // An open string holds its pitch; a held sung note wavers 5-6 times a second. Readings swinging more than 30 cents
+  // around their trend over 300 ms are a voice, not a string: hold the needle the same way (on a phone, this caught
+  // half of a sung recording's readings and 1-2% of ringing strings' and 12% of a peg turn's; tests/phone.test.mjs)
+  if (wobble.length >= 8 && swing(wobble) > 0.3) { if (++silent === 40) idle(); return; }
   silent = 0;
   let m = [...recent].sort((x, y) => x - y)[2];
   if (mode !== 'chromatic') m = foldOctave(m, mode === 'manual' ? [strings[sel].midi] : strings.map(s => s.midi));
@@ -979,7 +993,7 @@ if (worker) {
 let lastRms = 0, prevRms = 0, attackUntil = 0, pluckAt = -Infinity, readAt = 0;
 function onReading({ f, rms }) {
   const now = performance.now();
-  if (rms > SENSITIVITY[sensitivity][0] && rms > Math.min(lastRms, prevRms) * 2.5 && now > chimeUntil && now >= attackUntil) { attackUntil = now + 80; pluckAt = readAt; armed = true; recent = []; noteRef = -Infinity; } // the new note may not be the last one // a new pluck, unless one is already being skipped (its onset can jump twice)
+  if (rms > SENSITIVITY[sensitivity][0] && rms > Math.min(lastRms, prevRms) * 2.5 && now > chimeUntil && now >= attackUntil) { attackUntil = now + 80; pluckAt = readAt; armed = true; recent = []; wobble = []; noteRef = -Infinity; } // the new note may not be the last one // a new pluck, unless one is already being skipped (its onset can jump twice)
   prevRms = lastRms; lastRms = rms;
   if (now >= attackUntil && f < 1200) show(f); // nothing we tune sits above 1.2 kHz; the chime does
 }
