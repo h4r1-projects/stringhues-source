@@ -1,0 +1,16 @@
+# Dependencies and generated copies (npm install / npm run sync rebuild them)
+node_modules/
+www/
+
+# Release signing secrets: never commit (android/.gitignore also lists them)
+keystore.properties
+*.jks
+*.keystore
+
+# Build outputs and backups
+*.apk
+*.aab
+tunerrific.zip
+
+# Local tool state, not part of the app
+.DS_Store

@@ -1,0 +1,1418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b16" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef1f8" media="(prefers-color-scheme: light)">
+<title>Tunerrific</title>
+<style>
+  /* Change these to restyle the whole app */
+  :root {
+    /* Surfaces */
+    --navy: #070b16;                         /* page background */
+    --bg-top: #0a1022; --bg-bottom: #05070f; /* background gradient */
+    --aura-1: rgba(155, 140, 255, .20);       /* glow, top right */
+    --aura-2: rgba(79, 179, 255, .12);      /* glow, bottom left */
+    --aura-3: rgba(60, 70, 160, .18);         /* glow, centre */
+    --glass: rgba(150, 170, 230, .08);      /* translucent glass */
+    --glass-hi: rgba(170, 185, 240, .15);   /* glass top-left sheen */
+    --glass-lo: rgba(150, 170, 230, .03);    /* glass bottom-right */
+    --edge: rgba(180, 195, 240, .16);       /* glass border */
+    --shine: rgba(255, 255, 255, .22);      /* glass top highlight */
+    --shadow: rgba(0, 0, 0, .4);            /* drop shadows */
+    --chip: rgba(155, 140, 255, .24);         /* pressed chips, switch tracks */
+    --sheet-1: rgba(60, 64, 130, .62); --sheet-2: rgba(12, 14, 34, .93); /* bottom sheets */
+    --scrim: rgba(2, 3, 10, .6);            /* dims the page behind a sheet */
+    --dial-1: rgba(150, 160, 255, .14); --dial-2: rgba(20, 24, 60, .10); /* tuner dial glass */
+    /* Text */
+    --text: #eef2ff;
+    --muted: rgba(220, 226, 255, .72);
+    --faint: rgba(220, 226, 255, .36);
+    --needle: #f4f6ff;
+    --note-shadow: rgba(0, 0, 0, .5);
+    /* Roles */
+    --accent: #9b8cff;                       /* brand and controls: buttons, chips, switches */
+    --on-accent: #120d33;                    /* text on the accent */
+    --accent-2: #c08cff;                     /* secondary accent: icon tiles, chord dots, first beat */
+    --idle: #c9d3ea;                         /* dial while listening */
+    --tuned: #34e39a;                        /* in tune, and only in tune */
+    --flat: #ffb547;                         /* too low */
+    --sharp: #4fb3ff;                        /* too high */
+    --on-state: #07101f;                     /* text on a lit string */
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  /* Midnight Signal light: follows the phone's light/dark setting */
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --navy: #eef1f8; --bg-top: #f6f8fd; --bg-bottom: #e4e8f3;
+      --aura-1: rgba(155, 140, 255, .22); --aura-2: rgba(79, 179, 255, .16); --aura-3: rgba(52, 227, 154, .08);
+      --glass: rgba(255, 255, 255, .55); --glass-hi: rgba(255, 255, 255, .88); --glass-lo: rgba(255, 255, 255, .4);
+      --edge: rgba(90, 100, 150, .18); --shine: rgba(255, 255, 255, .95); --shadow: rgba(40, 50, 90, .12); --chip: rgba(108, 92, 231, .14);
+      --sheet-1: rgba(255, 255, 255, .9); --sheet-2: rgba(236, 239, 248, .97); --scrim: rgba(20, 24, 45, .25);
+      --dial-1: rgba(255, 255, 255, .8); --dial-2: rgba(222, 228, 245, .6);
+      --text: #141833; --muted: rgba(30, 36, 70, .70); --faint: rgba(30, 36, 70, .32); --needle: #1c2140; --note-shadow: transparent;
+      --accent: #6c5ce7; --on-accent: #ffffff; --accent-2: #9b6bff;
+      --idle: #7d87a3; --tuned: #0fa968; --flat: #d98200; --sharp: #1e7fd9; --on-state: #ffffff;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--navy); color: var(--text); font: 500 15px/1.35 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+  /* Living background: glows that slowly drift and breathe, and waves that flow sideways.
+     Only transform and opacity animate, so the phone's graphics chip does the work at full frame rate. */
+  .bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+    background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom)); }
+  .aura { position: absolute; width: 120vmax; height: 120vmax; border-radius: 50%; will-change: transform; }
+  .a1 { background: radial-gradient(closest-side, var(--aura-1), transparent); right: -62vmax; top: -64vmax; animation: float-1 34s ease-in-out infinite alternate; }
+  .a2 { background: radial-gradient(closest-side, var(--aura-2), transparent); left: -62vmax; bottom: -64vmax; animation: float-2 41s ease-in-out infinite alternate; }
+  .a3 { background: radial-gradient(closest-side, var(--aura-3), transparent); left: calc(50% - 60vmax); top: calc(55% - 60vmax); animation: breathe 23s ease-in-out infinite; }
+  @keyframes float-1 { to { transform: translate(-9vmax, 11vmax) scale(1.12); } }
+  @keyframes float-2 { to { transform: translate(11vmax, -9vmax) scale(1.1); } }
+  @keyframes breathe { 50% { transform: scale(1.16); opacity: .7; } }
+  .wave { position: absolute; inset: 0 auto 0 0; width: 200%; will-change: transform; filter: blur(1px);
+    -webkit-mask: var(--shape) repeat-x 0 0 / 50% 100%; mask: var(--shape) repeat-x 0 0 / 50% 100%; }
+  .w1 { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cpath d='M0 560 C 66 500 133 500 200 560 S 333 620 400 560' fill='none' stroke='white' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background: color-mix(in srgb, var(--accent) 24%, transparent); animation: flow 46s linear infinite; }
+  .w2 { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cpath d='M0 605 C 66 533 133 533 200 605 S 333 677 400 605' fill='none' stroke='white' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background: color-mix(in srgb, var(--accent-2) 20%, transparent); animation: flow 67s linear infinite reverse; }
+  .w3 { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 800' preserveAspectRatio='none'%3E%3Cpath d='M0 120 C 66 72 133 72 200 120 S 333 168 400 120' fill='none' stroke='white' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); background: color-mix(in srgb, var(--accent) 13%, transparent); animation: flow 88s linear infinite; }
+  @keyframes flow { 0% { transform: translate(0, 0); } 50% { transform: translate(-25%, 12px); } 100% { transform: translate(-50%, 0); } }
+
+  /* Screens glide in instead of snapping */
+  .screen:not([hidden]) { animation: screen-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes screen-in { from { opacity: 0; transform: translateY(14px); } }
+
+  /* Zen opening: the wave draws itself, the name breathes in, the app rises */
+  #intro { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 16px;
+    background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom)); transition: opacity 1s ease; }
+  #intro.done { opacity: 0; pointer-events: none; }
+  .intro-wave { width: 118px; overflow: visible; }
+  .intro-wave path { fill: none; stroke: url(#introInk); stroke-width: 56; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: draw 1.7s cubic-bezier(.45, 0, .2, 1) .25s forwards; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 70%, transparent)); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .intro-name { font-size: 34px; font-weight: 800; letter-spacing: -1px; color: var(--text); opacity: 0; animation: fade-up 1.1s ease 1.1s forwards; }
+  .intro-tag { font-size: 11px; text-transform: uppercase; color: var(--muted); opacity: 0; letter-spacing: .2em; animation: tag-in 1.5s ease 1.5s forwards; }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes tag-in { to { opacity: 1; letter-spacing: .55em; } }
+
+  .app { max-width: 440px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); }
+  .screen { flex: 1; display: flex; flex-direction: column; }
+
+  .glass {
+    background: linear-gradient(150deg, var(--glass-hi), var(--glass) 50%, var(--glass-lo));
+    -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid var(--edge);
+    box-shadow: inset 0 1px 0 var(--shine), 0 16px 40px var(--shadow);
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  svg.i { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+  .icon-btn svg { width: 20px; height: 20px; }
+
+  /* Home */
+  .home-head { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+  h1 { margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -1.2px;
+    background: linear-gradient(90deg, var(--text) 52%, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tag { margin: 6px 0 0; font-size: 11px; letter-spacing: .55em; color: var(--muted); text-transform: uppercase; }
+  /* Swipeable instrument row: native scroll-snap, cards scale with distance from the centre (set from JS) */
+  .carousel { --gut: max(18px, env(safe-area-inset-left, 0px)); position: relative; display: flex; gap: 12px; overflow-x: auto;
+    scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+    margin: 8px calc(-1 * var(--gut)) 8px; padding: 22px calc(50% - 80px + var(--gut)); }
+  .carousel::-webkit-scrollbar { display: none; }
+  .card { flex: none; scroll-snap-align: center; width: 160px; height: 232px; border-radius: 32px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; padding-bottom: 22px;
+    font-size: 20px; font-weight: 600; color: var(--muted); transform: scale(var(--s, .78)); opacity: var(--o, .55); will-change: transform; }
+  .card svg { width: 128px; height: 170px; margin-bottom: -6px; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 45%, transparent)); }
+  .card.center { color: var(--text); box-shadow: inset 0 1px 0 var(--shine), 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent), 0 24px 70px color-mix(in srgb, var(--accent) 16%, transparent), 0 16px 40px var(--shadow); }
+  .dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 18px; }
+  .dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--faint); transition: width .25s, background .25s; }
+  .dots i.on { width: 18px; background: var(--accent); }
+  .pill { display: flex; align-items: center; gap: 12px; width: 100%; border-radius: 999px; padding: 16px 22px; font-size: 16px; text-align: left; }
+  .notes { letter-spacing: .32em; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill > svg { margin-left: auto; flex: none; width: 18px; height: 18px; color: var(--muted); }
+  .go { width: 84px; height: 84px; border-radius: 50%; margin: auto auto 10px; flex: none; display: grid; place-items: center; color: var(--on-accent);
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 45%, white), var(--accent) 55%, color-mix(in srgb, var(--accent) 80%, black));
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 7%, transparent), 0 0 44px color-mix(in srgb, var(--accent) 50%, transparent), inset 0 2px 0 rgba(255, 255, 255, .6); }
+  .go svg { width: 34px; height: 34px; stroke-width: 2.4; }
+
+  /* Tuner */
+  #tuner { --state: var(--idle); }
+  .bar { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; margin-top: 8px; }
+  .title { display: flex; flex-direction: column; align-items: center; font-size: 18px; font-weight: 600; }
+  .title span { display: inline-flex; align-items: center; gap: 4px; }
+  .title span svg { width: 16px; height: 16px; color: var(--muted); }
+  .title small { font-size: 12px; color: var(--muted); letter-spacing: .08em; margin-top: 5px; font-weight: 500; }
+  .dial { width: 100%; max-width: min(360px, 42dvh); margin: 18px auto 0; } /* shrinks on short screens so the headstock fits below */
+  .dial svg { width: 100%; display: block; overflow: visible; }
+  .disc { fill: url(#discFill); stroke: var(--edge); }
+  .tick { stroke: var(--faint); stroke-width: 1.5; stroke-linecap: round; }
+  .tick.major { stroke: var(--muted); stroke-width: 2; }
+  .tick.zero { stroke: var(--needle); stroke-width: 3; }
+  .hill-stop { stop-color: var(--state); }
+  #arc { fill: none; stroke: var(--state); stroke-width: 5; stroke-linecap: round; } /* no blur filter: re-blurring every frame drops frames on phones */
+  #arcGlow { fill: none; stroke: var(--state); stroke-width: 18; opacity: .12; stroke-linecap: round; }
+  #needle { transform-origin: 150px 150px; will-change: transform; }
+  #needle line { stroke: var(--needle); stroke-width: 2.5; stroke-linecap: round; }
+  #needle circle, #hub { fill: var(--state); }
+  #hub { filter: url(#glow); }
+  .idle #arc, .idle #arcGlow { opacity: 0; }
+  .readout { position: relative; margin-top: -42%; text-align: center; }
+  #note { font-size: 78px; font-weight: 700; line-height: 1; letter-spacing: -2px; text-shadow: 0 4px 30px var(--note-shadow); }
+  #note sub { font-size: 30px; font-weight: 600; letter-spacing: 0; }
+  #state { font-size: 28px; font-weight: 700; color: var(--state); margin-top: 12px; text-shadow: 0 0 10px color-mix(in srgb, var(--state) 30%, transparent); }
+  #sub { color: var(--muted); margin-top: 4px; font-size: 16px; }
+  /* The direction arrow bobs the way to go, so "up" and "down" read at a glance */
+  .cue { display: inline-block; font-size: .8em; }
+  .cue.up { animation: bob-up 1s ease-in-out infinite; }
+  .cue.down { animation: bob-down 1s ease-in-out infinite; }
+  @keyframes bob-up { 50% { transform: translateY(-4px); } }
+  @keyframes bob-down { 50% { transform: translateY(4px); } }
+  .scale-label { fill: var(--muted); font: 700 10px var(--font); letter-spacing: .14em; }
+  #retry { margin-top: 12px; padding: 10px 18px; border-radius: 999px; font-weight: 600; }
+  .strings { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 28px; }
+  .strings button { position: relative; height: 48px; border-radius: 15px; font-size: 17px; font-weight: 600; color: var(--muted); }
+  .strings button.on { background: var(--state); color: var(--on-state); border-color: transparent;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--state) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, .6); }
+  /* Headstock view: the same buttons, placed as tuning pegs over a drawn headstock */
+  .strings.head { position: relative; display: block; width: 100%; max-width: 330px; margin: auto auto 0; padding: 0; }
+  .strings.head .headstock { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .strings.head button { position: absolute; width: var(--peg); height: var(--peg); transform: translate(-50%, -50%); border-radius: 50%; font-size: 16px; }
+  /* Which way to turn: ▲ tighten, ▼ loosen, above the string being tuned */
+  .strings[data-dir] button.on::after { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); font-size: 16px; color: var(--state); }
+  .strings.head button.on::after { top: 50%; transform: translateY(-50%); }
+  .strings.head button.l.on::after { left: auto; right: calc(100% + 7px); }
+  .strings.head button.r.on::after { left: calc(100% + 7px); }
+  .strings[data-dir="up"] button.on::after { content: "▲"; }
+  .strings[data-dir="down"] button.on::after { content: "▼"; }
+  .strings button.next:not(.on) { color: var(--text); }
+  /* pulsing ring on the next string; animates opacity only, which the GPU handles without repainting */
+  .strings button.next:not(.on)::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+    box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 16px color-mix(in srgb, var(--accent) 45%, transparent); animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 50% { opacity: .3; } }
+  .strings button.done:not(.on)::after { content: ""; position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--tuned); box-shadow: 0 0 6px var(--tuned); }
+
+  /* Bottom sheets */
+  #scrim { position: fixed; inset: 0; z-index: 10; background: var(--scrim); }
+  .sheet { position: fixed; left: 50%; bottom: 0; z-index: 11; transform: translateX(-50%); width: min(440px, 100%); max-height: 84dvh; overflow: auto;
+    border-radius: 30px 30px 0 0; border-bottom: 0; padding: 10px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(165deg, var(--sheet-1), var(--sheet-2)); animation: rise .3s cubic-bezier(.2, .8, .2, 1); }
+  .sheet:focus { outline: none; }
+  @keyframes rise { from { transform: translate(-50%, 40px); opacity: 0; } }
+  /* Grab strip: a full-width zone around the handle bar, plus the title, that drags the sheet */
+  .handle { position: relative; height: 26px; margin: -10px -16px 4px; touch-action: none; cursor: grab; }
+  .handle::before { content: ""; position: absolute; left: 50%; top: 12px; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--faint); }
+  .sheet h2 { font-size: 18px; font-weight: 600; margin: 0 4px 14px; touch-action: none; }
+  .rows { display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 18px; }
+  .ico { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; color: var(--text);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--accent-2) 22%, transparent), var(--glass)); }
+  .ico svg { width: 20px; height: 20px; }
+  .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .txt small { color: var(--muted); font-size: 12px; letter-spacing: .3em; }
+  .txt small.plain { letter-spacing: 0; }
+  .row > svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+  .row.sel { background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 24%, transparent), color-mix(in srgb, var(--accent) 6%, transparent)); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .check { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .check svg { width: 15px; height: 15px; stroke-width: 3; }
+  .switch { width: 48px; height: 28px; flex: none; border-radius: 999px; background: var(--chip); position: relative; transition: background .2s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  [aria-checked="true"] .switch { background: var(--accent); }
+  [aria-checked="true"] .switch::after { transform: translateX(20px); }
+  .step { width: 38px; height: 38px; flex: none; border-radius: 50%; font-size: 20px; font-weight: 600; color: var(--text); }
+  .cta { width: 100%; margin-top: 16px; padding: 15px; border-radius: 18px; font-weight: 700; font-size: 16px; color: var(--on-accent); background: var(--accent); box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .seg { display: flex; padding: 4px; border-radius: 999px; gap: 2px; margin-bottom: 10px; }
+  .seg button { flex: 1; padding: 9px 4px; border-radius: 999px; color: var(--muted); font-weight: 600; }
+  .seg button[aria-pressed="true"] { background: var(--chip); color: var(--text); box-shadow: inset 0 1px 0 var(--shine); }
+  .row.col { flex-direction: column; align-items: stretch; gap: 10px; }
+  .row.col .seg { margin: 0; }
+  .row-head { display: flex; align-items: center; gap: 14px; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .stepper b { min-width: 74px; text-align: center; font-variant-numeric: tabular-nums; }
+  .hint { color: var(--muted); margin: -6px 4px 14px; font-size: 13px; }
+
+  /* Home tools */
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .tool { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 18px; font-size: 13px; color: var(--muted); }
+  .tool svg { width: 22px; height: 22px; color: var(--text); }
+
+  /* Metronome and pitch pipe */
+  .beats { display: flex; justify-content: center; gap: 12px; margin: 6px 0 18px; }
+  .beats i { width: 16px; height: 16px; border-radius: 50%; background: var(--chip); transition: transform .08s, background .08s; }
+  .beats i.on { background: var(--accent); transform: scale(1.35); box-shadow: 0 0 14px var(--accent); }
+  .beats i:first-child.on { background: var(--accent-2); box-shadow: 0 0 14px var(--accent-2); }
+  .bpm { display: flex; align-items: center; justify-content: center; gap: 28px; }
+  .bpm b { display: block; font-size: 64px; font-weight: 700; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; min-width: 2.2ch; }
+  .bpm small { display: block; text-align: center; color: var(--muted); letter-spacing: .3em; }
+  input[type="range"] { width: 100%; margin: 18px 0; accent-color: var(--accent); }
+  .pipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 10px; }
+  .pipe button { padding: 18px 0; border-radius: 18px; font-size: 20px; font-weight: 600; }
+  .pipe button sub { font-size: 12px; color: var(--muted); }
+  .pipe button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 50%, transparent); }
+  .pipe button[aria-pressed="true"] sub { color: var(--on-accent); }
+
+  /* First-run welcome */
+  .welcome { align-items: center; text-align: center; gap: 10px; padding-top: 36px; }
+  .logo { width: 112px; height: 112px; border-radius: 30px; display: grid; place-items: center; margin-bottom: 10px; }
+  .logo svg { width: 72px; overflow: visible; }
+  .perks { list-style: none; padding: 0; margin: 22px 0 10px; display: flex; flex-direction: column; gap: 12px; text-align: left; width: 100%; }
+  .perks li { display: flex; gap: 14px; align-items: center; color: var(--muted); }
+  .mic { border-radius: 20px; padding: 16px 18px; text-align: left; display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: auto; }
+  .mic small { color: var(--muted); font-size: 13px; }
+  .link { color: var(--muted); padding: 12px; font-weight: 600; }
+
+  .chord { display: flex; flex-direction: column; align-items: center; }
+  .chord small { color: var(--muted); font-size: 12px; letter-spacing: .08em; }
+  .roots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
+  .kinds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 1px 6px; margin-bottom: 4px; }
+  .kinds::-webkit-scrollbar { display: none; }
+  .roots button, .kinds button, .answers button { padding: 9px 12px; border-radius: 999px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .kinds button { flex: none; }
+  .lab { flex: none; align-self: center; width: 38px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
+  .roots button { border-radius: 12px; padding: 9px 0; }
+  .roots button[aria-pressed="true"], .kinds button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .result { min-height: 1.4em; text-align: center; font-weight: 600; margin: 14px 0 0; }
+  .big { display: flex; flex-direction: column; align-items: center; margin: 8px 0; }
+  .big span { font-size: 64px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .big small { color: var(--muted); letter-spacing: .2em; text-transform: uppercase; font-size: 12px; margin-top: 6px; }
+  .cta:disabled { opacity: .4; }
+  .chord h3 { font-size: 40px; margin: 8px 0 0; font-weight: 700; }
+  .chord button.diagram { width: 100%; max-width: 230px; }
+
+  @media (prefers-reduced-motion: reduce) { .card, .sheet, .dots i, .beats i, .strings button::before, .aura, .wave, .screen, .cue { transition: none; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <i class="aura a1"></i><i class="aura a2"></i><i class="aura a3"></i>
+  <i class="wave w1"></i><i class="wave w2"></i><i class="wave w3"></i>
+</div>
+<div id="intro" aria-hidden="true">
+  <svg class="intro-wave" viewBox="230 300 560 430">
+    <defs><linearGradient id="introInk" gradientUnits="userSpaceOnUse" x1="250" y1="0" x2="774" y2="0"><stop offset="0" style="stop-color: var(--accent)"/><stop offset="1" style="stop-color: var(--tuned)"/></linearGradient></defs>
+    <path pathLength="1" d="M250 560C330 560 350 330 430 330C520 330 500 700 600 700C690 700 700 520 774 520"/>
+  </svg>
+  <div class="intro-name">Tunerrific</div>
+  <div class="intro-tag">Tune any string</div>
+</div>
+
+<div class="app">
+  <section id="welcome" class="screen welcome" hidden>
+    <div class="logo glass"><svg viewBox="230 300 560 430" aria-hidden="true"><path d="M250 560C330 560 350 330 430 330C520 330 500 700 600 700C690 700 700 520 774 520" fill="none" stroke="var(--accent)" stroke-width="64" stroke-linecap="round" style="filter: drop-shadow(0 0 28px var(--accent))"/></svg></div>
+    <h1>Tunerrific</h1>
+    <p class="tag">Tune any string</p>
+    <ul class="perks" id="perks"></ul>
+    <div class="mic glass"><b>Tunerrific listens through your microphone</b><small>Sound is analysed on your phone as you play. Nothing is recorded, stored or sent anywhere.</small></div>
+    <button class="cta" id="allowMic">Allow microphone</button>
+    <button class="link" id="skipMic">Not now</button>
+  </section>
+
+  <section id="home" class="screen">
+    <header class="home-head">
+      <h1>Tunerrific</h1>
+      <button class="icon-btn glass" id="gear" aria-label="Options"></button>
+    </header>
+    <p class="tag">Tune any string</p>
+    <div class="carousel" id="carousel" aria-label="Instrument"></div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <button class="pill glass" id="homeTuning"></button>
+    <div class="tools" id="tools"></div>
+    <button class="go" id="go" aria-label="Start tuning"></button>
+  </section>
+
+  <section id="tuner" class="screen" hidden>
+    <header class="bar">
+      <button class="icon-btn glass" id="back" aria-label="Back"></button>
+      <button class="title" id="titleBtn" aria-label="Change tuning"></button>
+      <button class="icon-btn glass" id="more" aria-label="Options"></button>
+    </header>
+    <div class="dial idle" id="dial">
+      <svg viewBox="0 0 300 300" aria-hidden="true">
+        <defs>
+          <radialGradient id="discFill" cx=".5" cy=".35" r=".7">
+            <stop offset="0" style="stop-color: var(--dial-1)"/><stop offset="1" style="stop-color: var(--dial-2)"/>
+          </radialGradient>
+          <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="hill-stop" stop-opacity=".24"/><stop offset=".7" class="hill-stop" stop-opacity="0"/>
+          </linearGradient>
+          <clipPath id="discClip"><circle cx="150" cy="150" r="142"/></clipPath>
+          <filter id="glow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="340" height="340">
+            <feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <circle class="disc" cx="150" cy="150" r="142"/>
+        <path clip-path="url(#discClip)" fill="url(#hill)" d="M0 196 C 50 150, 90 186, 130 162 S 200 140, 232 170 S 280 178, 300 160 L 300 300 L 0 300 Z"/>
+        <g id="ticks"></g>
+        <text class="scale-label" x="40" y="214" text-anchor="middle">FLAT</text>
+        <text class="scale-label" x="260" y="214" text-anchor="middle">SHARP</text>
+        <path id="arcGlow"/><path id="arc"/>
+        <g id="needle"><line x1="150" y1="150" x2="150" y2="22"/><circle cx="150" cy="22" r="4.5"/></g>
+        <circle id="hub" cx="150" cy="150" r="11"/>
+      </svg>
+      <div class="readout">
+        <div id="note" aria-live="polite">E<sub>2</sub></div>
+        <div id="state">Play a string</div>
+        <div id="sub">Listening…</div>
+        <button class="glass" id="retry" hidden>Try again</button>
+      </div>
+    </div>
+    <div class="strings" id="strings"></div>
+  </section>
+</div>
+
+<div id="scrim" hidden></div>
+<div class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-label="Options" tabindex="-1" hidden><div class="handle"></div><div id="sheetBody"></div></div>
+
+<script>
+const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const TUNINGS = {
+  Guitar: {
+    'Standard': 'E2 A2 D3 G3 B3 E4', 'Drop D': 'D2 A2 D3 G3 B3 E4', 'Open G': 'D2 G2 D3 G3 B3 D4', 'Open D': 'D2 A2 D3 F#3 A3 D4',
+    'DADGAD': 'D2 A2 D3 G3 A3 D4', 'Open E': 'E2 B2 E3 G#3 B3 E4', 'Open A': 'E2 A2 E3 A3 C#4 E4', 'Open C': 'C2 G2 C3 G3 C4 E4',
+    'Open B': 'B1 F#2 B2 F#3 B3 D#4', 'Open F': 'C2 F2 C3 F3 A3 F4', 'Open C6': 'C2 A2 C3 G3 C4 E4', 'Open D minor': 'D2 A2 D3 F3 A3 D4',
+    'Open G minor': 'D2 G2 D3 G3 Bb3 D4', 'Open E minor': 'E2 B2 E3 G3 B3 E4', 'Open A minor': 'E2 A2 E3 A3 C4 E4', 'Open C minor': 'C2 G2 C3 G3 C4 Eb4',
+    'DADEAD': 'D2 A2 D3 E3 A3 D4', 'Double drop D': 'D2 A2 D3 G3 B3 D4', 'Half step down': 'Eb2 Ab2 Db3 Gb3 Bb3 Eb4',
+    'Full step down': 'D2 G2 C3 F3 A3 D4', 'C standard': 'C2 F2 Bb2 Eb3 G3 C4', 'B standard': 'B1 E2 A2 D3 F#3 B3',
+    'Drop C#': 'C#2 G#2 C#3 F#3 A#3 D#4', 'Drop C': 'C2 G2 C3 F3 A3 D4', 'Drop B': 'B1 F#2 B2 E3 G#3 C#4', 'Drop A': 'A1 E2 A2 D3 F#3 B3',
+    'Nashville': 'E3 A3 D4 G4 B3 E4', 'All fourths': 'E2 A2 D3 G3 C4 F4', 'Major thirds': 'G#2 C3 E3 G#3 C4 E4',
+    'New standard': 'C2 G2 D3 A3 E4 G4', 'Lute': 'E2 A2 D3 F#3 B3 E4',
+    '7-string': 'B1 E2 A2 D3 G3 B3 E4', '7-string Drop A': 'A1 E2 A2 D3 G3 B3 E4', '8-string': 'F#1 B1 E2 A2 D3 G3 B3 E4',
+  },
+  '12-String': {
+    'Standard': 'E3 E2 A3 A2 D4 D3 G4 G3 B3 B3 E4 E4', 'Drop D': 'D3 D2 A3 A2 D4 D3 G4 G3 B3 B3 E4 E4',
+    'Half step down': 'Eb3 Eb2 Ab3 Ab2 Db4 Db3 Gb4 Gb3 Bb3 Bb3 Eb4 Eb4',
+  },
+  Baritone: { 'B standard': 'B1 E2 A2 D3 F#3 B3', 'A standard': 'A1 D2 G2 C3 E3 A3', 'C standard': 'C2 F2 Bb2 Eb3 G3 C4' },
+  Bass: {
+    'Standard': 'E1 A1 D2 G2', 'Drop D': 'D1 A1 D2 G2', 'Half step down': 'Eb1 Ab1 Db2 Gb2', 'D standard': 'D1 G1 C2 F2',
+    'Drop C': 'C1 G1 C2 F2', 'C standard': 'C1 F1 Bb1 Eb2', 'B standard': 'B0 E1 A1 D2', 'Tenor': 'A1 D2 G2 C3', 'Piccolo': 'E2 A2 D3 G3',
+    '5-string': 'B0 E1 A1 D2 G2', '5-string Drop A': 'A0 E1 A1 D2 G2', '5-string high C': 'E1 A1 D2 G2 C3', '6-string': 'B0 E1 A1 D2 G2 C3',
+  },
+  'Double Bass': { 'Orchestral': 'E1 A1 D2 G2', 'Solo': 'F#1 B1 E2 A2', '5-string': 'B0 E1 A1 D2 G2', 'Fifths': 'C1 G1 D2 A2' },
+  Ukulele: {
+    'Standard': 'G4 C4 E4 A4', 'Low G': 'G3 C4 E4 A4', 'Baritone': 'D3 G3 B3 E4', 'D tuning': 'A4 D4 F#4 B4',
+    'Bb tuning': 'F4 Bb3 D4 G4', 'Slack key': 'G4 C4 E4 G4', 'U-Bass': 'E1 A1 D2 G2',
+  },
+  Violin: { 'Standard': 'G3 D4 A4 E5', 'Cross A (fiddle)': 'A3 E4 A4 E5', 'Cross G (fiddle)': 'G3 D4 G4 D5', 'Calico': 'A3 E4 A4 C#5' },
+  Viola: { 'Standard': 'C3 G3 D4 A4' },
+  Cello: { 'Standard': 'C2 G2 D3 A3', 'Kodály scordatura': 'B1 F#2 D3 A3' },
+  Banjo: {
+    'Open G': 'G4 D3 G3 B3 D4', 'Double C': 'G4 C3 G3 C4 D4', 'Open D': 'F#4 D3 F#3 A3 D4', 'G modal': 'G4 D3 G3 C4 D4',
+    'Open C': 'G4 C3 G3 C4 E4', 'Drop C': 'G4 C3 G3 B3 D4', 'Double D': 'A4 D3 A3 D4 E4',
+  },
+  'Tenor Banjo': { 'Standard': 'C3 G3 D4 A4', 'Irish': 'G2 D3 A3 E4', 'Chicago': 'D3 G3 B3 E4' },
+  Mandolin: { 'Standard': 'G3 D4 A4 E5', 'Cross A': 'A3 E4 A4 E5', 'Open G': 'G3 D4 G4 B4', 'Mandola': 'C3 G3 D4 A4' },
+  Bouzouki: { 'Irish GDAD': 'G2 D3 A3 D4', 'Irish GDAE': 'G2 D3 A3 E4', 'Irish ADAD': 'A2 D3 A3 D4', 'Greek': 'C3 F3 A3 D4' },
+  Cavaquinho: { 'Standard': 'D4 G4 B4 D5', 'Guitar-style': 'D4 G4 B4 E5' },
+  Balalaika: { 'Prima': 'E4 E4 A4', 'Secunda': 'A3 A3 D4', 'Alto': 'E3 E3 A3' },
+};
+// Chords come from music theory (semitones above the root), then get voiced for the instrument in hand
+const CHORD_ROOTS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const CHORD_KINDS = {
+  Major: [0, 4, 7], Minor: [0, 3, 7], '7': [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], sus2: [0, 2, 7], sus4: [0, 5, 7],
+  '6': [0, 4, 7, 9], m6: [0, 3, 7, 9], '9': [0, 4, 7, 10, 14], add9: [0, 4, 7, 14], dim: [0, 3, 6], aug: [0, 4, 8],
+};
+const KIND_ORDER = ['Major', 'Minor', '7', 'maj7', 'm7', 'sus2', 'sus4', '6', 'm6', '9', 'add9', 'dim', 'aug']; // number-like keys would sort first
+const chordName = (root, kind) => root + (kind === 'Major' ? '' : kind === 'Minor' ? 'm' : kind);
+
+// Easiest playable shape: frets per string (-1 = muted), or null. Searches 4-fret hand positions up the neck,
+// keeps shapes that sound every chord note (the 5th may go in 4+ note chords) with the root in the bass,
+// then prefers low positions, open strings, more strings ringing and fewer fingers (a barre counts once).
+function voiceChord(rootPc, ivs, open) {
+  const pcs = ivs.map(i => (rootPc + i) % 12), need = ivs.filter(i => ivs.length < 4 || i !== 7).map(i => (rootPc + i) % 12);
+  const n = open.length, ascending = open.every((m, i) => !i || m >= open[i - 1]);
+  const frets = [];
+  let best = null, bestScore = Infinity;
+  const judge = () => {
+    const sounding = frets.map((f, s) => f < 0 ? null : open[s] + f).filter(m => m !== null);
+    if (sounding.length < Math.min(n, 3) || !need.every(pc => sounding.some(m => m % 12 === pc))) return;
+    if (ascending && Math.min(...sounding) % 12 !== rootPc) return; // re-entrant tunings (ukulele) skip the bass rule
+    const fretted = frets.filter(f => f > 0), lo = fretted.length ? Math.min(...fretted) : 0;
+    // One finger can barre the lowest fret, but only if no string inside the barre is open or muted
+    const ends = [frets.indexOf(lo), frets.lastIndexOf(lo)], atLo = fretted.filter(f => f === lo).length;
+    const barre = atLo > 1 && frets.slice(ends[0], ends[1] + 1).every(f => f >= lo);
+    const fingers = fretted.length - (barre ? atLo - 1 : 0);
+    if (fingers > 4) return;
+    const score = lo * 3 + (fretted.length ? Math.max(...fretted) - lo : 0) * 2 - sounding.length * 2 - frets.filter(f => f === 0).length + frets.filter(f => f < 0).length;
+    if (score < bestScore) { bestScore = score; best = frets.slice(); }
+  };
+  const walk = (s, p) => {
+    if (s === n) return judge();
+    // Mutes only on the lowest strings of 5+ string instruments, and never after a ringing string
+    if (ascending && n >= 5 && s < 2 && (s === 0 || frets[0] < 0)) { frets[s] = -1; walk(s + 1, p); }
+    for (const f of [0, ...Array.from({ length: 4 }, (_, k) => p + k).filter(f => f > 0)]) {
+      if (pcs.includes((open[s] + f) % 12)) { frets[s] = f; walk(s + 1, p); }
+    }
+  };
+  for (let p = 1; p <= 10; p++) walk(0, p);
+  return best;
+}
+const HOLD_FRAMES = 20; // ~0.7 s steady before a string gets its tick
+const INSTRUMENTS = Object.keys(TUNINGS);
+// Noise handling: [loudness gate, pitch clarity 0-1] the detector needs before it trusts a reading
+const SENSITIVITY = { 'Quiet room': [0.004, 0.6], 'Normal': [0.008, 0.75], 'Noisy room': [0.02, 0.88] };
+const NOTE_RE = /^([A-G])([#b]?)(\d)$/;
+
+const midiOf = n => { const [, l, acc, o] = n.match(/^([A-G])([#b]?)(\d)$/); return NAMES.indexOf(l) + (acc === '#') - (acc === 'b') + 12 * (+o + 1); };
+const nameOf = m => NAMES[m % 12] + (Math.floor(m / 12) - 1);
+
+// McLeod pitch method (normalised square difference): Hz, or -1 when too quiet or unclear.
+// Each lag scores 0-1 against a perfectly periodic signal, so overtones can't outvote the fundamental.
+function detectPitch(buf, sr, gate = 0.008, clarity = 0.75) {
+  const n = buf.length;
+  let energy = 0;
+  for (let i = 0; i < n; i++) energy += buf[i] * buf[i];
+  let newest = 0; // gate on the newest half, so the silence before a soft pluck can't hide it
+  for (let i = n >> 1; i < n; i++) newest += buf[i] * buf[i];
+  if (Math.sqrt(newest / (n - (n >> 1))) < gate) return -1;
+  const maxLag = Math.min(n >> 1, Math.floor(sr / 24)); // lowest note: 5-string bass drop A (27.5 Hz), with margin
+  const nsdf = new Float32Array(maxLag + 1);
+  let m = 2 * energy; // Σ x[i]² + x[i+τ]² over the overlap, shrunk as τ grows
+  for (let tau = 0; tau <= maxLag; tau++) {
+    let acf = 0;
+    for (let i = 0; i < n - tau; i++) acf += buf[i] * buf[i + tau];
+    nsdf[tau] = m > 0 ? 2 * acf / m : 0;
+    m -= buf[tau] * buf[tau] + buf[n - 1 - tau] * buf[n - 1 - tau];
+  }
+  // Key maxima: the top of each positive lobe after the first zero crossing
+  let tau = 0;
+  while (tau < maxLag && nsdf[tau] > 0) tau++;
+  const keys = [];
+  for (let pos = -1; tau <= maxLag; tau++) {
+    if (nsdf[tau] > 0) { if (pos < 0 || nsdf[tau] > nsdf[pos]) pos = tau; }
+    else if (pos >= 0) { keys.push(pos); pos = -1; }
+    if (tau === maxLag && pos >= 0 && pos < maxLag) keys.push(pos); // a lobe still open at the search edge (very low notes)
+  }
+  if (!keys.length) return -1;
+  const top = Math.max(...keys.map(k => nsdf[k]));
+  if (top < clarity) return -1;
+  const best = keys.find(k => nsdf[k] >= 0.9 * top); // first strong peak = the true period, not a multiple of it
+  if (best <= 0 || best >= maxLag) return -1;
+  const a = nsdf[best - 1], b = nsdf[best], e = nsdf[best + 1]; // parabolic interpolation
+  const coarse = sr / (best + ((a - e) / (2 * (a - 2 * b + e)) || 0));
+
+  // Refine on the fundamental alone. Stiff strings' overtones run a little sharp and drag the waveform's
+  // period with them (up to ~5 cents on steel strings), so strip them with an 8th-order low-pass just above f.
+  const y = Float32Array.from(buf);
+  const biquad = (b0, b1, b2, a0, a1, a2) => {
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < n; i++) { const x0 = y[i], o = (b0 * x0 + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = x0; y2 = y1; y1 = o; y[i] = o; }
+  };
+  for (const q of [0.5098, 0.6013, 0.9, 2.5629]) { // Butterworth low-pass: a cascade of four biquads
+    const w = 2 * Math.PI * Math.min(coarse * 1.35, sr * 0.45) / sr, cs = Math.cos(w), al = Math.sin(w) / (2 * q);
+    biquad((1 - cs) / 2, 1 - cs, (1 - cs) / 2, 1 + al, -2 * cs, 1 - al);
+  }
+  const seg = y.subarray(Math.min(Math.round(n * 0.45), Math.round(3 * sr / coarse))), len = seg.length; // skip the filter's start-up ringing
+  const sq = new Float64Array(len + 1);
+  for (let i = 0; i < len; i++) sq[i + 1] = sq[i] + seg[i] * seg[i];
+  const T = sr / coarse, lo = Math.max(2, Math.floor(T * 0.94)), hi = Math.min(len >> 1, Math.ceil(T * 1.06) + 1);
+  const r = new Float64Array(hi + 2);
+  for (let tau = lo - 1; tau <= hi + 1; tau++) {
+    let acf = 0;
+    for (let i = 0; i < len - tau; i++) acf += seg[i] * seg[i + tau];
+    r[tau] = 2 * acf / (sq[len - tau] + sq[len] - sq[tau]);
+  }
+  let k = lo;
+  for (let tau = lo; tau <= hi; tau++) if (r[tau] > r[k]) k = tau;
+  if (k === lo || k === hi || r[k] < 0.9) return coarse; // fundamental not clean on its own (e.g. under mains hum): keep the coarse reading
+  const p = r[k - 1], q2 = r[k], s = r[k + 1];
+  return sr / (k + ((p - s) / (2 * (p - 2 * q2 + s)) || 0));
+}
+
+const rmsOf = buf => { let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i]; return Math.sqrt(s / buf.length); };
+
+// Strong overtones can fool any detector by exactly an octave; fold such readings back onto a real string
+function foldOctave(m, targets) {
+  const near = x => Math.min(...targets.map(t => Math.abs(x - t)));
+  for (const d of [-12, 12]) if (near(m) > 1.5 && near(m + d) < 0.75) return m + d;
+  return m;
+}
+
+const ICON = {
+  gear: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
+  back: '<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  right: '<svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  down: '<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  dots: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>',
+  arrow: '<svg class="i" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  wave: '<svg class="i" viewBox="0 0 24 24"><path d="M3 13c2 0 2.5-7 5-7s2.5 12 5 12 2.5-8 5-8c1.5 0 2 1.5 3 1.5"/></svg>',
+  chords: '<svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M5 13h14M10 3v18M14 3v18"/></svg>',
+  metro: '<svg class="i" viewBox="0 0 24 24"><path d="M9 3h6l4 18H5L9 3zM7 15h10M12 15l5-9"/></svg>',
+  pipe: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/></svg>',
+  tuneFork: '<svg class="i" viewBox="0 0 24 24"><path d="M9 3v8a3 3 0 0 0 6 0V3M12 14v7"/></svg>',
+  zoom: '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg>',
+  ear: '<svg class="i" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 4-4 4-4 8a3 3 0 0 1-5 2M10 9a2 2 0 0 1 4 0"/></svg>',
+  peg: '<svg class="i" viewBox="0 0 24 24"><path d="M9 21V4a3 3 0 0 1 6 0v17"/><circle cx="5" cy="8" r="2"/><circle cx="5" cy="14" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="19" cy="14" r="2"/><path d="M7 8h2M7 14h2M15 8h2M15 14h2"/></svg>',
+  hand: '<svg class="i" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 10V3.5a1.5 1.5 0 0 1 3 0V10M14 10V5a1.5 1.5 0 0 1 3 0v8c0 4-3 8-7 8-3 0-5-2-6.5-4.5L2 13.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/></svg>',
+  bell: '<svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>',
+  pulse: '<svg class="i" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 9v6M20 9v6"/></svg>',
+  target: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+};
+
+// Line-art instrument for the home carousel: body family, body scale, headstock height
+const ART = {
+  Guitar: ['guitar', 1, 6], '12-String': ['guitar', 1.02, 2], Baritone: ['guitar', 1.08, 0], Bass: ['guitar', .9, -6],
+  'Double Bass': ['violin', 1.12, -8], Ukulele: ['guitar', .78, 30], Violin: ['violin', .72, 28], Viola: ['violin', .8, 22],
+  Cello: ['violin', 1, -4], Banjo: ['banjo', 1, -2], 'Tenor Banjo': ['banjo', .9, 6], Mandolin: ['mandolin', .85, 24],
+  Bouzouki: ['mandolin', 1, 8], Cavaquinho: ['guitar', .7, 34], Balalaika: ['triangle', .95, 18],
+};
+function instrumentSvg(kind) {
+  const [family, s, top] = ART[kind];
+  const fill = 'style="fill: color-mix(in srgb, var(--text) 7%, transparent)"';
+  const bodies = {
+    guitar: `<path d="M50 56C38 56 33 63 34 71C35 78 40 80 38 86C30 90 26 97 27 106C29 118 40 124 50 124C60 124 71 118 73 106C74 97 70 90 62 86C60 80 65 78 66 71C67 63 62 56 50 56Z" ${fill}/><circle cx="50" cy="90" r="7"/><path d="M43 110h14"/>`,
+    violin: `<path d="M50 56C40 56 35 62 36 70C37 76 42 78 41 84C40 88 35 88 35 92C35 96 40 96 41 100C42 106 30 108 31 116C32 122 41 126 50 126C59 126 68 122 69 116C70 108 58 106 59 100C60 96 65 96 65 92C65 88 60 88 59 84C58 78 63 76 64 70C65 62 60 56 50 56Z" ${fill}/><path d="M43 86c-3 6 3 10 0 16M57 86c3 6-3 10 0 16M44 108h12"/>${/Cello|Double/.test(kind) ? '<path d="M50 126v14"/>' : ''}`,
+    banjo: `<circle cx="50" cy="96" r="26" ${fill}/><circle cx="50" cy="96" r="20"/><path d="M42 106h16"/>`,
+    mandolin: `<path d="M50 62C66 62 74 84 72 100C70 116 60 124 50 124C40 124 30 116 28 100C26 84 34 62 50 62Z" ${fill}/><ellipse cx="50" cy="88" rx="5" ry="7"/><path d="M43 108h14"/>`,
+    triangle: `<path d="M50 60L77 116Q50 130 23 116Z" ${fill} stroke-linejoin="round"/><circle cx="50" cy="98" r="5"/><path d="M42 112h16"/>`,
+  };
+  const head = family === 'violin'
+    ? `<circle cx="50" cy="${top + 6}" r="5"/>`
+    : `<rect x="45" y="${top}" width="10" height="13" rx="3" style="fill: color-mix(in srgb, var(--text) 8%, transparent)"/>`;
+  const bridge = 92 + 18 * s;
+  return `<svg viewBox="0 -10 100 150" aria-hidden="true"><g transform="rotate(28 50 70)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+    ${head}
+    <rect x="47.5" y="${top + 12}" width="5" height="${70 - top - 12}" style="fill: color-mix(in srgb, var(--text) 6%, transparent)"/>
+    <g transform="translate(50 92) scale(${s}) translate(-50 -92)">${bodies[family]}</g>
+    <path d="M49 ${top + 12}V${bridge} M51 ${top + 12}V${bridge}" stroke-width=".8" opacity=".7"/>
+  </g></svg>`;
+}
+
+const $ = id => document.getElementById(id);
+const STORE = 'tunerrific';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch {}
+const custom = {};
+for (const k of INSTRUMENTS) { // stored data is untrusted: keep only well-formed tunings of 1-8 strings
+  const t = saved.custom?.[k], notes = typeof t === 'string' ? t.split(' ') : [];
+  if (notes.length >= 1 && notes.length <= 8 && notes.every(n => NOTE_RE.test(n))) TUNINGS[k].Custom = custom[k] = t;
+}
+const firstTuning = k => Object.keys(TUNINGS[k])[0];
+let inst = TUNINGS[saved.inst] ? saved.inst : 'Guitar';
+let tuning = TUNINGS[inst][saved.tuning] ? saved.tuning : firstTuning(inst);
+let a4 = Number.isInteger(saved.a4) && saved.a4 >= 415 && saved.a4 <= 466 ? saved.a4 : 440;
+let fine = saved.fine === true, sensitivity = SENSITIVITY[saved.sensitivity] ? saved.sensitivity : 'Normal';
+let onboarded = saved.onboarded === true, headView = saved.headView !== false, lefty = saved.lefty === true;
+let mode = 'auto', sel = 0, strings = [], tuned = new Set(), draft = [], nextUp = -1, haptics = saved.haptics !== false, chimeOn = saved.chime !== false, recent = [];
+let hold = 0, silent = 0, smoothed = -Infinity, noteRef = -Infinity, ctx, stream = null, raf = 0, wakeLock = null, chordRoot = 'C';
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ inst, tuning, custom, haptics, chime: chimeOn, a4, fine, sensitivity, onboarded, headView, lefty, bpm: metro.bpm, earBest: ear.best, changeBest: changes.best })); } catch {} };
+const hzOf = m => a4 * 2 ** ((m - 69) / 12);
+const inTuneCents = () => fine ? 2 : 5; // fine mode zooms the dial to ±10 cents and asks for ±2
+const audio = () => { ctx = ctx || new AudioContext(); ctx.resume(); return ctx; };
+const notesOf = (k, t) => TUNINGS[k][t].split(' ').map(n => n.slice(0, -1)).join(' ');
+
+// Real string sound: a physical model of a plucked string (Karplus-Strong). A burst of noise, shaped by how bright
+// the pluck is and where along the string it's plucked, travels round a delay line one period long and loses a
+// little treble on every pass, exactly as a real string's overtones die before its fundamental.
+// sustain: decay time (s) for a low and a high string; bright: 0 soft..1 twangy; pos: pluck point along the string;
+// courses: strings per note (mandolin pairs), detuned by `spread` cents for their shimmer.
+const VOICES = {
+  steel: { sustain: [4.5, 2.2], bright: .62, pos: .14, courses: 1, spread: 0, level: .9 },
+  twelve: { sustain: [4, 2], bright: .66, pos: .13, courses: 2, spread: 1.5, level: .65 },
+  nylon: { sustain: [1.8, 1.1], bright: .3, pos: .22, courses: 1, spread: 0, level: 1.25 },
+  banjo: { sustain: [1.2, .75], bright: .92, pos: .07, courses: 1, spread: 0, level: 1.4 },
+  mandolin: { sustain: [1.7, 1.1], bright: .8, pos: .12, courses: 2, spread: 3, level: 1.1 },
+  bouzouki: { sustain: [3, 1.8], bright: .72, pos: .12, courses: 2, spread: 2.5, level: .8 },
+  cavaquinho: { sustain: [1.4, .9], bright: .78, pos: .13, courses: 1, spread: 0, level: .85 },
+  bass: { sustain: [5, 3], bright: .38, pos: .2, courses: 1, spread: 0, level: 1 },
+  pizzicato: { sustain: [1.3, .8], bright: .5, pos: .3, courses: 1, spread: 0, level: 1 },
+};
+const VOICE_OF = {
+  Guitar: 'steel', '12-String': 'twelve', Baritone: 'steel', Bass: 'bass', 'Double Bass': 'bass', Ukulele: 'nylon',
+  Violin: 'pizzicato', Viola: 'pizzicato', Cello: 'pizzicato', Banjo: 'banjo', 'Tenor Banjo': 'banjo',
+  Mandolin: 'mandolin', Bouzouki: 'bouzouki', Cavaquinho: 'cavaquinho', Balalaika: 'cavaquinho',
+};
+
+// One plucked string at f Hz as samples. The fractional part of the period goes through an allpass so the pitch is
+// exact: these are the notes you tune by ear, so they must be in tune (tests/pitch.test.mjs checks it).
+function ksString(sr, f, v, rnd = Math.random) {
+  const sustain = v.sustain[0] + (v.sustain[1] - v.sustain[0]) * Math.min(1, Math.max(0, Math.log2(f / 80) / 3));
+  const out = new Float32Array(Math.floor(sr * Math.min(5, sustain * 1.1)));
+  const D = sr / f - 0.5, n = Math.floor(D), C = (1 - (D - n)) / (1 + (D - n)); // the averaging filter adds half a sample
+  const line = new Float32Array(n), a = .12 + .88 * v.bright, m = Math.max(1, Math.round(v.pos * n));
+  let y = 0, peak = 0;
+  for (let i = 0; i < n; i++) { y += a * ((rnd() * 2 - 1) - y); line[i] = y; }               // softer pluck = darker noise
+  for (let i = n - 1; i >= m; i--) line[i] -= line[i - m];                                     // pluck position notches
+  const mean = line.reduce((s, x) => s + x, 0) / n;                                             // no DC thump
+  for (let i = 0; i < n; i++) { line[i] -= mean; peak = Math.max(peak, Math.abs(line[i])); }
+  for (let i = 0; i < n; i++) line[i] /= peak || 1;
+  const loss = Math.pow(10, -3 / (f * sustain)); // 60 dB down after `sustain` seconds
+  let p = 0, prev = 0, apIn = 0, apOut = 0;
+  for (let i = 0; i < out.length; i++) {
+    const x = line[p], avg = loss * (x + prev) / 2;
+    prev = x;
+    apOut = C * avg + apIn - C * apOut; apIn = avg;
+    line[p] = apOut; out[i] = x; p = p + 1 === n ? 0 : p + 1;
+  }
+  return out;
+}
+
+// Shared output: guitar-body resonances, a soft room, and a gentle limiter so a full strum never clips
+let soundOut = null;
+function stringBus(c) {
+  if (soundOut?.context === c) return soundOut;
+  const input = c.createGain(), comp = c.createDynamicsCompressor(), room = c.createConvolver(), wet = c.createGain();
+  const body = [[105, 3, 1.2], [220, 2.5, 1.4], [2800, -2, .8]].map(([fr, gain, q]) => {
+    const b = c.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = fr; b.gain.value = gain; b.Q.value = q; return b;
+  });
+  const ir = c.createBuffer(2, Math.floor(c.sampleRate * 1.6), c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch); let lp = 0;
+    for (let i = 0; i < d.length; i++) { lp += .35 * ((Math.random() * 2 - 1) - lp); d[i] = lp * Math.exp(-i / (c.sampleRate * .32)); }
+  }
+  room.buffer = ir; wet.gain.value = .22;
+  comp.threshold.value = -14; comp.ratio.value = 3; comp.attack.value = .003; comp.release.value = .25;
+  [input, ...body].reduce((x, y) => x.connect(y)).connect(comp);
+  body[body.length - 1].connect(room).connect(wet).connect(comp);
+  comp.connect(c.destination);
+  return soundOut = input; // input.context (built in) tells which AudioContext this bus belongs to
+}
+
+const plucks = new Map(); // one computed take per note; strum timing and force vary each time
+function pluckBuffer(c, f, voice) {
+  const key = `${f.toFixed(3)}|${voice}`;
+  if (!plucks.has(key)) {
+    const data = ksString(c.sampleRate, f, VOICES[voice]), b = c.createBuffer(1, data.length, c.sampleRate);
+    b.copyToChannel(data, 0); plucks.set(key, b);
+  }
+  return plucks.get(key);
+}
+const courseHz = (midi, v, k) => hzOf(midi) * 2 ** ((k ? 1 : -1) * (v.courses > 1 ? v.spread / 2 : 0) / 1200);
+function pluck(midi, delay = 0, voice = VOICE_OF[inst] || 'steel', level = 1) {
+  const c = audio(), v = VOICES[voice], t = c.currentTime + delay, bus = stringBus(c);
+  for (let k = 0; k < v.courses; k++) {
+    const src = c.createBufferSource(), g = c.createGain();
+    src.buffer = pluckBuffer(c, courseHz(midi, v, k), voice); g.gain.value = .32 * v.level * level;
+    src.connect(g).connect(bus); src.start(t + k * .004);
+  }
+}
+// Compute notes ahead, one per idle slice, so the first tap or strum plays instantly
+function warmNotes(midis, voice = VOICE_OF[inst] || 'steel') {
+  if (!ctx) return; // nothing to warm until sound has been used once (the AudioContext needs a tap)
+  const v = VOICES[voice], todo = midis.flatMap(m => Array.from({ length: v.courses }, (_, k) => courseHz(m, v, k)));
+  const step = () => { const f = todo.shift(); if (f === undefined) return; pluckBuffer(ctx, f, voice); setTimeout(step, 16); };
+  setTimeout(step, 50);
+}
+
+// Native haptics in the app (Capacitor plugin); plain vibration in browsers that support it
+// The app loads no Capacitor JS library, so talk to the native bridge directly (it has no registerPlugin)
+const cap = window.Capacitor;
+const nativeHaptics = typeof cap?.nativePromise === 'function' && cap.isPluginAvailable?.('Haptics');
+const hapticCall = (method, opts) => { try { cap.nativePromise('Haptics', method, opts).catch(() => {}); } catch {} };
+function buzz(allDone) {
+  if (!haptics) return;
+  if (nativeHaptics) {
+    hapticCall('notification', { type: 'SUCCESS' });
+    if (allDone) setTimeout(() => hapticCall('impact', { style: 'HEAVY' }), 220);
+  } else try { navigator.vibrate?.(allDone ? [40, 80, 40, 80, 90] : 35); } catch {}
+}
+
+// A string held in tune: tick, then point at the next string still to tune
+function onTuned(i) {
+  tuned.add(i);
+  nextUp = -1;
+  for (let k = 1; k < strings.length; k++) if (!tuned.has((i + k) % strings.length)) { nextUp = (i + k) % strings.length; break; }
+  renderStrings();
+  // In manual mode, move on by itself after a beat so the green "In Tune!" registers first
+  if (nextUp >= 0 && mode === 'manual') setTimeout(() => {
+    if (mode === 'manual' && sel === i) { sel = nextUp; hold = 0; armed = true; renderStrings(); idle(); }
+  }, 700);
+}
+
+// Success sound: a rising "ding-ding" major third (C6 then E6), the classic "correct!" interval, with a round
+// marimba-like tone. All strings done: a rising C6-E6-G6-C7 chord. Pitched above every string we tune.
+function chime(allDone) {
+  if (!chimeOn) return;
+  const c = audio(), notes = allDone ? [84, 88, 91, 96] : [84, 88];
+  notes.forEach((m, k) => {
+    const t = c.currentTime + k * (allDone ? 0.1 : 0.13), f = 440 * 2 ** ((m - 69) / 12), g = c.createGain(), last = k === notes.length - 1;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(last ? 0.24 : 0.2, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0006, t + (last ? 1.1 : 0.55)); // the last note rings on
+    g.connect(c.destination);
+    [[1, 1], [2, 0.22], [4, 0.05]].forEach(([ratio, level]) => {
+      const o = c.createOscillator(), og = c.createGain();
+      o.frequency.value = f * ratio; og.gain.value = level;
+      o.connect(og).connect(g); o.start(t); o.stop(t + 1.15);
+    });
+  });
+}
+
+// Lock-in: the note held in tune for ~0.7 s. Chime and tap once per lock. It re-arms only after a new pluck,
+// a new string, or drifting clearly out of tune, so the chime (which the mic hears too) can't retrigger itself.
+let armed = true, chimeUntil = 0;
+function lockIn() {
+  if (!armed) return;
+  armed = false;
+  const first = mode !== 'chromatic' && !tuned.has(sel);
+  if (first) onTuned(sel);
+  const all = first && allTuned();
+  buzz(all);
+  chime(all);
+  chimeUntil = performance.now() + (all ? 1600 : 1350); // the whole sound, tail included
+  attackUntil = chimeUntil; // don't listen while the chime rings
+}
+
+// Dial geometry: angle 0 is straight up, ±50 cents maps to ±110 degrees
+const DIAL_DEG = 110; // full scale (±50 cents, or ±10 in fine mode) maps to ±110 degrees
+const pt = (a, r) => [150 + r * Math.sin(a * Math.PI / 180), 150 - r * Math.cos(a * Math.PI / 180)];
+function arcPath(a0, a1, r) {
+  const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r);
+  return `M${x0} ${y0} A${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${x1} ${y1}`;
+}
+for (let k = -20; k <= 20; k++) {
+  const a = k * 5.5, cls = k === 0 ? 'zero' : k % 4 === 0 ? 'major' : '';
+  const [x1, y1] = pt(a, 136), [x2, y2] = pt(a, k === 0 ? 116 : cls ? 122 : 128);
+  $('ticks').insertAdjacentHTML('beforeend', `<line class="tick ${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
+}
+
+function setTuning() {
+  strings = TUNINGS[inst][tuning].split(' ').map(n => ({ label: n.slice(0, -1), oct: n.slice(-1), midi: midiOf(n) }));
+  tuned.clear(); sel = 0; hold = 0; nextUp = -1; armed = true;
+  if (mode === 'manual') mode = 'auto';
+  save(); renderHome(); renderHeader(); renderStrings(); idle();
+  warmNotes(strings.map(s => s.midi));
+}
+
+function renderHome() {
+  if (!$('carousel').children.length) {
+    $('carousel').innerHTML = INSTRUMENTS.map(k => `<button class="card glass" data-inst="${k}">${instrumentSvg(k)}<span>${k}</span></button>`).join('');
+    $('dots').innerHTML = INSTRUMENTS.map(() => '<i></i>').join('');
+    requestAnimationFrame(() => centerOn(inst, false));
+  }
+  [...$('carousel').children].forEach(b => { b.classList.toggle('center', b.dataset.inst === inst); b.setAttribute('aria-pressed', b.dataset.inst === inst); });
+  [...$('dots').children].forEach((d, k) => d.classList.toggle('on', INSTRUMENTS[k] === inst));
+  $('homeTuning').innerHTML = `<span>${tuning}</span><span class="notes">${notesOf(inst, tuning)}</span>${ICON.right}`;
+}
+
+// Scale and fade cards by distance from the middle; returns the card nearest the middle
+function styleCards() {
+  const box = $('carousel'), mid = box.scrollLeft + box.clientWidth / 2;
+  let best = null, bestD = Infinity;
+  for (const card of box.children) {
+    const d = Math.abs(card.offsetLeft + card.offsetWidth / 2 - mid), t = Math.min(1, d / 172);
+    card.style.setProperty('--s', (1 - .22 * t).toFixed(3));
+    card.style.setProperty('--o', (1 - .45 * t).toFixed(3));
+    if (d < bestD) { bestD = d; best = card; }
+  }
+  return best;
+}
+function centerOn(k, smooth) {
+  const box = $('carousel'), card = box.querySelector(`[data-inst="${k}"]`);
+  box.scrollTo({ left: card.offsetLeft + card.offsetWidth / 2 - box.clientWidth / 2, behavior: smooth ? 'smooth' : 'instant' });
+  styleCards();
+}
+function settleCarousel() {
+  const k = styleCards()?.dataset.inst;
+  if (k && k !== inst) { inst = k; tuning = firstTuning(k); setTuning(); }
+}
+
+function renderHeader() {
+  $('titleBtn').innerHTML = `<span>${inst}${ICON.down}</span><small>${tuning} ${notesOf(inst, tuning)}</small>`;
+}
+
+// Peg positions on a headstock drawn in a 300-wide box. Low strings climb the left side, then the rest run down the right,
+// as on a 3+3 guitar seen from the front. The banjo's short 5th string has its own peg on the neck.
+function pegLayout(n) {
+  const side = inst === 'Banjo' ? 1 : 0, onHead = n - side, L = Math.ceil(onHead / 2);
+  const rows = Math.max(L, onHead - L), gap = rows > 4 ? 38 : 48, top = 30;
+  const nutY = top + (rows - 1) * gap + 34, h = nutY + (side ? 52 : 26);
+  const mx = x => lefty ? 300 - x : x; // left-handed players see the headstock mirrored
+  const pegs = [];
+  if (side) pegs.push({ x: mx(64), y: nutY + 30, post: [mx(122), nutY + 30] });
+  for (let k = 0; k < onHead; k++) {
+    const left = k < L, y = top + (left ? L - 1 - k : k - L) * gap;
+    pegs.push({ x: mx(left ? 50 : 250), y, post: [mx(left ? 110 : 190), y] });
+  }
+  return { h, nutY, pegs, nutX: i => mx(130 + i * (40 / Math.max(1, n - 1))) };
+}
+
+function headstockSvg({ h, nutY, pegs, nutX }) {
+  const strings = pegs.map((p, i) => `<line x1="${nutX(i)}" y1="${p === pegs[0] && inst === 'Banjo' ? p.y : nutY}" x2="${p.post[0]}" y2="${p.post[1]}"/>`).join('');
+  const shafts = pegs.map(p => `<line x1="${p.post[0]}" y1="${p.y}" x2="${p.x}" y2="${p.y}"/>`).join('');
+  return `<svg class="headstock" viewBox="0 0 300 ${h}" aria-hidden="true">
+    <path d="M100 ${nutY}V28Q100 8 122 8H178Q200 8 200 28V${nutY}Z" style="fill: var(--glass-hi)" stroke="var(--edge)"/>
+    <rect x="120" y="${nutY}" width="60" height="${h - nutY}" style="fill: var(--glass)" stroke="var(--edge)"/>
+    <g stroke="var(--faint)" stroke-width="7" stroke-linecap="round">${shafts}</g>
+    <g style="stroke: color-mix(in srgb, var(--text) 40%, transparent)" stroke-width="1.2">${strings}</g>
+    <line x1="118" x2="182" y1="${nutY}" y2="${nutY}" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+    ${pegs.map(p => `<circle cx="${p.post[0]}" cy="${p.post[1]}" r="4.5" fill="var(--muted)"/>`).join('')}
+  </svg>`;
+}
+
+function renderStrings() {
+  const box = $('strings'), head = headView ? pegLayout(strings.length) : null;
+  box.className = 'strings' + (head ? ' head' : '');
+  box.style.setProperty('--n', Math.min(strings.length, 7));
+  box.style.aspectRatio = head ? `300 / ${head.h}` : '';
+  box.style.setProperty('--peg', head && head.h > 260 ? '38px' : '46px');
+  box.innerHTML = (head ? headstockSvg(head) : '') + strings.map((s, i) =>
+    `<button class="glass${head ? (head.pegs[i].x < 150 ? ' l' : ' r') : ''}${mode !== 'chromatic' && i === sel ? ' on' : ''}${tuned.has(i) ? ' done' : ''}${mode !== 'chromatic' && i === nextUp ? ' next' : ''}" data-i="${i}"${head ? ` style="left:${(head.pegs[i].x / 3).toFixed(2)}%;top:${(head.pegs[i].y / head.h * 100).toFixed(2)}%"` : ''} aria-label="${s.label}${s.oct}${tuned.has(i) ? ', tuned' : i === nextUp ? ', up next' : ''}. Play reference tone">${s.label}</button>`).join('');
+}
+
+// Detection only sets targets; draw() runs every frame, so the dial moves at the display's own refresh rate
+let needleTarget = 0, needleNow = 0, arcFull = false, lastFrame = 0, busy = false, color = '';
+const shown = {};
+const put = (id, html) => { if (shown[id] !== html) { shown[id] = html; $(id).innerHTML = html; } }; // skip DOM writes that change nothing
+const setColor = c => { if (c !== color) { color = c; $('tuner').style.setProperty('--state', `var(--${c})`); } };
+
+function draw(t) {
+  const dt = Math.min(64, t - (lastFrame || t));
+  lastFrame = t;
+  needleNow += (needleTarget - needleNow) * (1 - Math.exp(-dt / 60)); // time-based easing feels the same at 60, 90 or 120 Hz
+  $('needle').style.transform = `rotate(${needleNow.toFixed(2)}deg)`;
+  const d = arcFull ? arcPath(-16, 16, 136) : Math.abs(needleNow) < 0.5 ? '' : arcPath(0, needleNow, 136);
+  if (d !== shown.arc) { shown.arc = d; $('arc').setAttribute('d', d); $('arcGlow').setAttribute('d', d); }
+}
+
+const allTuned = () => mode !== 'chromatic' && tuned.size === strings.length;
+
+// The arrow (and "Tune up/down") only switches after several matching readings in a row, so wobble can't flip it:
+// 3 to first appear, 6 (~0.2 s) to reverse. Clearing it when the string reaches tune is immediate.
+let wasOk = false, okVotes = 0, dirVote = '', dirVotes = 0;
+function steadyDir(want) {
+  if (want === dirVote) dirVotes++; else { dirVote = want; dirVotes = 1; }
+  const now = shown.dir || '';
+  if (want === now || !want || dirVotes >= (now ? 6 : 3)) return want;
+  return now;
+}
+const setDir = d => { if (shown.dir !== d) { shown.dir = d; if (d) $('strings').dataset.dir = d; else delete $('strings').dataset.dir; } };
+
+function idle() {
+  smoothed = noteRef = -Infinity; // the note has ended: the next one starts from its own readings
+  setColor('idle');
+  $('dial').classList.add('idle');
+  const s = strings[sel];
+  put('note', mode === 'chromatic' ? '–' : `${s.label}<sub>${s.oct}</sub>`);
+  put('state', mode === 'manual' ? `Play the ${s.label} string` : 'Play a string');
+  put('sub', allTuned() ? 'All strings in tune' : stream ? 'Listening…' : 'Tap a string to hear it');
+  needleTarget = 0; arcFull = false; wasOk = false; okVotes = 0; dirVotes = 0;
+  setDir('');
+  if (!stream) { needleNow = 0; $('needle').style.transform = 'rotate(0deg)'; }
+}
+
+function show(freq) {
+  if (freq < 0) { hold = 0; recent = []; if (++silent === 40) idle(); return; }
+  let r = 69 + 12 * Math.log2(freq / a4);
+  // With the last string still ringing, the pair reads as their shared period: the note being played ÷2, ÷3, ÷4 (or ×2).
+  // Fold those back onto that note (seen on a phone: a D3 read as D1 while A2 rang, tests/phone.test.mjs)
+  for (const d of [12, 19.02, 24, -12]) if (Math.abs(r + d - noteRef) < 0.3) { r += d; break; }
+  // Median of the last 5 readings throws out glitches from noise, pick attack and sympathetic strings
+  recent = [...recent.slice(-4), r];
+  // Show nothing new until the last 5 readings agree within 16 cents. A ringing string does that most of the time;
+  // speech and a dying or damped string's last readings mostly don't, so the needle holds still instead of chasing them,
+  // and readings that keep disagreeing count as silence: the screen goes back to "Listening…" rather than guess.
+  // Waiting for the first 5 after a pluck doesn't count, or fast re-plucking while tuning would clear the screen
+  if (recent.length < 5) return;
+  if (Math.max(...recent) - Math.min(...recent) > 0.16) { if (++silent === 40) idle(); return; }
+  silent = 0;
+  let m = [...recent].sort((x, y) => x - y)[2];
+  if (mode !== 'chromatic') m = foldOctave(m, mode === 'manual' ? [strings[sel].midi] : strings.map(s => s.midi));
+  // A different note starts from its own median; a re-pluck of the same one (within a semitone) glides on from it
+  smoothed = Math.abs(m - smoothed) > 1 ? m : smoothed * 0.85 + m * 0.15;
+  noteRef = smoothed;
+  let target = Math.round(smoothed), label = NAMES[target % 12], oct = Math.floor(target / 12) - 1;
+  if (mode !== 'chromatic') {
+    if (mode === 'auto') {
+      const i = strings.reduce((b, s, j) => { // nearest string; between two at the same pitch, the one not tuned yet
+        const d = Math.abs(s.midi - smoothed), db = Math.abs(strings[b].midi - smoothed);
+        return d < db || (d === db && tuned.has(b) && !tuned.has(j)) ? j : b;
+      }, 0);
+      if (i !== sel) { sel = i; hold = 0; armed = true; wasOk = false; okVotes = 0; dirVotes = 0; renderStrings(); }
+    }
+    ({ midi: target, label, oct } = strings[sel]);
+  }
+  // Dead band: green at ±5 cents (±2 in fine mode), but it takes ±7 (±3) to leave it, so it can't flicker at the edge
+  // ...and it takes 3 readings in a row to turn green or to leave green, so single readings can't flicker it
+  const cents = (smoothed - target) * 100, near = Math.abs(cents) <= inTuneCents() + (wasOk ? (fine ? 1 : 2) : 0);
+  okVotes = near === wasOk ? 0 : okVotes + 1;
+  const ok = recent.length >= 3 && (okVotes >= 3 ? near : wasOk);
+  if (ok !== wasOk) okVotes = 0;
+  wasOk = ok;
+  const c = Math.round(cents), signed = `${c > 0 ? '+' : ''}${c} cents`;
+  const dir = mode === 'chromatic' ? '' : steadyDir(ok ? '' : cents < 0 ? 'up' : 'down');
+  setColor(ok ? 'tuned' : (dir || (cents < 0 ? 'up' : 'down')) === 'up' ? 'flat' : 'sharp');
+  $('dial').classList.remove('idle');
+  put('note', `${label}<sub>${oct}</sub>`);
+  const range = fine ? 10 : 50;
+  const num = fine ? `${cents > 0 ? '+' : ''}${cents.toFixed(1)} cents` : signed;
+  // The big line says what to do; the number is detail underneath
+  put('state', ok ? '<span class="cue">✓</span> In tune' : dir === 'up' ? '<span class="cue up">▲</span> Tune up'
+    : dir === 'down' ? '<span class="cue down">▼</span> Tune down' : num);
+  setDir(dir);
+  put('sub', ok ? (allTuned() ? 'All strings in tune' : num)
+    : dir ? `${num} · ${dir === 'up' ? 'tighten' : 'loosen'}${Math.abs(c) <= 20 ? ' a little' : ' the string'}`
+    : Math.abs(c) <= 20 ? (c < 0 ? 'Slightly flat' : 'Slightly sharp') : (c < 0 ? 'Flat' : 'Sharp'));
+  needleTarget = Math.max(-range, Math.min(range, cents)) * DIAL_DEG / range;
+  arcFull = ok;
+  hold = ok ? hold + 1 : 0;
+  if (Math.abs(cents) > inTuneCents() + 4) armed = true;
+  if (hold === HOLD_FRAMES) lockIn();
+}
+
+// Pitch detection runs off the main thread, so its heavy maths never costs the dial a frame
+// Worker source: the detector plus a tiny message handler. Arrow functions need a name, so rmsOf is declared.
+const WORKER_SRC = `${detectPitch}\nconst rmsOf = ${rmsOf};\nonmessage = e => postMessage({ f: detectPitch(e.data.buf.subarray(e.data.from), e.data.sr, ...e.data.noise), rms: rmsOf(e.data.buf.subarray(-Math.round(e.data.sr / 50))) });`;
+const worker = (() => {
+  try { return new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }))); }
+  catch { return null; }
+})();
+let workerOk = !!worker;
+if (worker) {
+  worker.onmessage = e => { busy = false; if (stream) onReading(e.data); };
+  worker.onerror = () => { workerOk = false; busy = false; }; // fall back to detecting on the main thread instead of freezing
+}
+
+// A pluck's first ~80 ms is a noisy, slightly sharp attack; skip readings until the string settles.
+// rms is the newest 20 ms only, so a pluck shows as one sharp jump instead of a slow climb across the whole window.
+// A pluck must clear the same loudness gate as a reading, so soft plucks get the skip too. The jump is measured from the
+// quieter of the last two frames: a frame can catch the first few ms of the onset and hide the rise from the next one.
+let lastRms = 0, prevRms = 0, attackUntil = 0, pluckAt = -Infinity, readAt = 0;
+function onReading({ f, rms }) {
+  const now = performance.now();
+  if (rms > SENSITIVITY[sensitivity][0] && rms > Math.min(lastRms, prevRms) * 2.5 && now > chimeUntil && now >= attackUntil) { attackUntil = now + 80; pluckAt = readAt; armed = true; recent = []; noteRef = -Infinity; } // the new note may not be the last one // a new pluck, unless one is already being skipped (its onset can jump twice)
+  prevRms = lastRms; lastRms = rms;
+  if (now >= attackUntil && f < 1200) show(f); // nothing we tune sits above 1.2 kHz; the chime does
+}
+
+let micToken = 0; // bumped by stopMic, so a permission prompt that resolves late can't leave the mic running
+const micBlocked = (state, sub, action = 'Try again') => { setColor('idle'); $('dial').classList.add('idle'); setDir(''); put('state', state); put('sub', sub); $('retry').textContent = action; $('retry').hidden = false; };
+// After a second "Don't allow" Android never asks again, so the retry button sends you to this app's Settings page
+// instead, and the mic is retried when you come back. Android only (the MicSettings plugin in MainActivity.java).
+let micInSettings = false;
+const micSettings = method => typeof cap?.nativePromise === 'function' && cap.isPluginAvailable?.('MicSettings')
+  ? cap.nativePromise('MicSettings', method, {}).catch(() => null) : Promise.resolve(null);
+async function startMic() {
+  if (stream) return;
+  const token = ++micToken;
+  $('retry').hidden = true;
+  let s;
+  try {
+    s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (err) {
+    if (token !== micToken) return;
+    micInSettings = !!(await micSettings('status'))?.permanentlyDenied;
+    if (token !== micToken) return;
+    if (micInSettings) micBlocked('Microphone is off', 'Turn on Microphone in Settings › Permissions', 'Open Settings');
+    else micBlocked('Microphone blocked', 'Allow microphone access to tune');
+    return;
+  }
+  micInSettings = false;
+  if (token !== micToken || $('tuner').hidden || stream) { s.getTracks().forEach(t => t.stop()); return; } // user left meanwhile
+  stream = s;
+  // A phone call or another app can take the mic away; say so instead of sitting on "Listening…"
+  stream.getTracks().forEach(t => { t.onended = () => { if (stream === s) { stopMic(); micBlocked('Microphone stopped', 'Another app is using it. Tap to try again'); } }; });
+  const c = audio(), analyser = c.createAnalyser();
+  warmNotes(strings.map(s => s.midi)); // reference taps ready before the first tap
+  analyser.fftSize = 8192; // long enough to hold several cycles of a low bass string
+  c.createMediaStreamSource(stream).connect(analyser);
+  const buf = new Float32Array(analyser.fftSize);
+  idle();
+  navigator.wakeLock?.request('screen').then(l => { wakeLock = l; }, () => {}); // keep the screen on while tuning
+  let frame = 0;
+  busy = false; lastFrame = 0;
+  (function loop(t) {
+    // With a worker, read the mic whenever the last result is back; without one, every 3rd frame keeps phones cool
+    if (workerOk ? !busy : frame++ % 3 === 0) {
+      analyser.getFloatTimeDomainData(buf);
+      readAt = performance.now();
+      const half = new Float32Array(buf.length / 2);
+      for (let i = 0; i < half.length; i++) half[i] = (buf[2 * i] + buf[2 * i + 1]) / 2; // halve the rate to halve the work
+      // Pitch only from audio since the latest pluck: the last note's tail would mix in and read as the two notes'
+      // shared sub-harmonic (B3 then E4 reads as E2). Back to the full window once it holds nothing older.
+      const from = Math.max(0, half.length - Math.round((readAt - pluckAt) * c.sampleRate / 2000));
+      if (workerOk) { busy = true; worker.postMessage({ buf: half, from, sr: c.sampleRate / 2, noise: SENSITIVITY[sensitivity] }, [half.buffer]); }
+      else onReading({ f: detectPitch(half.subarray(from), c.sampleRate / 2, ...SENSITIVITY[sensitivity]), rms: rmsOf(half.subarray(-Math.round(c.sampleRate / 100))) });
+    }
+    draw(t);
+    raf = requestAnimationFrame(loop);
+  })(performance.now());
+}
+
+function stopMic() {
+  micToken++;
+  cancelAnimationFrame(raf);
+  stream?.getTracks().forEach(t => t.stop());
+  stream = null;
+  wakeLock?.release().catch(() => {});
+  wakeLock = null;
+}
+
+function goTuner() {
+  $('home').hidden = true; $('tuner').hidden = false;
+  idle();
+  if (!stream) startMic();
+}
+function goHome() {
+  closeSheet(); stopMic();
+  $('tuner').hidden = true; $('home').hidden = false;
+}
+
+// Leaving the app: release the mic and stop sounds (Android throttles background timers); resume the tuner on return
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopMic(); metroStop(); pipeStop();
+    if ($('metroBtn')) $('metroBtn').textContent = 'Start';
+    if ($('sheetBody').querySelector('[data-act="pipe"]')) $('sheetBody').innerHTML = pipeHtml();
+  } else if (!$('tuner').hidden && ($('retry').hidden || micInSettings)) startMic(); // back from Settings: try again
+});
+
+// Bottom sheets
+let sheetTimer = 0;
+function openSheet(html, label) {
+  clearTimeout(sheetTimer);
+  Object.assign($('sheet').style, { transform: '', transition: '' });
+  $('scrim').style.opacity = '';
+  $('sheetBody').innerHTML = html;
+  $('sheet').setAttribute('aria-label', label);
+  $('scrim').hidden = $('sheet').hidden = false;
+  $('sheet').focus();
+}
+// Sheets slide away (from wherever a drag left them) and the dimming fades, then they're hidden
+function closeSheet() {
+  metroStop(); pipeStop(); changesStop();
+  if ($('sheet').hidden) return;
+  Object.assign($('sheet').style, { transition: 'transform .28s cubic-bezier(.4, 0, 1, 1)', transform: 'translate(-50%, 105%)' });
+  Object.assign($('scrim').style, { transition: 'opacity .28s', opacity: '0' });
+  clearTimeout(sheetTimer);
+  sheetTimer = setTimeout(() => { $('scrim').hidden = $('sheet').hidden = true; $('scrim').style.opacity = ''; }, 280);
+}
+
+// Pull a sheet down to close it, by its handle or its title: a grab strip the browser leaves to us
+// (touch-action: none), so the drag never fights the sheet's own scrolling. Short or slow pulls spring back.
+let pull = null;
+$('sheet').addEventListener('pointerdown', e => {
+  if (!e.target.closest('.handle, .sheet h2')) return;
+  pull = { y: e.clientY, t: performance.now(), dy: 0, id: e.pointerId };
+  $('sheet').setPointerCapture(e.pointerId);
+  $('sheet').style.transition = 'none';
+});
+$('sheet').addEventListener('pointermove', e => {
+  if (pull?.id !== e.pointerId) return;
+  pull.dy = Math.max(0, e.clientY - pull.y);
+  $('sheet').style.transform = `translate(-50%, ${pull.dy}px)`;
+  $('scrim').style.opacity = String(Math.max(0, 1 - pull.dy / 420));
+});
+const endPull = e => {
+  if (pull?.id !== e.pointerId) return;
+  if (e.type === 'pointerup') pull.dy = Math.max(pull.dy, e.clientY - pull.y); // a quick flick may send no move events
+  const speed = pull.dy / (performance.now() - pull.t); // px per ms
+  if (pull.dy > 110 || (pull.dy > 30 && speed > .6)) closeSheet();
+  else {
+    Object.assign($('sheet').style, { transition: 'transform .3s cubic-bezier(.2, .8, .2, 1)', transform: '' });
+    $('scrim').style.opacity = '';
+  }
+  pull = null;
+};
+$('sheet').addEventListener('pointerup', endPull);
+$('sheet').addEventListener('pointercancel', endPull);
+
+const presetsHtml = () => `<h2>Tuning Preset</h2><div class="rows">${Object.keys(TUNINGS[inst]).filter(t => t !== 'Custom').concat(TUNINGS[inst].Custom ? ['Custom'] : []).map(t =>
+  `<button class="row glass${t === tuning ? ' sel' : ''}" data-act="tuning" data-t="${t}"><span class="ico">${ICON.wave}</span><span class="txt"><b>${t}</b><small>${notesOf(inst, t)}</small></span>${t === tuning ? `<span class="check">${ICON.check}</span>` : ICON.right}</button>`).join('')}
+  <button class="row glass" data-act="custom"><span class="ico">${ICON.plus}</span><span class="txt"><b>Custom Tuning</b><small class="plain">${custom[inst] ? 'Edit your tuning' : 'Create your own'}</small></span>${ICON.right}</button></div>`;
+
+const customHtml = () => `<h2>Custom Tuning · ${inst}</h2><div class="rows">${draft.map((m, i) =>
+  `<div class="row glass"><span class="txt"><b>${nameOf(m)}</b><small class="plain">String ${draft.length - i}</small></span>
+   <button class="step glass" data-act="step" data-i="${i}" data-d="-1" aria-label="Lower string ${draft.length - i}">−</button>
+   <button class="step glass" data-act="step" data-i="${i}" data-d="1" aria-label="Raise string ${draft.length - i}">+</button></div>`).join('')}</div>
+  <button class="cta" data-act="saveCustom">Save tuning</button>`;
+
+const optionsHtml = () => `<h2>Options</h2><div class="rows">
+  <button class="row glass" role="switch" aria-checked="${mode !== 'chromatic' && mode === 'auto'}" data-act="auto"><span class="ico">${ICON.target}</span><span class="txt"><b>Auto-detect string</b><small class="plain">Picks the string you play</small></span><span class="switch"></span></button>
+  <button class="row glass" role="switch" aria-checked="${mode === 'chromatic'}" data-act="chromatic"><span class="ico">${ICON.wave}</span><span class="txt"><b>Chromatic mode</b><small class="plain">Shows any note you play</small></span><span class="switch"></span></button>
+  <button class="row glass" role="switch" aria-checked="${fine}" data-act="fine"><span class="ico">${ICON.zoom}</span><span class="txt"><b>Fine tuning</b><small class="plain">Zooms the dial to ±10 cents, in tune at ±2</small></span><span class="switch"></span></button>
+  <button class="row glass" role="switch" aria-checked="${chimeOn}" data-act="chimeToggle"><span class="ico">${ICON.bell}</span><span class="txt"><b>In-tune chime</b><small class="plain">A soft bell when a string locks in tune</small></span><span class="switch"></span></button>
+  <button class="row glass" role="switch" aria-checked="${haptics}" data-act="haptics"><span class="ico">${ICON.pulse}</span><span class="txt"><b>Haptic feedback</b><small class="plain">A tap when a string locks in tune</small></span><span class="switch"></span></button>
+  <button class="row glass" role="switch" aria-checked="${headView}" data-act="headView"><span class="ico">${ICON.peg}</span><span class="txt"><b>Headstock view</b><small class="plain">Shows which peg to turn, and which way</small></span><span class="switch"></span></button>
+  <button class="row glass" role="switch" aria-checked="${lefty}" data-act="lefty"><span class="ico">${ICON.hand}</span><span class="txt"><b>Left-handed</b><small class="plain">Mirrors the headstock</small></span><span class="switch"></span></button>
+  <div class="row glass col"><div class="row-head"><span class="ico">${ICON.ear}</span><span class="txt"><b>Sensitivity</b><small class="plain">Noisy room ignores chatter; quiet room hears soft playing</small></span></div>
+    <div class="seg glass">${Object.keys(SENSITIVITY).map(v => `<button data-act="sens" data-v="${v}" aria-pressed="${v === sensitivity}">${v}</button>`).join('')}</div></div>
+  <div class="row glass col"><div class="row-head"><span class="ico">${ICON.tuneFork}</span><span class="txt"><b>A4 calibration</b><small class="plain">Standard is 440 Hz; orchestras often use 442</small></span></div>
+    <span class="stepper"><button class="step glass" data-act="a4" data-d="-1" aria-label="Lower A4">−</button><b>${a4} Hz</b><button class="step glass" data-act="a4" data-d="1" aria-label="Raise A4">+</button></span></div>
+  <button class="row glass" data-act="chords"><span class="ico">${ICON.chords}</span><span class="txt"><b>Chords</b><small class="plain">156 chords, ear trainer and chord-change practice</small></span>${ICON.right}</button></div>`;
+
+// Metronome: beats are scheduled on the audio clock a little ahead of time, so they never drift
+const metro = { bpm: Number.isInteger(saved.bpm) && saved.bpm >= 30 && saved.bpm <= 240 ? saved.bpm : 100, beats: 4, on: false, next: 0, beat: 0, timer: 0, marks: [] };
+function metroClick(t, accent) {
+  const c = audio(), o = c.createOscillator(), g = c.createGain();
+  o.frequency.value = accent ? 1760 : 1100;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(accent ? 0.6 : 0.35, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  o.connect(g).connect(c.destination);
+  o.start(t); o.stop(t + 0.06);
+}
+function metroSchedule() {
+  const c = audio();
+  while (metro.next < c.currentTime + 0.12) {
+    metroClick(metro.next, metro.beat === 0);
+    metro.marks.push([metro.next, metro.beat]);
+    metro.beat = (metro.beat + 1) % metro.beats;
+    metro.next += 60 / metro.bpm;
+  }
+}
+function metroDraw() { // light each beat dot when its click actually sounds
+  if (!metro.on) return;
+  const now = audio().currentTime;
+  while (metro.marks.length && metro.marks[0][0] <= now) {
+    const b = metro.marks.shift()[1];
+    document.querySelectorAll('#beats i').forEach((d, k) => d.classList.toggle('on', k === b));
+  }
+  requestAnimationFrame(metroDraw);
+}
+function metroStart() {
+  metro.on = true; metro.beat = 0; metro.marks = []; metro.next = audio().currentTime + 0.06;
+  metroSchedule();
+  metro.timer = setInterval(metroSchedule, 25);
+  requestAnimationFrame(metroDraw);
+}
+function metroStop() { metro.on = false; clearInterval(metro.timer); }
+
+const metroHtml = () => `<h2>Metronome</h2>
+  <div class="beats" id="beats">${'<i></i>'.repeat(metro.beats)}</div>
+  <div class="bpm"><button class="step glass" data-act="bpm" data-d="-1" aria-label="Slower">−</button>
+    <div><b id="bpmVal">${metro.bpm}</b><small>BPM</small></div>
+    <button class="step glass" data-act="bpm" data-d="1" aria-label="Faster">+</button></div>
+  <input type="range" id="bpmRange" min="30" max="240" value="${metro.bpm}" aria-label="Tempo">
+  <div class="seg glass">${[2, 3, 4, 6].map(n => `<button data-act="sig" data-n="${n}" aria-pressed="${n === metro.beats}">${n === 6 ? '6/8' : n + '/4'}</button>`).join('')}</div>
+  <button class="cta" data-act="metro" id="metroBtn">${metro.on ? 'Stop' : 'Start'}</button>`;
+
+// Pitch pipe: a steady reference tone that holds until you tap it again
+let pipe = null;
+function pipeStop() {
+  if (!pipe) return;
+  const t = ctx.currentTime;
+  pipe.g.gain.cancelScheduledValues(t);
+  pipe.g.gain.setTargetAtTime(0, t, 0.05);
+  pipe.o.stop(t + 0.3);
+  pipe = null;
+}
+function pipePlay(m) {
+  const same = pipe?.m === m;
+  pipeStop();
+  if (same) return;
+  const c = audio(), t = c.currentTime, g = c.createGain(), o = c.createOscillator();
+  o.type = 'triangle'; o.frequency.value = hzOf(m);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.2, t + 0.08);
+  o.connect(g).connect(c.destination);
+  o.start(t);
+  pipe = { m, g, o };
+}
+const pipeHtml = () => `<h2>Pitch Pipe · ${inst}</h2><p class="hint">${tuning} tuning · A4 = ${a4} Hz. Tap a note to hold it, tap again to stop.</p>
+  <div class="pipe">${strings.map(s => `<button class="glass" data-act="pipe" data-m="${s.midi}" aria-pressed="${pipe?.m === s.midi}">${s.label}<sub>${s.oct}</sub></button>`).join('')}</div>`;
+
+function chordDiagram(f) {
+  const n = f.length, x = i => 40 + i * 140 / (n - 1), pos = f.filter(v => v > 0);
+  const base = pos.length && Math.max(...pos) > 4 ? Math.min(...pos) : 1;
+  let g = '';
+  for (let i = 0; i < n; i++) g += `<line x1="${x(i)}" y1="40" x2="${x(i)}" y2="190" stroke="var(--muted)" stroke-width="1.5"/>`;
+  for (let j = 0; j <= 5; j++) g += `<line x1="40" y1="${40 + j * 30}" x2="180" y2="${40 + j * 30}" stroke="var(--muted)" stroke-width="${j === 0 && base === 1 ? 6 : 1.5}"/>`;
+  if (base > 1) g += `<text x="6" y="60" fill="var(--muted)" font-size="13" font-family="inherit">${base}fr</text>`;
+  f.forEach((fr, i) => {
+    if (fr < 0) g += `<text x="${x(i)}" y="30" fill="var(--muted)" text-anchor="middle" font-size="16">×</text>`;
+    else if (fr === 0) g += `<circle cx="${x(i)}" cy="24" r="6" fill="none" stroke="var(--text)" stroke-width="1.5"/>`;
+    else g += `<circle cx="${x(i)}" cy="${40 + (fr - base + 0.5) * 30}" r="10" fill="var(--accent-2)" style="filter:drop-shadow(0 0 6px var(--accent-2))"/>`;
+  });
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Chord diagram, frets ${f.map(v => v < 0 ? 'x' : v).join(' ')}">${g}</svg>`;
+}
+
+// Chords use the instrument in hand if it's one you strum; bowed and bass instruments fall back to guitar
+const CHORD_INSTS = ['Guitar', 'Baritone', 'Ukulele', 'Mandolin', 'Banjo', 'Tenor Banjo', 'Bouzouki', 'Cavaquinho'];
+const shapes = new Map();
+function chordFor(root, kind) {
+  const own = CHORD_INSTS.includes(inst), k = own ? inst : 'Guitar', t = own ? tuning : 'Standard';
+  // shortcut: banjo shapes leave the short 5th string out (it rings open as a drone); fine for open-G style playing
+  const open = TUNINGS[k][t].split(' ').map(midiOf).slice(k === 'Banjo' ? 1 : 0), key = `${open}|${root}|${kind}`;
+  if (!shapes.has(key)) shapes.set(key, voiceChord(CHORD_ROOTS.indexOf(root), CHORD_KINDS[kind], open));
+  return { open, frets: shapes.get(key), label: `${k} · ${t}`, voice: VOICE_OF[k] };
+}
+// A down-strum: low to high, ~22 ms apart with a little human unevenness in timing and force
+const strum = ({ open, frets, voice = 'steel' }) => frets?.forEach((f, i) => f >= 0 && pluck(open[i] + f, i * .022 + Math.random() * .006, voice, .85 + Math.random() * .2));
+
+// Ear trainer: hear a chord, name its type
+const EAR_LEVELS = { 'Major / minor': ['Major', 'Minor'], 'Sevenths': ['Major', 'Minor', '7', 'maj7', 'm7'], 'Everything': ['Major', 'Minor', '7', 'maj7', 'm7', 'sus2', 'sus4', 'dim', 'aug'] };
+const ear = { level: 'Major / minor', root: 'C', kind: null, result: '', streak: 0, best: Number.isInteger(saved.earBest) ? saved.earBest : 0 };
+const pick = list => list[Math.floor(Math.random() * list.length)];
+const earChord = () => ({ open: TUNINGS.Guitar.Standard.split(' ').map(midiOf), frets: voiceChord(CHORD_ROOTS.indexOf(ear.root), CHORD_KINDS[ear.kind], TUNINGS.Guitar.Standard.split(' ').map(midiOf)) });
+function earNext() { ear.root = pick(CHORD_ROOTS); ear.kind = pick(EAR_LEVELS[ear.level]); ear.result = ''; strum(earChord()); }
+
+// Chord changes: how many clean switches between two chords in one minute
+const CHANGE_CHORDS = ['A', 'Am', 'C', 'D', 'Dm', 'E', 'Em', 'G'];
+const changes = { a: 'C', b: 'G', count: 0, left: 0, timer: 0, best: saved.changeBest && typeof saved.changeBest === 'object' ? saved.changeBest : {} };
+const pairKey = () => [changes.a, changes.b].sort().join('-');
+function changesStop() { clearInterval(changes.timer); changes.timer = 0; }
+function changesTick() {
+  if (--changes.left > 0) { $('changeLeft').textContent = changes.left + 's'; return; }
+  changesStop();
+  const prev = changes.best[pairKey()] || 0;
+  if (changes.count > prev) { changes.best[pairKey()] = Math.min(changes.count, 999); save(); }
+  buzz(true);
+  $('sheetBody').innerHTML = chordsHtml();
+}
+
+let chordTab = 'Library', chordKind = 'Major';
+const chordTabs = () => `<div class="seg glass">${['Library', 'Ear trainer', 'Changes'].map(t => `<button data-act="chordTab" data-t="${t}" aria-pressed="${t === chordTab}">${t}</button>`).join('')}</div>`;
+const chip = (act, attr, v, on, label = v) => `<button class="glass" data-act="${act}" data-${attr}="${v}" aria-pressed="${on}">${label}</button>`;
+
+function chordsHtml() {
+  if (chordTab === 'Ear trainer') return `<h2>Ear Trainer</h2>${chordTabs()}
+    <div class="kinds">${Object.keys(EAR_LEVELS).map(l => chip('earLevel', 'l', l, l === ear.level)).join('')}</div>
+    <p class="hint">Listen, then name the chord type. Streak ${ear.streak} · best ${ear.best}</p>
+    <div class="answers">${EAR_LEVELS[ear.level].map(k => chip('earAnswer', 'k', k, false, k === 'Major' ? 'Major' : k === 'Minor' ? 'Minor' : k)).join('')}</div>
+    <p class="result" aria-live="polite">${ear.result}</p>
+    <button class="cta" data-act="${ear.kind ? 'earReplay' : 'earNext'}">${ear.kind ? 'Play it again' : 'Play a chord'}</button>
+    ${ear.kind && ear.result ? '<button class="link" data-act="earNext">Next chord</button>' : ''}`;
+  if (chordTab === 'Changes') {
+    const running = changes.timer !== 0, best = changes.best[pairKey()];
+    return `<h2>Chord Changes</h2>${chordTabs()}
+    <p class="hint">Switch between two chords as many times as you can in one minute. Tap the button on every clean change.</p>
+    <div class="kinds"><span class="lab">From</span>${CHANGE_CHORDS.map(c => chip('changeA', 'c', c, c === changes.a)).join('')}</div>
+    <div class="kinds"><span class="lab">To</span>${CHANGE_CHORDS.map(c => chip('changeB', 'c', c, c === changes.b)).join('')}</div>
+    <div class="big"><span id="changeCount">${changes.count}</span><small id="changeLeft">${running ? changes.left + 's' : best ? `best ${best}` : 'changes'}</small></div>
+    <button class="cta" data-act="${running ? 'changeTap' : 'changeStart'}">${running ? 'Changed!' : `Start · ${changes.a} ↔ ${changes.b}`}</button>`;
+  }
+  const c = chordFor(chordRoot, chordKind);
+  if (c.frets) warmNotes(c.frets.map((f, i) => c.open[i] + f).filter((_, i) => c.frets[i] >= 0), c.voice);
+  return `<h2>Chord Library</h2>${chordTabs()}
+    <div class="roots">${CHORD_ROOTS.map(r => chip('root', 'r', r, r === chordRoot)).join('')}</div>
+    <div class="kinds">${KIND_ORDER.map(k => chip('kind', 'k', k, k === chordKind)).join('')}</div>
+    <div class="chord"><h3>${chordName(chordRoot, chordKind)}</h3><small>${c.label}</small>
+      ${c.frets ? `<button class="diagram" data-act="play" aria-label="Play chord">${chordDiagram(c.frets)}</button>` : '<p class="hint">No comfortable shape for this chord on this instrument.</p>'}</div>
+    <button class="cta" data-act="play"${c.frets ? '' : ' disabled'}>Play chord</button>`;
+}
+
+const ACTIONS = {
+  tuning: b => { tuning = b.dataset.t; setTuning(); closeSheet(); },
+  custom: () => { draft = (TUNINGS[inst].Custom || TUNINGS[inst][tuning]).split(' ').map(midiOf); openSheet(customHtml(), 'Custom tuning'); },
+  step: b => { const i = +b.dataset.i; draft[i] = Math.max(21, Math.min(88, draft[i] + +b.dataset.d)); pluck(draft[i], 0, undefined, 2); $('sheetBody').innerHTML = customHtml(); },
+  saveCustom: () => { TUNINGS[inst].Custom = custom[inst] = draft.map(nameOf).join(' '); tuning = 'Custom'; setTuning(); closeSheet(); },
+  auto: () => { mode = mode === 'auto' ? 'manual' : 'auto'; renderStrings(); $('sheetBody').innerHTML = optionsHtml(); },
+  chromatic: () => { mode = mode === 'chromatic' ? 'auto' : 'chromatic'; renderStrings(); idle(); $('sheetBody').innerHTML = optionsHtml(); },
+  haptics: () => { haptics = !haptics; save(); buzz(false); $('sheetBody').innerHTML = optionsHtml(); },
+  chimeToggle: () => { chimeOn = !chimeOn; save(); chime(false); $('sheetBody').innerHTML = optionsHtml(); },
+  fine: () => { fine = !fine; hold = 0; save(); $('sheetBody').innerHTML = optionsHtml(); },
+  headView: () => { headView = !headView; save(); renderStrings(); $('sheetBody').innerHTML = optionsHtml(); },
+  lefty: () => { lefty = !lefty; save(); renderStrings(); $('sheetBody').innerHTML = optionsHtml(); },
+  sens: b => { sensitivity = b.dataset.v; save(); $('sheetBody').innerHTML = optionsHtml(); },
+  a4: b => { a4 = Math.max(415, Math.min(466, a4 + +b.dataset.d)); save(); pluck(69, 0, undefined, 2); $('sheetBody').innerHTML = optionsHtml(); },
+  bpm: b => { metro.bpm = Math.max(30, Math.min(240, metro.bpm + +b.dataset.d)); $('bpmVal').textContent = $('bpmRange').value = metro.bpm; save(); },
+  sig: b => { metro.beats = +b.dataset.n; metro.beat = 0; $('sheetBody').innerHTML = metroHtml(); },
+  metro: () => { metro.on ? metroStop() : metroStart(); $('metroBtn').textContent = metro.on ? 'Stop' : 'Start'; },
+  pipe: b => { pipePlay(+b.dataset.m); $('sheetBody').innerHTML = pipeHtml(); },
+  chords: () => openSheet(chordsHtml(), 'Chords'),
+  chordTab: b => { changesStop(); chordTab = b.dataset.t; $('sheetBody').innerHTML = chordsHtml(); },
+  root: b => { chordRoot = b.dataset.r; $('sheetBody').innerHTML = chordsHtml(); strum(chordFor(chordRoot, chordKind)); },
+  kind: b => { chordKind = b.dataset.k; $('sheetBody').innerHTML = chordsHtml(); strum(chordFor(chordRoot, chordKind)); },
+  play: () => strum(chordFor(chordRoot, chordKind)),
+  earLevel: b => { ear.level = b.dataset.l; ear.kind = null; ear.result = ''; $('sheetBody').innerHTML = chordsHtml(); },
+  earNext: () => { earNext(); $('sheetBody').innerHTML = chordsHtml(); },
+  earReplay: () => strum(earChord()),
+  earAnswer: b => {
+    if (!ear.kind) return earNext(), $('sheetBody').innerHTML = chordsHtml();
+    if (ear.result) return;
+    const right = b.dataset.k === ear.kind, name = chordName(ear.root, ear.kind);
+    ear.streak = right ? ear.streak + 1 : 0;
+    if (ear.streak > ear.best) { ear.best = ear.streak; save(); }
+    ear.result = right ? `Correct, it was ${name}` : `Not quite, it was ${name}`;
+    if (right) buzz(false);
+    $('sheetBody').innerHTML = chordsHtml();
+  },
+  changeA: b => { changes.a = b.dataset.c; changes.count = 0; $('sheetBody').innerHTML = chordsHtml(); },
+  changeB: b => { changes.b = b.dataset.c; changes.count = 0; $('sheetBody').innerHTML = chordsHtml(); },
+  changeStart: () => { changes.count = 0; changes.left = 60; changes.timer = setInterval(changesTick, 1000); $('sheetBody').innerHTML = chordsHtml(); },
+  changeTap: () => { changes.count++; $('changeCount').textContent = changes.count; },
+};
+
+$('gear').innerHTML = ICON.gear;
+$('back').innerHTML = ICON.back;
+$('more').innerHTML = ICON.dots;
+$('go').innerHTML = ICON.arrow;
+
+let carouselRaf = 0, settleTimer = 0;
+$('carousel').addEventListener('scroll', () => {
+  if (!carouselRaf) carouselRaf = requestAnimationFrame(() => { carouselRaf = 0; styleCards(); });
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(settleCarousel, 140); // 'scrollend' isn't in every WebView yet
+}, { passive: true });
+$('carousel').onclick = e => {
+  const b = e.target.closest('.card'); if (!b) return;
+  if (b.dataset.inst === inst) goTuner(); else centerOn(b.dataset.inst, true);
+};
+addEventListener('resize', () => centerOn(inst, false));
+
+$('tools').innerHTML = [['metronome', ICON.metro, 'Metronome'], ['pipe', ICON.pipe, 'Pitch pipe'], ['chords', ICON.chords, 'Chords']]
+  .map(([k, icon, label]) => `<button class="tool glass" data-tool="${k}">${icon}<span>${label}</span></button>`).join('');
+$('tools').onclick = e => {
+  const k = e.target.closest('[data-tool]')?.dataset.tool;
+  if (k === 'metronome') openSheet(metroHtml(), 'Metronome');
+  if (k === 'pipe') openSheet(pipeHtml(), 'Pitch pipe');
+  if (k === 'chords') openSheet(chordsHtml(), 'Chords');
+};
+$('sheetBody').oninput = e => {
+  if (e.target.id === 'bpmRange') { metro.bpm = +e.target.value; $('bpmVal').textContent = metro.bpm; save(); }
+};
+
+// First run: explain the microphone before Android/iOS asks, then never show this again
+$('perks').innerHTML = [[ICON.wave, `${INSTRUMENTS.length} instruments and ${Object.values(TUNINGS).reduce((n, t) => n + Object.keys(t).length, 0)} tunings, every one of them free`], [ICON.bell, 'A chime and a tap the moment each string is in tune'], [ICON.metro, 'Metronome, pitch pipe, 156 chords and ear training built in']]
+  .map(([icon, text]) => `<li><span class="ico">${icon}</span>${text}</li>`).join('');
+function finishWelcome() {
+  onboarded = true; save();
+  $('welcome').hidden = true; $('home').hidden = false;
+  centerOn(inst, false);
+}
+$('allowMic').onclick = async () => {
+  $('allowMic').disabled = true; // one permission prompt at a time
+  try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); } catch {}
+  finishWelcome();
+};
+$('skipMic').onclick = finishWelcome;
+$('homeTuning').onclick = $('titleBtn').onclick = () => openSheet(presetsHtml(), 'Tuning preset');
+$('gear').onclick = $('more').onclick = () => openSheet(optionsHtml(), 'Options');
+$('go').onclick = goTuner;
+$('back').onclick = goHome;
+// Android Back (wired in MainActivity): close a sheet, then leave the tuner; false lets Android exit the app
+window.tunerBack = () => {
+  if (!$('sheet').hidden) { closeSheet(); return true; }
+  if (!$('tuner').hidden) { goHome(); return true; }
+  return false;
+};
+$('retry').onclick = () => micInSettings ? micSettings('open') : startMic();
+$('strings').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (mode !== 'chromatic') mode = 'manual';
+  sel = +b.dataset.i; hold = 0; armed = true;
+  pluck(strings[sel].midi, 0, undefined, 2); // a single string is quieter than a strum; lift it to match
+  renderStrings();
+  if ($('dial').classList.contains('idle')) idle();
+};
+$('sheetBody').onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
+$('scrim').onclick = closeSheet;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+setTuning();
+if (!onboarded) { $('home').hidden = true; $('welcome').hidden = false; }
+
+// Zen opening: about 2.6 s, or tap to skip. Then the first screen rises gently into place.
+const intro = $('intro');
+function endIntro() {
+  if (!intro.isConnected || intro.classList.contains('done')) return;
+  intro.classList.add('done');
+  const first = document.querySelector('.screen:not([hidden])');
+  first.style.animation = 'none'; void first.offsetHeight; first.style.animation = ''; // replay its glide-in
+  setTimeout(() => intro.remove(), 1000);
+}
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) intro.remove();
+else { setTimeout(endIntro, 2600); intro.addEventListener('click', endIntro); }
+</script>
+</body>
+</html>

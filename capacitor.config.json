@@ -1,0 +1,10 @@
+{
+  "appId": "com.tunerrific.app",
+  "appName": "Tunerrific",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native"
+    }
+  }
+}

@@ -1,0 +1,100 @@
+package com.tunerrific.app;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.Display;
+import android.view.View;
+import android.view.WindowManager;
+import androidx.activity.OnBackPressedCallback;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(MicSettings.class); // before super.onCreate, which builds the bridge
+        super.onCreate(savedInstanceState);
+        // Ask for the screen's fastest refresh rate (90/120 Hz) at the current resolution; many phones default apps to 60 Hz
+        Display display = getWindowManager().getDefaultDisplay();
+        Display.Mode best = display.getMode();
+        for (Display.Mode m : display.getSupportedModes()) {
+            if (m.getPhysicalWidth() == best.getPhysicalWidth() && m.getPhysicalHeight() == best.getPhysicalHeight()
+                    && m.getRefreshRate() > best.getRefreshRate()) best = m;
+        }
+        WindowManager.LayoutParams params = getWindow().getAttributes();
+        params.preferredDisplayModeId = best.getModeId();
+        getWindow().setAttributes(params);
+
+        paintBehindSystemBars(getResources().getConfiguration());
+
+        // Back asks the page first (close a sheet, leave the tuner); only when it has nothing to undo does Android take over
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                getBridge().getWebView().evaluateJavascript("window.tunerBack ? tunerBack() : false", handled -> {
+                    if (!"true".equals(handled)) {
+                        setEnabled(false);
+                        getOnBackPressedDispatcher().onBackPressed();
+                        setEnabled(true);
+                    }
+                });
+            }
+        });
+    }
+
+    // Older WebViews sit inset from the status and navigation bars; paint that strip in the theme's background
+    // (Midnight Signal dark or light) instead of the default white. Theme changes arrive here, not as a restart.
+    @Override
+    public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        paintBehindSystemBars(config);
+    }
+
+    // After a second "Don't allow", Android never shows the microphone prompt again. The page asks `status` when
+    // the mic fails, and if the denial is permanent it offers `open`: this app's page in Android Settings.
+    @CapacitorPlugin(name = "MicSettings")
+    public static class MicSettings extends Plugin {
+        @PluginMethod
+        public void status(PluginCall call) {
+            boolean granted = ContextCompat.checkSelfPermission(getContext(), Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+            // Denied and no rationale to show means "don't ask again": only called after a request was refused
+            boolean permanent = !granted && !ActivityCompat.shouldShowRequestPermissionRationale(getActivity(), Manifest.permission.RECORD_AUDIO);
+            JSObject result = new JSObject();
+            result.put("permanentlyDenied", permanent);
+            call.resolve(result);
+        }
+
+        @PluginMethod
+        public void open(PluginCall call) {
+            getActivity().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getContext().getPackageName(), null)));
+            call.resolve();
+        }
+    }
+
+    private void paintBehindSystemBars(Configuration config) {
+        boolean night = (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        int color = night ? 0xFF070B16 : 0xFFEEF1F8;
+        getWindow().getDecorView().setBackgroundColor(color);
+        View web = getBridge().getWebView();
+        if (web.getParent() instanceof View) ((View) web.getParent()).setBackgroundColor(color);
+        web.setBackgroundColor(color);
+        // Dark status/navigation icons on the light theme, light icons on the dark one
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        bars.setAppearanceLightStatusBars(!night);
+        bars.setAppearanceLightNavigationBars(!night);
+    }
+}

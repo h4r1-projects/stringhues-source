@@ -1,0 +1,20 @@
+{
+  "name": "tunerrific",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "sync": "cp tuner.html www/index.html && npx cap sync",
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug",
+    "test": "node tests/pitch.test.mjs && node tests/phone.test.mjs && node tests/chords.test.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.5.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.5.3"
+  }
+}
