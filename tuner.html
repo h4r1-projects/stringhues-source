@@ -1593,7 +1593,7 @@ const ACTIONS = {
   pipe: b => { pipePlay(+b.dataset.m); $('sheetBody').innerHTML = pipeHtml(); },
   chords: () => openSheet(chordsHtml(), 'Chords'),
   feedback: () => { // shortcut: version typed here, keep it in step with versionName in android/app/build.gradle
-    const phone = navigator.userAgent.match(/Android ([\d.]+); ([^;)]+)/) || [], body = `\n\n\nTunerrific 1.0.1 · ${phone[2] || 'unknown phone'} · Android ${phone[1] || '?'} · ${inst}, ${tuning}`;
+    const phone = navigator.userAgent.match(/Android ([\d.]+); ([^;)]+)/) || [], body = `\n\n\nTunerrific 1.0.2 · ${phone[2] || 'unknown phone'} · Android ${phone[1] || '?'} · ${inst}, ${tuning}`;
     location.href = `mailto:stringhues@proton.me?subject=${encodeURIComponent('Tunerrific feedback')}&body=${encodeURIComponent(body)}`; },
   chordTab: b => { changesStop(); chordTab = b.dataset.t; $('sheetBody').innerHTML = chordsHtml(); },
   root: b => { chordRoot = b.dataset.r; showChord(); strum(chordFor(chordRoot, chordKind)); },
