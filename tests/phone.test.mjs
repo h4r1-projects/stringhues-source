@@ -14,14 +14,14 @@ const grab = re => { const m = src.match(re); assert(m, `code block not found: $
 const app = new Function('performance', 'clock', `
   ${grab(/const NAMES[\s\S]*?\nconst NOTE_RE.*\n/)}${grab(/const midiOf[\s\S]*?function foldOctave[\s\S]*?\n}\n/)}
   const DIAL_DEG = 110, inTuneCents = () => fine ? 2 : 5, el = { classList: { add() {}, remove() {}, toggle() {} }, dataset: {}, style: { setProperty() {} } }, $ = () => el;
-  let mode = 'auto', sel = 0, tuned = new Set(), recent = [], wobble = [], hold = 0, silent = 0, smoothed = -Infinity, noteRef = -Infinity, stream = true, a4 = 440, fine = false;
+  let inst = 'Guitar', mode = 'auto', sel = 0, tuned = new Set(), recent = [], wobble = [], hold = 0, silent = 0, smoothed = -Infinity, noteRef = -Infinity, stream = true, a4 = 440, fine = false;
   let sensitivity = 'Normal', armed = true, chimeUntil = 0, needleTarget = 0, needleNow = 0, arcFull = false, color = '', locks = 0;
   const shown = {}, put = (id, html) => { shown[id] = html; if (id === 'note') shown.at = clock(); }, setColor = c => { color = c; }, renderStrings = () => {};
   const lockIn = () => { if (armed) { armed = false; locks++; } };
   const strings = TUNINGS.Guitar.Standard.split(' ').map(n => ({ midi: midiOf(n), label: n[0], oct: n.slice(-1) }));
   ${grab(/const allTuned[\s\S]*?\n}\n\n\/\/ Pitch detection runs off/).replace(/\n\/\/ Pitch detection runs off$/, '')}
   ${grab(/let lastRms = [\s\S]*?\nfunction onReading[\s\S]*?\n}\n/)}
-  return { onReading: (d, t) => { readAt = t; onReading(d); }, frame: () => ({ fresh: shown.at === clock(), note: shown.note, state: shown.state || '', needle: needleTarget, sel, green: color === 'tuned', locks, pluck: pluckAt }), strings };`);
+  return { setInst: k => { inst = k; }, onReading: (d, t) => { readAt = t; onReading(d); }, frame: () => ({ fresh: shown.at === clock(), note: shown.note, state: shown.state || '', needle: needleTarget, sel, green: color === 'tuned', locks, pluck: pluckAt }), strings };`);
 
 function replay(file) {
   const session = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
@@ -99,7 +99,7 @@ assert(num(report['step3 shown frames on the wrong string']) <= 40, 'a ringing s
 assert(report['step3 highlighted-string changes'] <= 12, 'the highlighted string flips while changing strings');
 assert(report['step3 needle reversals'] <= 15 && report['step4 needle reversals (peg turn)'] <= 10, 'needle unsteady while tuning');
 assert(report['silence frames shown as a note'] === 0 && report['in-tune ticks during speech'] === 0, 'silence or speech shown as a tuned string');
-assert(num(report['step5 speech: frames with a note on screen']) <= 1700, 'speech held on screen as a note');
+assert(num(report['step5 speech: frames with a note on screen']) <= 1350, 'speech held on screen as a note'); // 1655 before the swell check
 assert(report['step2 ms from pluck to a note (median)'] <= 200 && report['step3 ms from pluck to a note (median)'] <= 200, 'too slow to show a plucked note');
 assert(report['step5 speech frames shown in tune'] === 0, 'speech turns the dial green');
 // Session 2 (fast re-plucking while tuning). Before these fixes: 40 / 113 / 45 / 49 / 20
@@ -108,5 +108,11 @@ assert(num(report2['step3 shown frames on the wrong string']) <= 50 && report2['
 assert(report2['step3 needle reversals'] <= 28 && report2['step4 needle reversals (peg turn)'] <= 13, 'session 2: needle unsteady while tuning');
 assert(report2['step2 ms from pluck to a note (median)'] <= 200 && report2['step3 ms from pluck to a note (median)'] <= 200, 'session 2: too slow to show a plucked note');
 // Singing: before the vibrato check 607 fresh readings reached the needle. Pitch alone can't reject a voice entirely
-assert(report['singing: fresh readings shown'] <= 350 && report['singing: frames shown in tune'] === 0, 'singing moves the needle or turns it green');
+assert(report['singing: fresh readings shown'] <= 180 && report['singing: frames shown in tune'] === 0, 'singing moves the needle or turns it green'); // 302 before the swell check
+assert(num(report['singing: frames with a note on screen']) <= 1350, 'singing held on screen as a note'); // 1997 before the swell check
+// A note that swells after its onset is hidden on a plucked instrument but shown on a bowed one (a bow swells too)
+const swell = k => { const clock = { now: 0 }, a = app({ now: () => clock.now }, () => clock.now); a.setInst(k); let n = 0;
+  for (let t = 0; t <= 1500; t += 16) { clock.now = t; a.onReading({ f: t < 32 ? -1 : 110, rms: t < 32 ? 0.001 : Math.min(0.2, 0.02 + t / 4000) }, t); if (a.frame().fresh) n++; } return n; };
+console.log(`swell test: cello ${swell("Cello")} fresh frames, guitar ${swell("Guitar")}`);
+assert(swell('Cello') > 40 && swell('Guitar') < 10, `swelling note: cello ${swell('Cello')} fresh frames, guitar ${swell('Guitar')}`);
 console.log('phone session replay passes');

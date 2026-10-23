@@ -159,6 +159,13 @@
   /* The landscape fills whatever height is left under the tools, edge to edge: a river winds down from the valley */
   .scene { position: relative; flex: 1; min-height: 128px; margin: 14px calc(-1 * max(18px, env(safe-area-inset-left, 0px))) calc(-24px - env(safe-area-inset-bottom, 0px)); z-index: -1; clip-path: inset(-100vh 0 0 0); pointer-events: none; }
   .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  /* Tablets (Android 16 may rotate them): the column stays phone-width; the tuner's ribbons fade out past it and the
+     valley and hills fade at its sides instead of ending in a hard edge */
+  @media (min-width: 480px) {
+    .app { overflow-x: visible; }
+    .ridge { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+    .scene { clip-path: inset(-100vh calc(50% - 50vw) 0); } /* shows the mirrored hills either side of the valley */
+  }
   .drift { animation: drift 22s ease-in-out infinite alternate; }
   @keyframes drift { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
   @media (prefers-reduced-motion: reduce) { .drift { animation: none; } }
@@ -391,17 +398,21 @@
         </defs>
         <g class="sunrise"><ellipse cx="200" cy="126" rx="330" ry="230" fill="url(#sunGlow)"/>
         <circle cx="200" cy="126" r="22" style="fill: var(--sun)"/></g>
-        <path d="M0 128 L44 100 L86 116 L128 90 L166 120 L200 132 L236 118 L276 92 L318 114 L356 96 L400 110 V160 H0Z" style="fill: var(--far)"/>
-        <path d="M0 98 C60 118 110 126 160 122 S300 112 400 126" fill="none" style="stroke: var(--mist)" stroke-width="14"/>
-        <path d="M0 144 L42 124 L96 140 L146 122 L190 146 L226 140 L270 126 L324 144 L366 128 L400 138 V160 H0Z" style="fill: var(--mid)"/>
+        <!-- wide screens see past the 0-400 valley: the solid hills are mirrored either side (overlapping by a unit, so no seam)
+             and the mist lines simply run on; phones never show anything outside it -->
+        <path id="farHills" d="M0 128 L44 100 L86 116 L128 90 L166 120 L200 132 L236 118 L276 92 L318 114 L356 96 L400 110 V160 H0Z" style="fill: var(--far)"/>
+        <use href="#farHills" transform="matrix(-1 0 0 1 1 0)"/><use href="#farHills" transform="matrix(-1 0 0 1 799 0)"/>
+        <path d="M-400 112C-320 120 -200 70 -120 76S-40 80 0 98C60 118 110 126 160 122S300 112 400 126S600 120 800 118" fill="none" style="stroke: var(--mist)" stroke-width="14"/>
+        <g id="vale"><path d="M0 144 L42 124 L96 140 L146 122 L190 146 L226 140 L270 126 L324 144 L366 128 L400 138 V160 H0Z" style="fill: var(--mid)"/>
         <path d="M0 156 C80 146 150 150 210 154 S330 148 400 154 V160 H0Z" style="fill: var(--near)"/>
-        <rect x="0" y="155" width="400" height="90" fill="url(#bankFill)"/>
+        <rect x="0" y="155" width="400" height="90" fill="url(#bankFill)"/></g>
+        <use href="#vale" transform="matrix(-1 0 0 1 1 0)"/><use href="#vale" transform="matrix(-1 0 0 1 799 0)"/>
         <!-- the river leaves the valley under the sun and winds toward you, widening as it comes -->
         <g mask="url(#riverReveal)"><path d="M190 156H210C214 162 196 166 204 172C214 180 248 184 236 194C226 203 256 206 262 212C276 222 300 232 340 244H60C100 232 120 222 136 212C150 206 176 202 168 194C158 184 178 178 184 172C190 166 182 162 190 156Z" fill="url(#riverFill)"/>
         <path d="M184 172C178 178 158 184 168 194C176 202 150 206 136 212C120 222 100 232 60 244M204 172C214 180 248 184 236 194C226 203 256 206 262 212C276 222 300 232 340 244" fill="none" style="stroke: var(--mist)" stroke-width="1.4"/></g>
         <path id="riverLine" d="M200 157C204 163 190 167 196 173C204 181 226 185 214 195C204 204 214 209 222 214C232 224 214 232 226 244" fill="none"/>
-        <g class="drift"><path d="M-20 160C70 152 150 162 230 157S370 152 420 158" fill="none" style="stroke: var(--mist)" stroke-width="9"/>
-          <path d="M-20 188C90 182 170 192 250 186S380 182 420 188" fill="none" style="stroke: var(--mist)" stroke-width="12" opacity=".6"/></g>
+        <g class="drift"><path d="M-420 158C-360 152 -280 162 -200 157S-80 166 -20 160C70 152 150 162 230 157S370 152 420 158S560 164 640 158S760 152 820 158" fill="none" style="stroke: var(--mist)" stroke-width="9"/>
+          <path d="M-420 188C-340 194 -260 184 -180 188S-70 194 -20 188C90 182 170 192 250 186S380 182 420 188S540 194 620 188S760 182 820 188" fill="none" style="stroke: var(--mist)" stroke-width="12" opacity=".6"/></g>
       </svg>
       <div class="ripples"></div>
     </div>
@@ -654,6 +665,7 @@ const ICON = {
   pipe: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2"/></svg>',
   tuneFork: '<svg class="i" viewBox="0 0 24 24"><path d="M9 3v8a3 3 0 0 0 6 0V3M12 14v7"/></svg>',
   zoom: '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 11h5M11 8.5v5"/></svg>',
+  mail: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   ear: '<svg class="i" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 4-4 4-4 8a3 3 0 0 1-5 2M10 9a2 2 0 0 1 4 0"/></svg>',
   peg: '<svg class="i" viewBox="0 0 24 24"><path d="M9 21V4a3 3 0 0 1 6 0v17"/><circle cx="5" cy="8" r="2"/><circle cx="5" cy="14" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="19" cy="14" r="2"/><path d="M7 8h2M7 14h2M15 8h2M15 14h2"/></svg>',
   hand: '<svg class="i" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 10V3.5a1.5 1.5 0 0 1 3 0V10M14 10V5a1.5 1.5 0 0 1 3 0v8c0 4-3 8-7 8-3 0-5-2-6.5-4.5L2 13.5a1.5 1.5 0 0 1 2.5-1.5L8 15"/></svg>',
@@ -1010,6 +1022,7 @@ function setTuning() {
 
 // The 12-string is a guitar: its card says Guitar, with 12 Strings under it (the key stays '12-String' for saved settings)
 const instName = k => k === '12-String' ? 'Guitar' : k;
+const fullName = k => k === '12-String' ? '12-string guitar' : k; // where there's no string count beside it
 function renderHome() {
   if (!$('carousel').children.length) {
     $('carousel').innerHTML = INSTRUMENTS.map(k => `<button class="card glass" data-inst="${k}">${instrumentSvg(k)}<span>${instName(k)}<small></small></span></button>`).join('');
@@ -1048,7 +1061,7 @@ function settleCarousel() {
 }
 
 function renderHeader() {
-  $('titleBtn').innerHTML = `<span>${instName(inst)}${ICON.down}</span><small>${tuning} ${notesOf(inst, tuning)}</small>`;
+  $('titleBtn').innerHTML = `<span>${fullName(inst)}${ICON.down}</span><small>${tuning} ${notesOf(inst, tuning)}</small>`;
 }
 
 // Peg positions on a headstock drawn in a 300-wide box. Low strings climb the left side, then the rest run down the right,
@@ -1162,6 +1175,7 @@ function show(freq) {
   // around their trend over 300 ms are a voice, not a string: hold the needle the same way (on a phone, this caught
   // half of a sung recording's readings and 1-2% of ringing strings' and 12% of a peg turn's; tests/phone.test.mjs)
   if (wobble.length >= 8 && swing(wobble) > 0.3) { if (++silent === 40) idle(); return; }
+  if (swelled) { if (++silent === 40) idle(); return; } // a voice, not a string (see onReading)
   silent = 0;
   let m = [...recent].sort((x, y) => x - y)[2];
   if (mode !== 'chromatic') m = foldOctave(m, mode === 'manual' ? [strings[sel].midi] : strings.map(s => s.midi));
@@ -1224,11 +1238,16 @@ if (worker) {
 // rms is the newest 20 ms only, so a pluck shows as one sharp jump instead of a slow climb across the whole window.
 // A pluck must clear the same loudness gate as a reading, so soft plucks get the skip too. The jump is measured from the
 // quieter of the last two frames: a frame can catch the first few ms of the onset and hide the rise from the next one.
-let lastRms = 0, prevRms = 0, attackUntil = 0, pluckAt = -Infinity, readAt = 0;
+let lastRms = 0, prevRms = 0, attackUntil = 0, pluckAt = -Infinity, readAt = 0, peakRms = 0, swelled = false;
+// A plucked string is loudest the instant it's plucked; a voice swells into each syllable or note. On a phone, readings
+// whose loudness peaked over 100 ms after their onset were half of speech's and singing's and 0.9% of strings' (tests/phone.test.mjs).
+// Bowed strings swell too, so they're never judged this way
+const BOWED = ['Violin', 'Viola', 'Cello', 'Double Bass'];
 function onReading({ f, rms }) {
   const now = performance.now();
-  if (rms > SENSITIVITY[sensitivity][0] && rms > Math.min(lastRms, prevRms) * 2.5 && now > chimeUntil && now >= attackUntil) { attackUntil = now + 80; pluckAt = readAt; armed = true; recent = []; wobble = []; noteRef = -Infinity; } // the new note may not be the last one // a new pluck, unless one is already being skipped (its onset can jump twice)
+  if (rms > SENSITIVITY[sensitivity][0] && rms > Math.min(lastRms, prevRms) * 2.5 && now > chimeUntil && now >= attackUntil) { attackUntil = now + 80; pluckAt = readAt; armed = true; recent = []; wobble = []; noteRef = -Infinity; peakRms = 0; } // the new note may not be the last one // a new pluck, unless one is already being skipped (its onset can jump twice)
   prevRms = lastRms; lastRms = rms;
+  if (rms > peakRms) { peakRms = rms; swelled = pluckAt > -Infinity && readAt - pluckAt > 100 && !BOWED.includes(inst); }
   if (now >= attackUntil && f < 1200) show(f); // nothing we tune sits above 1.2 kHz; the chime does
 }
 
@@ -1236,7 +1255,7 @@ let micToken = 0; // bumped by stopMic, so a permission prompt that resolves lat
 const micBlocked = (state, sub, action = 'Try again') => { setColor('idle'); $('dial').classList.add('idle'); setDir(''); put('state', state); put('sub', sub); $('retry').textContent = action; $('retry').hidden = false; };
 // After a second "Don't allow" Android never asks again, so the retry button sends you to this app's Settings page
 // instead, and the mic is retried when you come back. Android only (the MicSettings plugin in MainActivity.java).
-let micInSettings = false;
+let micInSettings = false, micFails = 0;
 const micSettings = method => typeof cap?.nativePromise === 'function' && cap.isPluginAvailable?.('MicSettings')
   ? cap.nativePromise('MicSettings', method, {}).catch(() => null) : Promise.resolve(null);
 async function startMic() {
@@ -1248,13 +1267,14 @@ async function startMic() {
     s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   } catch (err) {
     if (token !== micToken) return;
-    micInSettings = !!(await micSettings('status'))?.permanentlyDenied;
+    // Android reports a prompt dismissed with Back like a permanent denial, so only send people to Settings after a second refusal
+    micInSettings = ++micFails > 1 && !!(await micSettings('status'))?.permanentlyDenied;
     if (token !== micToken) return;
     if (micInSettings) micBlocked('Microphone is off', 'Turn on Microphone in Settings › Permissions', 'Open Settings');
     else micBlocked('Microphone blocked', 'Allow microphone access to tune');
     return;
   }
-  micInSettings = false;
+  micInSettings = false; micFails = 0;
   if (token !== micToken || $('tuner').hidden || stream) { s.getTracks().forEach(t => t.stop()); return; } // user left meanwhile
   stream = s;
   // A phone call or another app can take the mic away; say so instead of sitting on "Listening…"
@@ -1370,7 +1390,7 @@ const presetsHtml = () => `<h2>Tuning Preset</h2><div class="rows">${Object.keys
   `<button class="row glass${t === tuning ? ' sel' : ''}" data-act="tuning" data-t="${t}"><span class="ico">${ICON.wave}</span><span class="txt"><b>${t}</b><small>${notesOf(inst, t)}</small></span>${t === tuning ? `<span class="check">${ICON.check}</span>` : ICON.right}</button>`).join('')}
   <button class="row glass" data-act="custom"><span class="ico">${ICON.plus}</span><span class="txt"><b>Custom Tuning</b><small class="plain">${custom[inst] ? 'Edit your tuning' : 'Create your own'}</small></span>${ICON.right}</button></div>`;
 
-const customHtml = () => `<h2>Custom Tuning · ${instName(inst)}</h2><div class="rows">${draft.map((m, i) =>
+const customHtml = () => `<h2>Custom Tuning · ${fullName(inst)}</h2><div class="rows">${draft.map((m, i) =>
   `<div class="row glass"><span class="txt"><b>${nameOf(m)}</b><small class="plain">String ${draft.length - i}</small></span>
    <button class="step glass" data-act="step" data-i="${i}" data-d="-1" aria-label="Lower string ${draft.length - i}">−</button>
    <button class="step glass" data-act="step" data-i="${i}" data-d="1" aria-label="Raise string ${draft.length - i}">+</button></div>`).join('')}</div>
@@ -1388,7 +1408,8 @@ const optionsHtml = () => `<h2>Options</h2><div class="rows">
     <div class="seg glass">${Object.keys(SENSITIVITY).map(v => `<button data-act="sens" data-v="${v}" aria-pressed="${v === sensitivity}">${v}</button>`).join('')}</div></div>
   <div class="row glass col"><div class="row-head"><span class="ico">${ICON.tuneFork}</span><span class="txt"><b>A4 calibration</b><small class="plain">Standard is 440 Hz; orchestras often use 442</small></span></div>
     <span class="stepper"><button class="step glass" data-act="a4" data-d="-1" aria-label="Lower A4">−</button><b>${a4} Hz</b><button class="step glass" data-act="a4" data-d="1" aria-label="Raise A4">+</button></span></div>
-  <button class="row glass" data-act="chords"><span class="ico">${ICON.chords}</span><span class="txt"><b>Chords</b><small class="plain">156 chords, ear trainer and chord-change practice</small></span>${ICON.right}</button></div>`;
+  <button class="row glass" data-act="chords"><span class="ico">${ICON.chords}</span><span class="txt"><b>Chords</b><small class="plain">156 chords, ear trainer and chord-change practice</small></span>${ICON.right}</button>
+  <button class="row glass" data-act="feedback"><span class="ico">${ICON.mail}</span><span class="txt"><b>Send feedback</b><small class="plain">Opens an email to the developer. Nothing is sent until you press send</small></span>${ICON.right}</button></div>`;
 
 // Metronome: beats are scheduled on the audio clock a little ahead of time, so they never drift
 const metro = { bpm: Number.isInteger(saved.bpm) && saved.bpm >= 30 && saved.bpm <= 240 ? saved.bpm : 100, beats: 4, on: false, next: 0, beat: 0, timer: 0, marks: [] };
@@ -1458,7 +1479,7 @@ function pipePlay(m) {
   o.start(t);
   pipe = { m, g, o };
 }
-const pipeHtml = () => `<h2>Pitch Pipe · ${instName(inst)}</h2><p class="hint">${tuning} tuning · A4 = ${a4} Hz. Tap a note to hold it, tap again to stop.</p>
+const pipeHtml = () => `<h2>Pitch Pipe · ${fullName(inst)}</h2><p class="hint">${tuning} tuning · A4 = ${a4} Hz. Tap a note to hold it, tap again to stop.</p>
   <div class="pipe">${strings.map(s => `<button class="glass" data-act="pipe" data-m="${s.midi}" aria-pressed="${pipe?.m === s.midi}">${s.label}<sub>${s.oct}</sub></button>`).join('')}</div>`;
 
 function chordDiagram(f) {
@@ -1571,6 +1592,9 @@ const ACTIONS = {
   metro: () => { metro.on ? metroStop() : metroStart(); $('metroBtn').textContent = metro.on ? 'Stop' : 'Start'; },
   pipe: b => { pipePlay(+b.dataset.m); $('sheetBody').innerHTML = pipeHtml(); },
   chords: () => openSheet(chordsHtml(), 'Chords'),
+  feedback: () => { // shortcut: version typed here, keep it in step with versionName in android/app/build.gradle
+    const phone = navigator.userAgent.match(/Android ([\d.]+); ([^;)]+)/) || [], body = `\n\n\nTunerrific 1.0.1 · ${phone[2] || 'unknown phone'} · Android ${phone[1] || '?'} · ${inst}, ${tuning}`;
+    location.href = `mailto:stringhues@proton.me?subject=${encodeURIComponent('Tunerrific feedback')}&body=${encodeURIComponent(body)}`; },
   chordTab: b => { changesStop(); chordTab = b.dataset.t; $('sheetBody').innerHTML = chordsHtml(); },
   root: b => { chordRoot = b.dataset.r; showChord(); strum(chordFor(chordRoot, chordKind)); },
   kind: b => { chordKind = b.dataset.k; showChord(); strum(chordFor(chordRoot, chordKind)); },
