@@ -70,8 +70,9 @@
       --text: #111a20; --muted: rgba(17, 26, 32, .68); --faint: rgba(17, 26, 32, .32); --needle: #24342f; --note-shadow: transparent;
       --accent: #4f6d60; --on-accent: #f2ebdd; --accent-2: #a8894f;
       --idle: #77715f; --tuned: #2f8f67; --flat: #a8762a; --sharp: #ad6a35; --on-state: #f2ebdd;
-      --sun: #fff4dc; --sun-glow: rgba(215, 188, 133, .55); --far: #cfd6c9; --mid: #b9c6ba; --near: #a6b5a9;
-      --lake: #eae4d4; --mist: rgba(255, 252, 244, .6); --bank: #bcc6b6; --river: #f8f3e8; --flow: rgba(255, 255, 255, 1);
+      /* a spring valley in daylight: green meadows, a golden sun, a blue river under it */
+      --sun: #ffc04d; --sun-glow: rgba(255, 178, 72, .5); --far: #a9c79a; --mid: #7fae6c; --near: #5e9450;
+      --lake: #eae4d4; --mist: rgba(255, 252, 240, .28); --bank: #4f8444; --river: #8fc3d8; --flow: rgba(255, 255, 255, 1);
       --card-top: rgba(255, 253, 247, .82); --card-bottom: rgba(242, 235, 221, .6); --card-glow: rgba(215, 188, 133, .35); --card-rim: rgba(255, 255, 255, .9);
       --card-edge: rgba(255, 255, 255, .9); --card-edge-on: rgba(215, 188, 133, .6);
       --wave: #6fa08a; --wave-2: #c9a86a;
@@ -131,7 +132,7 @@
   .ridge { position: absolute; left: calc(-1 * max(18px, env(safe-area-inset-left, 0px))); right: calc(-1 * max(18px, env(safe-area-inset-right, 0px))); top: 92px; height: 300px; width: auto; z-index: -1; pointer-events: none; }
   .home-head { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18px; }
   .mark { display: block; width: 46px; height: 14px; margin: 0 0 6px 2px; }
-  h1 { margin: 0; font: 500 46px/1 var(--serif); letter-spacing: 0; color: var(--text); }
+  h1 { margin: 0; font: 500 36px/1 var(--serif); letter-spacing: 0; color: var(--text); }
   .tag { margin: 6px 0 0; font-size: 11px; letter-spacing: .55em; color: var(--muted); text-transform: uppercase; }
   /* Swipeable instrument row: native scroll-snap, cards scale with distance from the centre (set from JS) */
   .carousel { --gut: max(18px, env(safe-area-inset-left, 0px)); position: relative; display: flex; gap: 12px; overflow-x: auto;
@@ -1307,6 +1308,7 @@ function goHome() {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     stopMic(); metroStop(); pipeStop();
+    setTimeout(() => document.hidden && ctx?.suspend(), 400); // after the fades; else Android keeps the audio output open in the background (audio() resumes it)
     if ($('metroBtn')) $('metroBtn').textContent = 'Start';
     if ($('sheetBody').querySelector('[data-act="pipe"]')) $('sheetBody').innerHTML = pipeHtml();
   } else if (!$('tuner').hidden && ($('retry').hidden || micInSettings)) startMic(); // back from Settings: try again
