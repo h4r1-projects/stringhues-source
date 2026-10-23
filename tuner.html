@@ -1008,15 +1008,17 @@ function setTuning() {
   warmNotes(strings.map(s => s.midi));
 }
 
+// The 12-string is a guitar: its card says Guitar, with 12 Strings under it (the key stays '12-String' for saved settings)
+const instName = k => k === '12-String' ? 'Guitar' : k;
 function renderHome() {
   if (!$('carousel').children.length) {
-    $('carousel').innerHTML = INSTRUMENTS.map(k => `<button class="card glass" data-inst="${k}">${instrumentSvg(k)}<span>${k}<small></small></span></button>`).join('');
+    $('carousel').innerHTML = INSTRUMENTS.map(k => `<button class="card glass" data-inst="${k}">${instrumentSvg(k)}<span>${instName(k)}<small></small></span></button>`).join('');
     $('dots').innerHTML = INSTRUMENTS.map(() => '<i></i>').join('');
     requestAnimationFrame(() => centerOn(inst, false));
   }
   [...$('carousel').children].forEach(b => { const k = b.dataset.inst, on = k === inst; b.classList.toggle('center', on); b.setAttribute('aria-pressed', on);
     const n = TUNINGS[k][on ? tuning : firstTuning(k)].split(' ').length; b.querySelector('small').textContent = `${n} Strings`;
-    b.setAttribute('aria-label', on ? `Tune ${k}, ${n} strings` : `${k}, ${n} strings`); }); // tapping the centred card opens the tuner
+    b.setAttribute('aria-label', on ? `Tune ${instName(k)}, ${n} strings` : `${instName(k)}, ${n} strings`); }); // tapping the centred card opens the tuner
   [...$('dots').children].forEach((d, k) => d.classList.toggle('on', INSTRUMENTS[k] === inst));
   const chordsTool = $('tools').querySelector('[data-tool=chords]');
   if (chordsTool) chordsTool.hidden = !hasChords();
@@ -1046,7 +1048,7 @@ function settleCarousel() {
 }
 
 function renderHeader() {
-  $('titleBtn').innerHTML = `<span>${inst}${ICON.down}</span><small>${tuning} ${notesOf(inst, tuning)}</small>`;
+  $('titleBtn').innerHTML = `<span>${instName(inst)}${ICON.down}</span><small>${tuning} ${notesOf(inst, tuning)}</small>`;
 }
 
 // Peg positions on a headstock drawn in a 300-wide box. Low strings climb the left side, then the rest run down the right,
@@ -1368,7 +1370,7 @@ const presetsHtml = () => `<h2>Tuning Preset</h2><div class="rows">${Object.keys
   `<button class="row glass${t === tuning ? ' sel' : ''}" data-act="tuning" data-t="${t}"><span class="ico">${ICON.wave}</span><span class="txt"><b>${t}</b><small>${notesOf(inst, t)}</small></span>${t === tuning ? `<span class="check">${ICON.check}</span>` : ICON.right}</button>`).join('')}
   <button class="row glass" data-act="custom"><span class="ico">${ICON.plus}</span><span class="txt"><b>Custom Tuning</b><small class="plain">${custom[inst] ? 'Edit your tuning' : 'Create your own'}</small></span>${ICON.right}</button></div>`;
 
-const customHtml = () => `<h2>Custom Tuning · ${inst}</h2><div class="rows">${draft.map((m, i) =>
+const customHtml = () => `<h2>Custom Tuning · ${instName(inst)}</h2><div class="rows">${draft.map((m, i) =>
   `<div class="row glass"><span class="txt"><b>${nameOf(m)}</b><small class="plain">String ${draft.length - i}</small></span>
    <button class="step glass" data-act="step" data-i="${i}" data-d="-1" aria-label="Lower string ${draft.length - i}">−</button>
    <button class="step glass" data-act="step" data-i="${i}" data-d="1" aria-label="Raise string ${draft.length - i}">+</button></div>`).join('')}</div>
@@ -1456,7 +1458,7 @@ function pipePlay(m) {
   o.start(t);
   pipe = { m, g, o };
 }
-const pipeHtml = () => `<h2>Pitch Pipe · ${inst}</h2><p class="hint">${tuning} tuning · A4 = ${a4} Hz. Tap a note to hold it, tap again to stop.</p>
+const pipeHtml = () => `<h2>Pitch Pipe · ${instName(inst)}</h2><p class="hint">${tuning} tuning · A4 = ${a4} Hz. Tap a note to hold it, tap again to stop.</p>
   <div class="pipe">${strings.map(s => `<button class="glass" data-act="pipe" data-m="${s.midi}" aria-pressed="${pipe?.m === s.midi}">${s.label}<sub>${s.oct}</sub></button>`).join('')}</div>`;
 
 function chordDiagram(f) {
