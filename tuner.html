@@ -646,110 +646,155 @@ const ICON = {
   target: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
 };
 
-// Instrument illustrations for the home carousel: vector, so they stay sharp at any screen density. Shared gradients
-// (wood, varnish, sunburst, drum head, chrome) and the lighting filters are in ART_DEFS. [family, scale, headstock top]
-const ART = {
-  Guitar: ['guitar', 1, 6], '12-String': ['guitar', 1.02, 2], Baritone: ['guitar', 1.08, 0], Bass: ['bass', .95, -4],
-  'Double Bass': ['violin', 1.12, -8], Ukulele: ['guitar', .78, 30], Violin: ['violin', .72, 28], Viola: ['violin', .8, 22],
-  Cello: ['violin', 1, -4], Banjo: ['banjo', 1, -2], 'Tenor Banjo': ['banjo', .9, 6], Mandolin: ['mandolin', .85, 24],
+// Instrument illustrations for the home carousel: vector, so they stay sharp at any screen density. Each instrument has
+// its own outline, wood and finish (spruce, cedar, koa, ash, flamed maple, walnut...), drawn upright and tilted.
+const f2 = v => +v.toFixed(2);
+// wood figure: fine lengthwise grain (spruce, cedar, ash, mahogany) or flame stripes across the grain (maple, koa)
+const grainFilter = (id, bf, seed, depth, flame = false) => `<filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="${bf}" numOctaves="3" seed="${seed}" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 .3  0 0 0 0 .16  0 0 0 0 .06  0 0 0 -${depth * 1.6} ${depth * 1.2}" result="g"/>
+  <feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feBlend in="SourceGraphic" in2="gi" mode="multiply" result="w"/>
+  ${flame ? `<feTurbulence type="fractalNoise" baseFrequency=".015 .32" numOctaves="2" seed="${seed + 3}" result="f"/>
+  <feColorMatrix in="f" type="matrix" values="0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .74  0 0 0 1.1 -.5" result="fl"/>
+  <feComposite in="fl" in2="SourceAlpha" operator="in" result="fli"/><feBlend in="w" in2="fli" mode="soft-light"/>` : ''}
+</filter>`;
+// tortoiseshell pickguard
+const TORTOISE = `<filter id="tort" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" seed="5" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 .55  0 0 0 0 .25  0 0 0 0 .08  0 0 0 2.6 -1.2" result="s"/><feComposite in="s" in2="SourceAlpha" operator="in" result="si"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="si"/></feMerge></filter>`;
+// the faint liquid-glass finish: a soft specular sheen from the upper left, a thin bright rim and a soft shadow
+const GLASS = `<filter id="glass" x="-25%" y="-15%" width="150%" height="135%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="bump"/>
+  <feSpecularLighting in="bump" surfaceScale="2.6" specularConstant=".7" specularExponent="34" lighting-color="#fffaf0" result="spec"><fePointLight x="-20" y="-40" z="120"/></feSpecularLighting>
+  <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+  <feComposite in="SourceGraphic" in2="specIn" operator="arithmetic" k2="1" k3=".26" result="lit"/>
+  <feOffset in="SourceAlpha" dx="1.1" dy="1.4" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/>
+  <feGaussianBlur in="edge" stdDeviation=".6" result="edgeSoft"/><feFlood flood-color="#fffaf0" flood-opacity=".42"/><feComposite in2="edgeSoft" operator="in" result="rim"/>
+  <feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dx="2" dy="6" result="sh"/><feFlood flood-color="#05080a" flood-opacity=".42"/><feComposite in2="sh" operator="in" result="shadow"/>
+  <feMerge><feMergeNode in="shadow"/><feMergeNode in="lit"/><feMergeNode in="rim"/></feMerge></filter>`;
+const CHROME = `<linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#a7adb5"/><stop offset=".7" stop-color="#e6e9ee"/><stop offset="1" stop-color="#8d939b"/></linearGradient>`;
+const lin = (id, stops, x2 = .8, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const rad = (id, stops, cx = .5, cy = .58, r = .62) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</radialGradient>`;
+
+// Body outlines, drawn upright around the neck axis x = 50
+const OUTLINE = {
+  dreadnought: 'M50 57C44 57 38 58 37 63C36 68 38 74 39 79C40 83 34 86 31 92C27 100 28 112 33 119C38 125 45 127 50 127C55 127 62 125 67 119C72 112 73 100 69 92C66 86 60 83 61 79C62 74 64 68 63 63C62 58 56 57 50 57Z',
+  jumbo: 'M50 56C42 56 35 59 35 66C35 73 39 77 39 81C39 85 31 88 28 96C25 105 27 116 33 122C38 127 45 128 50 128C55 128 62 127 67 122C73 116 75 105 72 96C69 88 61 85 61 81C61 77 65 73 65 66C65 59 58 56 50 56Z',
+  ukulele: 'M50 66C44 66 40 69 40 74C40 79 43 82 43 86C43 90 37 93 37 101C37 110 43 118 50 118C57 118 63 110 63 101C63 93 57 90 57 86C57 82 60 79 60 74C60 69 56 66 50 66Z',
+  violin: 'M50 56C44 56 39 57 37 61C35 66 36 71 39 75C40 77 41 79 40 81C38 82 36 84 36 88C36 92 38 94 40 95C41 97 40 99 38 101C34 105 33 112 35 117C38 123 44 126 50 126C56 126 62 123 65 117C67 112 66 105 62 101C60 99 59 97 60 95C62 94 64 92 64 88C64 84 62 82 60 81C59 79 60 77 61 75C64 71 65 66 63 61C61 57 56 56 50 56Z',
+  doublebass: 'M50 54C46 54 44 58 42 63C40 69 38 75 40 80C41 82 39 84 37 86C35 89 36 93 39 95C40 97 39 99 36 102C32 106 31 113 34 119C37 124 44 127 50 127C56 127 63 124 66 119C69 113 68 106 64 102C61 99 60 97 61 95C64 93 65 89 63 86C61 84 59 82 60 80C62 75 60 69 58 63C56 58 54 54 50 54Z',
+  // offset double cutaway: the treble horn is shorter than the bass horn
+  bass: 'M47 80C46 73 43 64 39 61C36 59 34 62 35 68C36 74 35 79 32 85C28 93 28 107 33 115C38 123 46 127 52 126C60 125 68 120 70 110C72 100 68 92 65 88C62 84 62 79 64 73C66 67 65 62 62 63C59 64 56 71 54 80Z',
+  mandolin: 'M50 62C62 62 70 76 71 92C72 108 63 122 50 122C37 122 28 108 29 92C30 76 38 62 50 62Z',
 };
-const ART_DEFS = `<defs>
-  <linearGradient id="ia-top" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#f8dca6"/><stop offset=".45" stop-color="#e6ad66"/><stop offset=".8" stop-color="#c27a3c"/><stop offset="1" stop-color="#8c4f22"/></linearGradient>
-  <linearGradient id="ia-neck" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2a12"/><stop offset=".5" stop-color="#7a4a24"/><stop offset="1" stop-color="#4a2a12"/></linearGradient>
-  <radialGradient id="ia-varnish" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#f0a14e"/><stop offset=".55" stop-color="#c0611f"/><stop offset="1" stop-color="#6e2a0b"/></radialGradient>
-  <radialGradient id="ia-burst" cx=".5" cy=".58" r=".62"><stop offset="0" stop-color="#f5c77e"/><stop offset=".45" stop-color="#d98a3a"/><stop offset=".8" stop-color="#7a3510"/><stop offset="1" stop-color="#2d1206"/></radialGradient>
-  <radialGradient id="ia-head" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#efe5cf"/><stop offset="1" stop-color="#d8caa9"/></radialGradient>
-  <linearGradient id="ia-chrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#aab3c2"/><stop offset="1" stop-color="#eef1f6"/></linearGradient>
-  <linearGradient id="ia-gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <filter id="grain" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".5 .016" numOctaves="3" seed="11" result="n"/>
-    <feColorMatrix in="n" type="matrix" values="0 0 0 0 .34  0 0 0 0 .19  0 0 0 0 .07  0 0 0 -.9 .72" result="g"/>
-    <feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feBlend in="SourceGraphic" in2="gi" mode="multiply"/>
-  </filter>
-  <filter id="real" x="-25%" y="-15%" width="150%" height="135%" color-interpolation-filters="sRGB">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="bump"/>
-    <feSpecularLighting in="bump" surfaceScale="3.2" specularConstant=".85" specularExponent="24" lighting-color="#fff4e4" result="spec"><fePointLight x="-20" y="-40" z="110"/></feSpecularLighting>
-    <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
-    <feComposite in="SourceGraphic" in2="specIn" operator="arithmetic" k2="1" k3=".48" result="lit"/>
-    <feOffset in="SourceAlpha" dx="1.3" dy="1.7" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/>
-    <feGaussianBlur in="edge" stdDeviation=".7" result="edgeSoft"/><feFlood flood-color="#d7bc85" flood-opacity=".7"/><feComposite in2="edgeSoft" operator="in" result="rim"/>
-    <feGaussianBlur in="SourceAlpha" stdDeviation="3.2"/><feOffset dx="2" dy="6" result="sh"/><feFlood flood-color="#02030c" flood-opacity=".55"/><feComposite in2="sh" operator="in" result="shadow"/>
-    <feMerge><feMergeNode in="shadow"/><feMergeNode in="lit"/><feMergeNode in="rim"/></feMerge>
-  </filter>
-  <filter id="night" x="-25%" y="-15%" width="150%" height="135%" color-interpolation-filters="sRGB">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="bump"/>
-    <feSpecularLighting in="bump" surfaceScale="3.4" specularConstant=".75" specularExponent="42" lighting-color="#eef4ef" result="spec"><fePointLight x="-20" y="-40" z="110"/></feSpecularLighting>
-    <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
-    <feFlood flood-color="#6d8f80"/><feComposite in2="SourceAlpha" operator="in" result="tint"/>
-    <feBlend in="SourceGraphic" in2="tint" mode="multiply" result="dim"/>
-    <feComponentTransfer in="dim" result="glass"><feFuncA type="linear" slope=".88"/></feComponentTransfer>
-    <feComposite in="glass" in2="specIn" operator="arithmetic" k2="1" k3=".55" result="lit"/>
-    <feOffset in="SourceAlpha" dx="1.3" dy="1.7" result="off"/><feComposite in="SourceAlpha" in2="off" operator="out" result="edge"/>
-    <feGaussianBlur in="edge" stdDeviation=".8" result="edgeSoft"/><feFlood flood-color="#d3e6da"/><feComposite in2="edgeSoft" operator="in" result="rim"/>
-    <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="halo0"/><feFlood flood-color="#a9c6b5" flood-opacity=".32"/><feComposite in2="halo0" operator="in" result="halo"/>
-    <feMerge><feMergeNode in="halo"/><feMergeNode in="lit"/><feMergeNode in="rim"/></feMerge>
-  </filter>
-</defs>`;
-const PEGS = { '12-String': 6, Ukulele: 2, Bass: 2, Mandolin: 4, Violin: 2, Viola: 2, Cello: 2, 'Double Bass': 2, 'Tenor Banjo': 2, Banjo: 2 };
-const STRINGS_DRAWN = { Ukulele: 4, Bass: 4, Mandolin: 4, Violin: 4, Viola: 4, Cello: 4, 'Double Bass': 4, 'Tenor Banjo': 4, Banjo: 5 };
-const GUITAR_BODY = 'M50 56C38 56 33 63 34 71C35 78 40 80 38 86C30 90 26 97 27 106C29 118 40 124 50 124C60 124 71 118 73 106C74 97 70 90 62 86C60 80 65 78 66 71C67 63 62 56 50 56Z';
-const VIOLIN_BODY = 'M50 56C40 56 35 62 36 70C37 76 42 78 41 84C40 88 35 88 35 92C35 96 40 96 41 100C42 106 30 108 31 116C32 122 41 126 50 126C59 126 68 122 69 116C70 108 58 106 59 100C60 96 65 96 65 92C65 88 60 88 59 84C58 78 63 76 64 70C65 62 60 56 50 56Z';
-const MANDOLIN_BODY = 'M50 62C66 62 74 84 72 100C70 116 60 124 50 124C40 124 30 116 28 100C26 84 34 62 50 62Z';
-const night = matchMedia('(prefers-color-scheme: dark)');
+
+// Each instrument: outline, size, neck geometry (headstock top, where the fingerboard ends, bridge, tail), wood and details
+const ART = {
+  Guitar: { fam: 'acoustic', shape: 'dreadnought', s: 1, top: 4, board: 84, bridge: 108, hole: [90, 7], strings: 6, pegs: 3, neck: ['#7a4524', '#4a2712'], fret: '#2c1a10',
+    wood: { type: 'lin', stops: [[0, '#f5ddb0'], [.5, '#e9c48b'], [1, '#c99257']], grain: ['.6 .02', 4, .38] } },                       // pale spruce
+  '12-String': { fam: 'acoustic', shape: 'jumbo', s: 1.03, top: 0, board: 83, bridge: 109, hole: [90, 7.4], strings: 12, pegs: 6, neck: ['#6e3a1d', '#3e200e'], fret: '#24150c',
+    wood: { type: 'rad', stops: [[0, '#f3cf90'], [.45, '#e2a75d'], [.78, '#8e4a1e'], [1, '#2c1408']], grain: ['.6 .02', 9, .34] } },     // spruce sunburst
+  Baritone: { fam: 'acoustic', shape: 'dreadnought', s: 1.09, top: -2, board: 84, bridge: 108, hole: [90, 7], strings: 6, pegs: 3, neck: ['#6a3518', '#3a1a08'], fret: '#22130b',
+    wood: { type: 'lin', stops: [[0, '#e7a777'], [.5, '#cf8450'], [1, '#9c5427']], grain: ['.55 .018', 13, .45] } },                    // red cedar
+  Ukulele: { fam: 'acoustic', shape: 'ukulele', s: .9, top: 26, board: 88, bridge: 106, hole: [92, 4.4], noGuard: true, strings: 4, pegs: 2, neck: ['#a3622f', '#6b3a17'], fret: '#2a1a10',
+    wood: { type: 'lin', stops: [[0, '#d9974f'], [.5, '#b97232'], [1, '#7f4316']], grain: ['.5 .02', 21, .3], flame: true } },          // figured koa
+  Bass: { fam: 'bass', shape: 'bass', s: 1, top: -6, board: 82, bridge: 112, strings: 4, neck: ['#ecc893', '#c99a5e'], fret: '#33201a',
+    wood: { type: 'rad', stops: [[0, '#f3c46a'], [.4, '#d68a33'], [.72, '#8a2d12'], [1, '#170805']], grain: ['.7 .014', 31, .5] } },    // ash, three-tone burst
+  Violin: { fam: 'violin', shape: 'violin', s: .74, top: 26, board: 98, bridge: 105, tail: 121, strings: 4,
+    wood: { type: 'rad', stops: [[0, '#eaa057'], [.55, '#b8571c'], [1, '#62240a']], grain: ['.5 .02', 41, .25], flame: true }, chinrest: true },   // amber over flamed maple
+  Viola: { fam: 'violin', shape: 'violin', s: .82, top: 20, board: 98, bridge: 105, tail: 121, strings: 4,
+    wood: { type: 'rad', stops: [[0, '#d97f46'], [.55, '#a03e18'], [1, '#4e1809']], grain: ['.5 .02', 47, .28], flame: true }, chinrest: true },   // deeper red varnish
+  Cello: { fam: 'violin', shape: 'violin', s: 1, top: -6, board: 98, bridge: 105, tail: 121, strings: 4, endpin: true,
+    wood: { type: 'rad', stops: [[0, '#c9763c'], [.55, '#86391a'], [1, '#3e1508']], grain: ['.45 .02', 53, .3], flame: true } },               // red-brown, broad flame
+  'Double Bass': { fam: 'violin', shape: 'doublebass', s: 1.12, top: -10, board: 98, bridge: 104, tail: 121, strings: 4, endpin: true,
+    wood: { type: 'rad', stops: [[0, '#a8683a'], [.55, '#653018'], [1, '#2a1208']], grain: ['.4 .016', 59, .4] } },                       // dark brown, open grain
+  Banjo: { fam: 'banjo', s: 1, top: -4, board: 76, bridge: 106, tail: 121, strings: 5, pegs: 2, fifth: true, neck: ['#d9ab6c', '#a7743c'], fret: '#24150c', rim: ['#6a3216', '#3a1708'] },  // maple neck
+  'Tenor Banjo': { fam: 'banjo', s: .9, top: 8, board: 78, bridge: 106, tail: 121, strings: 4, pegs: 2, neck: ['#6f4528', '#3f2412'], fret: '#1c110a', rim: ['#4f2a14', '#2a1408'] }, // walnut neck
+  Mandolin: { fam: 'mandolin', shape: 'mandolin', s: .9, top: 22, board: 84, bridge: 106, tail: 120, strings: 8, pegs: 4, neck: ['#7a4426', '#4a2714'], fret: '#24150c',
+    wood: { type: 'rad', stops: [[0, '#f2c47a'], [.5, '#cf8338'], [.82, '#6e2f10'], [1, '#22100a']], grain: ['.6 .02', 67, .32] } },     // spruce sunburst
+};
+
 function instrumentSvg(kind) {
-  const [family, s, top] = ART[kind], pegs = PEGS[kind] ?? 3, n = STRINGS_DRAWN[kind] ?? 6;
-  const at = y => 92 + (y - 92) * s; // where a point of the (scaled) body lands on the neck's axis
-  const nut = top + 13, bodyTop = at(family === 'mandolin' ? 62 : 56);
-  const boardEnd = { guitar: at(83), bass: at(98), violin: at(98), banjo: at(78), mandolin: at(82) }[family];
-  const saddle = { guitar: at(108), bass: at(112), violin: at(104), banjo: at(106), mandolin: at(106) }[family];
-  const tail = { violin: at(121), banjo: at(119), mandolin: at(121) }[family] ?? saddle;
-  // fretted neck: a wood neck under an ebony/rosewood board with frets spaced like a real scale
-  const frets = family === 'violin' ? '' : Array.from({ length: 12 }, (_, k) => nut + (boardEnd - nut) * 1.35 * (1 - 2 ** (-(k + 1) / 12)))
-    .filter(y => y < boardEnd - 1).map(y => `<path d="M47.4 ${y.toFixed(2)}H52.6"/>`).join('');
-  const strings = Array.from({ length: n }, (_, k) => { const f = n > 1 ? k / (n - 1) - .5 : 0; return `<path d="M${(50 + f * 3.6).toFixed(2)} ${nut}L${(50 + f * (family === 'violin' ? 4.4 : 7)).toFixed(2)} ${tail}"/>`; }).join('');
-  const pegRow = side => Array.from({ length: pegs }, (_, k) => { const y = top + 2.5 + k * (10 / Math.max(1, pegs - 1 || 1)), x = side < 0 ? 42.6 : 57.4;
-    return `<circle cx="${x}" cy="${pegs === 1 ? top + 7 : y.toFixed(2)}" r="${pegs > 4 ? 1.1 : 1.6}" fill="url(#ia-chrome)" stroke="#5d6470" stroke-width=".3"/>`; }).join('');
-  const headstock = family === 'violin'
-    ? `<path d="M46.6 ${top + 13}V${top + 4}" stroke="#3a1606" stroke-width="5.2" stroke-linecap="round"/>
-       <circle cx="50" cy="${top + 2}" r="4.4" fill="url(#ia-varnish)" stroke="#3b1606" stroke-width=".7"/><path d="M50 ${top - .2}a2.2 2.2 0 1 1-2.2 2.2a1.2 1.2 0 1 1 1.2 1.2" fill="none" stroke="#2a0e03" stroke-width=".6"/>
-       <rect x="46.8" y="${top + 4}" width="6.4" height="9" rx="1.6" fill="url(#ia-varnish)" stroke="#3b1606" stroke-width=".6"/>
-       <g fill="#1c0f08">${[0, 1].map(k => `<ellipse cx="44.6" cy="${top + 6.5 + k * 4}" rx="2" ry="1.1"/><ellipse cx="55.4" cy="${top + 6.5 + k * 4}" rx="2" ry="1.1"/>`).join('')}</g>`
-    : `<path d="M45.2 ${top + 14}L44 ${top + 1.5}Q44 ${top} 45.6 ${top}H54.4Q56 ${top} 56 ${top + 1.5}L54.8 ${top + 14}Z" fill="url(#ia-neck)" stroke="#2b1608" stroke-width=".5"/>${pegRow(-1)}${pegRow(1)}`;
-  const neck = `<rect x="46.6" y="${nut}" width="6.8" height="${(boardEnd - nut).toFixed(2)}" rx="1.2" fill="url(#ia-neck)" filter="url(#grain)"/>
-    <rect x="47.4" y="${nut}" width="5.2" height="${(boardEnd - nut).toFixed(2)}" fill="${family === 'violin' ? '#141010' : '#2a1910'}"/>
-    <g stroke="#d9cbb4" stroke-width=".35" opacity=".75">${frets}</g><path d="M47.2 ${nut}H52.8" stroke="#efe6d6" stroke-width=".9"/>`;
+  const a = ART[kind], s = a.s, at = y => 92 + (y - 92) * s; // body coordinates scaled about the neck axis
+  const nut = a.top + 13, boardEnd = at(a.board), bridgeY = at(a.bridge), tailY = a.tail ? at(a.tail) : bridgeY + 1.5;
   const B = `transform="translate(50 92) scale(${s}) translate(-50 -92)"`;
-  const bodies = {
-    guitar: `<path d="${GUITAR_BODY}" fill="url(#ia-top)" stroke="#5b3112" stroke-width="1.3" filter="url(#grain)"/>
-      <path d="${GUITAR_BODY}" transform="translate(50 90) scale(.95) translate(-50 -90)" fill="none" stroke="#fff1d6" stroke-width=".5" opacity=".45"/>
-      <path d="M58 92c6 2 9 7 8 13c-4-1-8-4-9-8z" fill="#3a1d0c" opacity=".45"/>
-      <circle cx="50" cy="90" r="9.6" fill="none" stroke="#e9c58e" stroke-width=".5"/><circle cx="50" cy="90" r="8.5" fill="none" stroke="#7b4a22" stroke-width="1.2"/><circle cx="50" cy="90" r="7" fill="#170c06"/>
-      <rect x="41" y="105.6" width="18" height="4" rx="2" fill="#2b170b"/><path d="M43.4 106.6H56.6" stroke="#f4ead8" stroke-width=".6"/>
-      <path d="M39 64c4-5 10-5 13-2c-6 0-10 3-13 9z" fill="url(#ia-gloss)"/>`,
-    bass: `<path d="${GUITAR_BODY}" fill="url(#ia-burst)" stroke="#1d0c04" stroke-width="1.3" filter="url(#grain)"/>
-      <path d="M39 64c4-5 10-5 13-2c-6 0-10 3-13 9z" fill="url(#ia-gloss)"/>
-      <rect x="44" y="90" width="12" height="4" rx="1.4" fill="#121212"/><rect x="44" y="99" width="12" height="4" rx="1.4" fill="#121212"/>
-      <rect x="43" y="109" width="14" height="4.4" rx="1" fill="url(#ia-chrome)"/><g fill="url(#ia-chrome)"><circle cx="62" cy="108" r="1.7"/><circle cx="64" cy="113" r="1.7"/></g>`,
-    violin: `<path d="${VIOLIN_BODY}" fill="url(#ia-varnish)" stroke="#3b1606" stroke-width="1.2" filter="url(#grain)"/>
-      <path d="${VIOLIN_BODY}" transform="translate(50 91) scale(.94) translate(-50 -91)" fill="none" stroke="#2a0e03" stroke-width=".5" opacity=".6"/>
-      <path d="M43 86c-3 6 3 10 0 16M57 86c3 6-3 10 0 16" fill="none" stroke="#1a0802" stroke-width="1.3" stroke-linecap="round"/>
-      <path d="M44.6 104.6Q50 101.6 55.4 104.6L54.8 105.6H45.2Z" fill="#efd8ad"/><path d="M47 109L53 109L51.6 121H48.4Z" fill="#141010"/>
-      <path d="M40 64c3-5 9-6 12-3c-5 0-9 3-12 8z" fill="url(#ia-gloss)"/>${/Cello|Double/.test(kind) ? '<path d="M50 126v10" stroke="url(#ia-chrome)" stroke-width="1.6" stroke-linecap="round"/>' : ''}`,
-    banjo: `<circle cx="50" cy="96" r="26" fill="url(#ia-head)" stroke="url(#ia-chrome)" stroke-width="3.4"/>
-      <g fill="#d6dbe3" stroke="#6b7280" stroke-width=".25">${Array.from({ length: 18 }, (_, k) => { const a = k / 18 * 2 * Math.PI; return `<circle cx="${(50 + 28.6 * Math.cos(a)).toFixed(2)}" cy="${(96 + 28.6 * Math.sin(a)).toFixed(2)}" r=".9"/>`; }).join('')}</g>
-      <path d="M44.6 105.4H55.4" stroke="#8a5a2b" stroke-width="1.6" stroke-linecap="round"/><path d="M47 110L53 110L52 119H48Z" fill="url(#ia-chrome)"/>
-      <path d="M33 86a18 18 0 0 1 12-10" fill="none" stroke="#fff" stroke-width="2.4" opacity=".5" stroke-linecap="round"/>`,
-    mandolin: `<path d="${MANDOLIN_BODY}" fill="url(#ia-burst)" stroke="#2a1206" stroke-width="1.2" filter="url(#grain)"/>
-      <ellipse cx="50" cy="87" rx="4.8" ry="6.6" fill="#170c06"/><ellipse cx="50" cy="87" rx="6" ry="7.8" fill="none" stroke="#e7c28a" stroke-width=".5"/>
-      <path d="M56 96c4 3 6 8 4 12c-3-2-5-6-5-10z" fill="#1d0e06" opacity=".5"/><rect x="44.4" y="104.4" width="11.2" height="2.6" rx="1.3" fill="#2b170b"/>
-      <path d="M47 112L53 112L52 121H48Z" fill="url(#ia-chrome)"/><path d="M38 72c4-6 10-7 13-4c-5 0-9 4-12 9z" fill="url(#ia-gloss)"/>`,
-  };
-  const fifth = kind === 'Banjo' ? `<circle cx="54.4" cy="${(nut + (boardEnd - nut) * .3).toFixed(2)}" r="1.4" fill="url(#ia-chrome)" stroke="#5d6470" stroke-width=".3"/>` : '';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -12 100 154">${ART_DEFS}<g transform="rotate(24 50 70)" filter="url(#${night.matches ? 'night' : 'real'})">
-    ${headstock}${neck}${fifth}<g ${B}>${bodies[family]}</g>${family === 'violin' ? neck.replace(/<path d="M47\.2[^>]*>/, '') : ''}
-    <g stroke="#f4efe6" stroke-width=".32" opacity=".85">${strings}</g>
+  const defs = [GLASS, CHROME, TORTOISE];
+  if (a.wood) { defs.push(a.wood.type === 'rad' ? rad('wood', a.wood.stops) : lin('wood', a.wood.stops), grainFilter('grain', ...a.wood.grain, a.wood.flame)); }
+  if (a.neck) defs.push(lin('neck', [[0, a.neck[1]], [.5, a.neck[0]], [1, a.neck[1]]], 1, 0), grainFilter('ngrain', '.5 .03', 77, .3));
+  // --- fingerboard: frets spaced like a real scale, pearl dots at 3, 5, 7, 9 (double at 12)
+  const scale = (boardEnd - nut) * 1.38, fretY = k => nut + scale * (1 - 2 ** (-k / 12));
+  const frets = a.fam === 'violin' ? '' : Array.from({ length: 15 }, (_, k) => fretY(k + 1)).filter(y => y < boardEnd - .8).map(y => `<path d="M47.3 ${f2(y)}H52.7"/>`).join('');
+  const dots = a.fam === 'violin' ? '' : [3, 5, 7, 9, 12].map(k => [k, (fretY(k - 1) + fretY(k)) / 2]).filter(([, y]) => y < boardEnd - 1)
+    .map(([k, y]) => k === 12 ? `<circle cx="48.6" cy="${f2(y)}" r=".55"/><circle cx="51.4" cy="${f2(y)}" r=".55"/>` : `<circle cx="50" cy="${f2(y)}" r=".6"/>`).join('');
+  const neck = a.fam === 'violin'
+    ? `<path d="M47.6 ${nut}L52.4 ${nut}L53.6 ${f2(boardEnd)}L46.4 ${f2(boardEnd)}Z" fill="#151112"/>`
+    : `<rect x="46.5" y="${nut}" width="7" height="${f2(boardEnd - nut + 2)}" rx="1.2" fill="url(#neck)" filter="url(#ngrain)"/>
+       <rect x="47.3" y="${nut}" width="5.4" height="${f2(boardEnd - nut)}" fill="${a.fret}"/>
+       <g stroke="#cfd2d6" stroke-width=".32">${frets}</g><g fill="#f4efe4" opacity=".9">${dots}</g>
+       <path d="M47.1 ${nut}H52.9" stroke="#efe6d2" stroke-width="1"/>`;
+  // --- headstocks
+  const tuner = (x, y, r = 1.5) => `<circle cx="${x}" cy="${f2(y)}" r="${r}" fill="url(#chrome)" stroke="#5d6470" stroke-width=".25"/><circle cx="${x}" cy="${f2(y)}" r="${r * .35}" fill="#5d6470"/>`;
+  const sideTuners = (n, r) => Array.from({ length: n }, (_, k) => { const y = a.top + 2.4 + k * (10 / Math.max(1, n - 1)); return tuner(42.8, y, r) + tuner(57.2, y, r); }).join('');
+  let head;
+  if (a.fam === 'violin') head = `<rect x="47" y="${a.top + 4}" width="6" height="9.5" rx="1.6" fill="url(#wood)" stroke="#3b1606" stroke-width=".5"/>
+      <circle cx="50" cy="${a.top + 2.2}" r="4.2" fill="url(#wood)" stroke="#3b1606" stroke-width=".6"/>
+      <path d="M50 ${a.top - .2}a2.2 2.2 0 1 1-2.2 2.2a1.4 1.4 0 1 1 1.4 1.4a.7 .7 0 1 1-.7-.7" fill="none" stroke="#2a0e03" stroke-width=".5"/>
+      <g fill="#1b1210">${[0, 1].map(k => `<ellipse cx="44.6" cy="${a.top + 6.6 + k * 4}" rx="2.2" ry="1.1"/><ellipse cx="55.4" cy="${a.top + 6.6 + k * 4}" rx="2.2" ry="1.1"/>`).join('')}</g>`;
+  else if (a.fam === 'bass') head = `<path d="M47 ${nut}L46.4 ${a.top + 6}C46 ${a.top + 2} 43.4 ${a.top - 1} 41 ${a.top}C39 ${a.top + 1} 39.6 ${a.top + 4} 41.6 ${a.top + 6}L43.4 ${a.top + 9}C44.2 ${a.top + 11} 50.6 ${a.top + 11} 53 ${nut}Z" fill="url(#neck)" stroke="#8a6234" stroke-width=".4"/>
+      ${[0, 1, 2, 3].map(k => { const y = a.top + 1.6 + k * 2.9; return `<path d="M42.4 ${f2(y)}h-3.4" stroke="#8d939b" stroke-width="1.1"/><ellipse cx="38" cy="${f2(y)}" rx="1.6" ry="1.1" fill="url(#chrome)" stroke="#5d6470" stroke-width=".25"/><circle cx="44" cy="${f2(y)}" r=".7" fill="url(#chrome)"/>`; }).join('')}`;
+  else head = `<path d="M45 ${nut + 1}L44 ${a.top + 1.6}Q44 ${a.top} 45.6 ${a.top - .4}Q50 ${a.top - 1.8} 54.4 ${a.top - .4}Q56 ${a.top} 56 ${a.top + 1.6}L55 ${nut + 1}Z" fill="#2a160b" stroke="#120804" stroke-width=".4"/>
+      ${sideTuners(a.pegs, a.pegs > 4 ? .95 : 1.45)}`;
+  // --- strings: pairs for 12-string and mandolin, heavy for bass
+  const pairs = a.strings === 12 || a.strings === 8, n = pairs ? a.strings / 2 : a.strings;
+  const strings = Array.from({ length: n }, (_, k) => { const f = n > 1 ? k / (n - 1) - .5 : 0, x0 = 50 + f * 3.8, x1 = 50 + f * (a.fam === 'violin' ? 4.6 : a.fam === 'bass' ? 6 : 7.4);
+    const line = dx => `<path d="M${f2(x0 + dx)} ${nut}L${f2(x1 + dx)} ${f2(tailY)}"/>`; return pairs ? line(-.32) + line(.32) : line(0); }).join('');
+  const sw = a.fam === 'bass' ? .55 : a.fam === 'violin' ? .38 : .3;
+  // --- bodies
+  const path = OUTLINE[a.shape], [hy, hr] = a.hole || [];
+  const binding = `<path d="${path}" fill="none" stroke="#efe1c2" stroke-width=".9"/><path d="${path}" fill="none" stroke="#2a1608" stroke-width=".35"/>`;
+  const purfling = sc => `<path d="${path}" transform="translate(50 92) scale(${sc}) translate(-50 -92)" fill="none" stroke="#2a1208" stroke-width=".35" opacity=".7"/>`;
+  const rosette = `<circle cx="50" cy="${hy}" r="${hr + 3.1}" fill="none" stroke="#2a1608" stroke-width=".5"/><circle cx="50" cy="${hy}" r="${hr + 2.1}" fill="none" stroke="#d8b37a" stroke-width="1.1" stroke-dasharray=".7 .45"/>
+      <circle cx="50" cy="${hy}" r="${hr + 1}" fill="none" stroke="#2a1608" stroke-width=".7"/><circle cx="50" cy="${hy}" r="${hr}" fill="#140a05"/>`;
+  const pins = k => Array.from({ length: k }, (_, i) => `<circle cx="${f2(46 + i * 8 / Math.max(1, k - 1))}" cy="${a.bridge + 2.6}" r=".45" fill="#f1e8d6"/>`).join('');
+  let body;
+  if (a.fam === 'acoustic') body = `<path d="${path}" fill="url(#wood)" filter="url(#grain)"/>${purfling(.965)}${binding}
+      ${a.noGuard ? '' : `<path d="M57 ${hy + 2}C62 ${hy + 3} 66 ${hy + 9} 64 ${hy + 16}C60 ${hy + 13} 57 ${hy + 9} 56.4 ${hy + 5}Z" fill="#4a2010" filter="url(#tort)" opacity=".9"/>`}
+      ${rosette}
+      <path d="M40.6 ${a.bridge - 1.4}Q42.2 ${a.bridge - 2.6} 44 ${a.bridge - 1.8}H56Q57.8 ${a.bridge - 2.6} 59.4 ${a.bridge - 1.4}L59.4 ${a.bridge + 2.6}Q50 ${a.bridge + 4.2} 40.6 ${a.bridge + 2.6}Z" fill="#2b170c"/>
+      <path d="M43.8 ${a.bridge - .6}H56.2" stroke="#f2e9d6" stroke-width=".7"/>${pins(Math.min(a.strings, 6))}`;
+  else if (a.fam === 'bass') body = `<path d="${path}" fill="url(#wood)" filter="url(#grain)"/><path d="${path}" fill="none" stroke="#120604" stroke-width=".5"/>
+      <path d="M44 82C40 84 37 92 38 99C39 104 43 107 47 106L58 103C62 101 63 94 60 89L56 84C54 82 48 80 44 82Z" fill="#1c1917" stroke="#e9e4da" stroke-width=".35"/>
+      <rect x="44" y="93" width="6.4" height="3.2" rx="1.2" fill="#141414"/><rect x="49.6" y="96" width="6.4" height="3.2" rx="1.2" fill="#141414"/>
+      <rect x="44" y="104.6" width="12" height="2.6" rx="1.1" fill="#141414"/>
+      <rect x="43" y="110" width="14" height="5.2" rx=".8" fill="url(#chrome)" stroke="#6b7280" stroke-width=".25"/>${[0, 1, 2, 3].map(k => `<rect x="${44 + k * 3.2}" y="110.8" width="2.4" height="2" rx=".4" fill="#9aa1aa"/>`).join('')}
+      <path d="M59 111L66 107L68 112L61 116Z" fill="url(#chrome)"/><circle cx="62.6" cy="111.4" r="1.2" fill="#1c1c1c"/><circle cx="65.4" cy="110" r="1.2" fill="#1c1c1c"/>`;
+  else if (a.fam === 'violin') body = `<path d="${path}" fill="url(#wood)" filter="url(#grain)"/><path d="${path}" fill="none" stroke="#2a0e03" stroke-width=".6"/>${purfling(.955)}${purfling(.94)}
+      <path d="M42.8 86.4c-2.6 3 1.8 6.2 .8 10.2c-.8 3-2.6 4.6-1.6 7" fill="none" stroke="#140602" stroke-width="1" stroke-linecap="round"/><circle cx="42.6" cy="86.2" r=".9" fill="#140602"/><circle cx="42" cy="103.8" r=".9" fill="#140602"/>
+      <path d="M57.2 86.4c2.6 3-1.8 6.2-.8 10.2c.8 3 2.6 4.6 1.6 7" fill="none" stroke="#140602" stroke-width="1" stroke-linecap="round"/><circle cx="57.4" cy="86.2" r=".9" fill="#140602"/><circle cx="58" cy="103.8" r=".9" fill="#140602"/>
+      <path d="M44.4 106Q50 102.2 55.6 106L55 107.2H45Z" fill="#ecd3a2" stroke="#b08a54" stroke-width=".25"/>
+      <path d="M46.6 110.4L53.4 110.4L51.8 121.6H48.2Z" fill="#151112"/><circle cx="50" cy="111.6" r=".6" fill="url(#chrome)"/>
+      ${a.chinrest ? '<path d="M40 117C40 121 45 124.6 50 124.4C46 122 43 119 42 116Z" fill="#151112" opacity=".9"/>' : ''}`;
+  else if (a.fam === 'banjo') body = `<circle cx="50" cy="96" r="28.4" fill="url(#rim)"/><circle cx="50" cy="96" r="26.6" fill="none" stroke="url(#chrome)" stroke-width="2.2"/>
+      <circle cx="50" cy="96" r="25" fill="url(#head)" filter="url(#frost)"/>
+      <g fill="url(#chrome)" stroke="#5d6470" stroke-width=".2">${Array.from({ length: 20 }, (_, k) => { const t = k / 20 * 2 * Math.PI; return `<rect x="${f2(50 + 26.8 * Math.cos(t) - .5)}" y="${f2(96 + 26.8 * Math.sin(t) - .9)}" width="1" height="1.8" rx=".4" transform="rotate(${f2(t * 180 / Math.PI + 90)} ${f2(50 + 26.8 * Math.cos(t))} ${f2(96 + 26.8 * Math.sin(t))})"/>`; }).join('')}</g>
+      <path d="M44.2 104.2H55.8" stroke="#d9b98a" stroke-width="1.6" stroke-linecap="round"/><path d="M44.4 103.6H55.6" stroke="#2a1a10" stroke-width=".5"/>
+      <path d="M46.6 110L53.4 110L52.2 121H47.8Z" fill="url(#chrome)" stroke="#6b7280" stroke-width=".25"/>
+      <path d="M28 104A23 23 0 0 0 40 119" fill="none" stroke="url(#chrome)" stroke-width="1.6" stroke-linecap="round"/>`;
+  else body = `<path d="${path}" fill="url(#wood)" filter="url(#grain)"/>${purfling(.965)}${binding}
+      <ellipse cx="50" cy="86" rx="5.2" ry="7" fill="#140a05"/><ellipse cx="50" cy="86" rx="6.4" ry="8.2" fill="none" stroke="#d8b37a" stroke-width=".9" stroke-dasharray=".7 .45"/>
+      <path d="M56 92C60 95 62 101 60 106C57 104 55.2 99 55.4 95Z" fill="#4a2010" filter="url(#tort)" opacity=".9"/>
+      <path d="M44.6 104.6H55.4L55 106.6H45Z" fill="#1d120b"/><path d="M45 104.8H55" stroke="#efe5d2" stroke-width=".5"/>
+      <path d="M46.4 110.6L53.6 110.6L52.6 120.4H47.4Z" fill="url(#chrome)" stroke="#6b7280" stroke-width=".25"/>`;
+  if (a.fam === 'banjo') defs.push(lin('rim', [[0, a.rim[0]], [1, a.rim[1]]]), rad('head', [[0, '#fbf6ea'], [.75, '#efe5cf'], [1, '#d9cba9']], .45, .4, .7),
+    `<filter id="frost" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .36  0 0 0 -.5 .4" result="s"/><feComposite in="s" in2="SourceAlpha" operator="in" result="si"/><feBlend in="SourceGraphic" in2="si" mode="multiply"/></filter>`);
+  const fifth = a.fifth ? tuner(54.6, nut + (boardEnd - nut) * .3, 1.2) : '';
+  const tailpieceOver = a.fam === 'violin' ? neck : '';   // the fingerboard runs over the violin's top
+  const endpin = a.endpin ? `<path d="M50 ${f2(at(126))}V${f2(at(126) + 9)}" stroke="url(#chrome)" stroke-width="1.4" stroke-linecap="round"/>` : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 100 158"><defs>${defs.join('')}</defs><g transform="rotate(24 50 70)" filter="url(#glass)">
+    ${endpin}${head}${a.fam === 'violin' ? '' : neck}${fifth}<g ${B}>${body}</g>${tailpieceOver}
+    <g stroke="#f1ece2" stroke-width="${sw}" opacity=".9" fill="none">${strings}</g>
   </g></svg>`;
-  // as an image the phone rasterises it once at screen resolution, so lighting filters cost nothing while scrolling
+  // as an image the phone rasterises it once at screen resolution, so its filters cost nothing while scrolling
   return `<img class="art" alt="" src="data:image/svg+xml,${encodeURIComponent(svg)}">`;
 }
 
@@ -1563,7 +1608,6 @@ function startRipples() {
       { duration: dur, delay: -Math.random() * dur, iterations: Infinity });
   }
 }
-night.addEventListener('change', () => { $('carousel').innerHTML = ''; renderHome(); }); // dark and light art differ
 
 $('tools').innerHTML = [['metronome', ICON.metro, 'Metronome'], ['pipe', ICON.pipe, 'Pitch pipe'], ['chords', ICON.chords, 'Chords']]
   .map(([k, icon, label]) => `<button class="tool glass" data-tool="${k}">${icon}<span>${label}</span></button>`).join('');
