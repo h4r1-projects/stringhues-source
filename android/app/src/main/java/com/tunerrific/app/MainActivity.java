@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Display;
@@ -37,7 +38,11 @@ public class MainActivity extends BridgeActivity {
         }
         WindowManager.LayoutParams params = getWindow().getAttributes();
         params.preferredDisplayModeId = best.getModeId();
+        params.preferredRefreshRate = best.getRefreshRate();
         getWindow().setAttributes(params);
+        // Phones with adaptive refresh (ColorOS "auto") drop a WebView to 60 Hz, since it only asks for normal motion.
+        // Android 15+ lets a view ask for high: the dial, river and carousel then run at 90/120 Hz
+        if (Build.VERSION.SDK_INT >= 35) getBridge().getWebView().setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);
 
         paintBehindSystemBars(getResources().getConfiguration());
 
