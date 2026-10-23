@@ -92,7 +92,7 @@ public class MainActivity extends BridgeActivity {
 
     private void paintBehindSystemBars(Configuration config) {
         boolean night = (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        int color = night ? 0xFF070B16 : 0xFFEEF1F8;
+        int color = night ? 0xFF111A20 : 0xFFF2EBDD; // Deep Ink / Warm Rice
         getWindow().getDecorView().setBackgroundColor(color);
         View web = getBridge().getWebView();
         if (web.getParent() instanceof View) ((View) web.getParent()).setBackgroundColor(color);
