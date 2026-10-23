@@ -1706,7 +1706,7 @@ setTuning();
 requestAnimationFrame(startRipples);
 if (!onboarded) { $('home').hidden = true; $('welcome').hidden = false; }
 
-// Zen opening: about 2.6 s, or tap to skip. Then the first screen rises gently into place.
+// Zen opening: about 2.6 s, or tap to skip. Then the first screen rises gently into place (the valley story on home).
 const intro = $('intro');
 function endIntro() {
   if (!intro.isConnected || intro.classList.contains('done')) return;
@@ -1717,12 +1717,17 @@ function endIntro() {
   setTimeout(() => intro.remove(), 1000);
 }
 // Removed once told, so coming back from the tuner doesn't replay it
+// A tap skips straight to the finished screen
 function tellStory() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  $('home').classList.add('story'); setTimeout(() => $('home').classList.remove('story'), 4400);
+  const home = $('home'), done = () => home.classList.remove('story');
+  home.classList.add('story'); setTimeout(done, 4400); home.addEventListener('pointerdown', done, { once: true });
 }
-// Every cold start; a warm start resumes the page, so it never replays
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) intro.remove();
+// The full opening on the first launch of the day; later the screen simply glides in, so the tuner is ready at once
+const today = new Date().toDateString();
+let fullOpening = true;
+try { fullOpening = localStorage.getItem('tunerrific-day') !== today; localStorage.setItem('tunerrific-day', today); } catch {}
+if (!fullOpening || matchMedia('(prefers-reduced-motion: reduce)').matches) intro.remove();
 else { setTimeout(endIntro, 2600); intro.addEventListener('click', endIntro); }
 </script>
 </body>

@@ -115,4 +115,10 @@ const swell = k => { const clock = { now: 0 }, a = app({ now: () => clock.now },
   for (let t = 0; t <= 1500; t += 16) { clock.now = t; a.onReading({ f: t < 32 ? -1 : 110, rms: t < 32 ? 0.001 : Math.min(0.2, 0.02 + t / 4000) }, t); if (a.frame().fresh) n++; } return n; };
 console.log(`swell test: cello ${swell("Cello")} fresh frames, guitar ${swell("Guitar")}`);
 assert(swell('Cello') > 40 && swell('Guitar') < 10, `swelling note: cello ${swell('Cello')} fresh frames, guitar ${swell('Guitar')}`);
+// The green "In Tune!" window: a plucked E2 held steady at an offset turns green (and ticks) within ±5 cents, never beyond
+const tuneAt = cents => { const clock = { now: 0 }, a = app({ now: () => clock.now }, () => clock.now); let rms = 0.06;
+  for (let t = 0; t <= 2500; t += 16) { clock.now = t; a.onReading({ f: t < 32 ? -1 : 82.407 * 2 ** (cents / 1200), rms: t < 32 ? 0.001 : (rms *= 0.998) }, t); }
+  const f = a.frame(); return { green: f.green, locks: f.locks }; };
+for (const c of [0, 3, -4]) assert(tuneAt(c).green && tuneAt(c).locks === 1, `${c} cents off should read in tune`);
+for (const c of [7, -8, 15, -30]) assert(!tuneAt(c).green && tuneAt(c).locks === 0, `${c} cents off read as in tune`);
 console.log('phone session replay passes');
