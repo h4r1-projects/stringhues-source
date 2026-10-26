@@ -16,6 +16,31 @@
      controls, Muted Brass #D7BC85 fine accents, Warm Rice #F2EBDD text (and the light background), Sage Shadow #657D72
      secondary. Change these to restyle the whole app */
   :root {
+    /* Surfaces: near-black green room, deep-green panels with brass edges */
+    --navy: #0b1411; --bg-top: #12221c; --bg-bottom: #070d0b;
+    --aura-1: rgba(212, 170, 92, .12); --aura-2: rgba(214, 120, 60, .08); --aura-3: rgba(24, 48, 38, .45);
+    --glass: rgba(17, 34, 28, .9); --glass-hi: rgba(26, 50, 41, .92); --glass-lo: rgba(13, 26, 21, .88);
+    --edge: rgba(201, 163, 90, .34); --shine: rgba(241, 230, 204, .08); --shadow: rgba(0, 0, 0, .55);
+    --chip: rgba(201, 163, 90, .16);
+    --sheet-1: rgba(17, 34, 28, .98); --sheet-2: rgba(8, 15, 12, .99); --scrim: rgba(3, 6, 5, .66);
+    --dial-1: rgba(201, 163, 90, .07); --dial-2: rgba(8, 15, 12, .1);
+    /* Text: warm ivory */
+    --text: #f1e6cc; --muted: rgba(241, 230, 204, .72); --faint: rgba(241, 230, 204, .32); --needle: #f1e6cc; --note-shadow: rgba(0, 0, 0, .55);
+    /* Roles: brass for active controls, a clear green only for in tune */
+    --accent: #d4b46e; --on-accent: #17110a; --accent-2: #c9a35a;
+    --idle: #d9ccb0; --tuned: #6fd39a; --flat: #d4b46e; --sharp: #e48b5a; --on-state: #10130f;
+    --cta-bg: linear-gradient(180deg, #24513f, #183a2d); --cta-text: #f1e6cc; --cta-edge: rgba(212, 180, 110, .75);
+    --sun: #f7c98b; --sun-glow: rgba(244, 160, 90, .45); --far: #24342f; --mid: #1a2723; --near: #121c1a;
+    --lake: #0e1618; --mist: rgba(169, 198, 181, .10); --bank: #0b1214; --river: #2b4440; --flow: rgba(250, 214, 160, .8);
+    --card-top: rgba(26, 50, 41, .8); --card-bottom: rgba(13, 26, 21, .7); --card-glow: rgba(212, 170, 92, .2); --card-rim: rgba(212, 180, 110, .5);
+    --card-edge: rgba(201, 163, 90, .3); --card-edge-on: rgba(212, 180, 110, .85);
+    --wave: #6fd39a; --wave-2: #d4b46e;
+    --font: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    --serif: "Cormorant Garamond", Georgia, serif;
+    color-scheme: dark;
+  }
+  /* Zen look (Settings › Theme › Follow system): the previous Midnight Signal palette, light or dark with the phone */
+  :root.zen {
     /* Surfaces */
     --navy: #111a20;                         /* page background: Deep Ink */
     --bg-top: #15222a; --bg-bottom: #0c1318; /* background gradient */
@@ -53,13 +78,13 @@
     --flat: #d7bc85;                         /* too low: brass */
     --sharp: #e0a873;                        /* too high: warm amber (the arrow and text say which way) */
     --on-state: #111a20;                     /* text on a lit string */
+    --cta-bg: var(--accent); --cta-text: var(--on-accent); --cta-edge: transparent;
     --font: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
     --serif: "Cormorant Garamond", Georgia, serif;
     color-scheme: dark;
   }
-  /* Zen Edition light: Warm Rice paper; controls use a deeper sage, since Auro Mint is too pale on it */
   @media (prefers-color-scheme: light) {
-    :root {
+    :root.zen {
       color-scheme: light;
       --navy: #f2ebdd; --bg-top: #f6f1e6; --bg-bottom: #e9e1d0;
       --aura-1: rgba(169, 198, 181, .30); --aura-2: rgba(215, 188, 133, .22); --aura-3: rgba(101, 125, 114, .10);
@@ -79,6 +104,74 @@
     }
   }
 
+  /* Tabs: the five main places, always one tap away */
+  :root { --tabs-h: calc(62px + env(safe-area-inset-bottom, 0px)); }
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; height: var(--tabs-h); padding-bottom: env(safe-area-inset-bottom, 0px); display: flex;
+    background: linear-gradient(180deg, rgba(14, 24, 20, .97), rgba(7, 12, 10, .99)); border-top: 1px solid var(--edge); }
+  .tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 11.5px; letter-spacing: .02em; min-height: 48px; }
+  .tabs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tabs button[aria-current="page"] { color: var(--accent); }
+  body.has-tabs .app { padding-bottom: calc(var(--tabs-h) + 20px); }
+  /* Instrument gallery: a grid of the instruments, the current one ringed in brass */
+  .ggrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .gcard { display: flex; flex-direction: column; align-items: center; padding: 6px 4px 10px; border-radius: 16px; background: linear-gradient(170deg, var(--card-top), var(--card-bottom)); border: 1px solid var(--card-edge); min-height: 140px; }
+  .gcard .art { width: 92px; height: 116px; margin: -2px 0 -6px; pointer-events: none; }
+  .gcard b { font: 500 13px/1.2 var(--font); text-align: center; color: var(--text); }
+  .gcard.on { border-color: var(--card-edge-on); box-shadow: 0 0 0 1px var(--card-edge-on), 0 0 22px var(--card-glow); }
+  /* Hub: the instrument on the left, its actions on the right, quick tools below */
+  .hub-top { display: grid; grid-template-columns: 42% 1fr; gap: 12px; align-items: center; margin-top: 14px; }
+  .hub-art { width: 100%; aspect-ratio: 100 / 154; margin: 0; }
+  .hub-art .art { width: 100%; height: 100%; }
+  .hub-acts { display: flex; flex-direction: column; gap: 8px; }
+  .arow { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 14px; background: var(--glass); border: 1px solid var(--edge); color: var(--text); text-align: left; font-weight: 500; }
+  .arow span { flex: 1; } .arow svg { width: 18px; height: 18px; flex: none; color: var(--accent); } .arow svg:last-child { color: var(--muted); width: 16px; }
+  .arow.tune { background: var(--cta-bg); border-color: var(--cta-edge); color: var(--cta-text); }
+  .hub-last { text-align: center; color: var(--muted); font-size: 14px; margin: 14px 0 0; min-height: 1em; }
+  #hub .qa-h { font: 500 13px/1 var(--font); letter-spacing: .08em; color: var(--accent); margin: 18px 0 10px; }
+  .quick-acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+  .qa { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px; border-radius: 14px; background: var(--glass); border: 1px solid var(--edge); font-size: 12.5px; color: var(--text); }
+  .qa svg { width: 22px; height: 22px; color: var(--accent); }
+  .tunlist { margin-top: 14px; }
+  .tunlist .row svg { color: var(--accent); }
+  /* Practice tools: four lit cards, then the chord-change trainer */
+  .pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .pcard { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-height: 150px; padding: 14px 8px; border-radius: 18px; text-align: center;
+    background: radial-gradient(80% 60% at 50% 35%, rgba(232, 160, 80, .32), transparent 70%), linear-gradient(180deg, #2a1d12, #120d09); border: 1px solid var(--edge); color: #f1e6cc; }
+  .pcard .pic { flex: 1; display: grid; place-items: center; } .pcard .pic svg { width: 46px; height: 46px; color: #e8c67e; filter: drop-shadow(0 0 10px rgba(232, 180, 90, .6)); }
+  .pcard b { font: 500 16px/1.2 var(--serif); font-size: 19px; } .pcard small { color: rgba(241, 230, 204, .72); font-size: 12px; }
+  .ptrain { margin-top: 10px; } .ptrain > span:last-child svg { width: 18px; height: 18px; color: var(--muted); }
+  /* Care, journal, settings */
+  .caretabs { margin-top: 14px; }
+  .lbl { font-size: 13px; color: var(--muted); margin: 4px 2px -4px; }
+  .add-record { display: flex; flex-direction: column; gap: 10px; margin-top: 0; }
+  .add-record .cta { margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .cta svg, .add svg { width: 18px; height: 18px; vertical-align: -3px; }
+  .log li { border-radius: 14px; padding: 6px 6px 6px 14px; border: 1px solid var(--edge); margin-top: 8px; }
+  .log .txt { display: flex; flex-direction: column; gap: 2px; }
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding: 14px 2px 4px; scrollbar-width: none; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cats .chip { flex: none; }
+  .cats .chip[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+  .entries .inst { display: block; color: var(--accent); font-size: 12.5px; margin-top: 4px; }
+  #setBody h3 { font: 500 13px/1 var(--font); letter-spacing: .08em; color: var(--accent); margin: 22px 2px 10px; }
+  #setBody > .row, #setBody .rows { margin-top: 0; }
+  #setBody { padding-top: 6px; }
+  #room .arrive-cap { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); text-align: center; pointer-events: none; opacity: 0; width: 90%; }
+  #room.arrive .arrive-cap { animation: cap 3.2s ease .6s both; }
+  .arrive-cap b { display: block; font: 500 26px/1.1 var(--serif); color: #f1e6cc; text-shadow: 0 2px 14px #000; }
+  .arrive-cap small { display: block; margin-top: 6px; font-size: 13px; letter-spacing: .14em; color: #e8c67e; text-shadow: 0 1px 8px #000; }
+  @keyframes cap { 0% { opacity: 0; } 20%, 75% { opacity: 1; } 100% { opacity: 0; } }
+  /* Opening title card, before the door */
+  .splash { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px;
+    background: radial-gradient(60% 40% at 50% 40%, #16302a, #070d0b); animation: splash-out .7s ease 1.6s forwards; }
+  .splash svg { width: 120px; height: 120px; }
+  .splash h1 { margin: 6px 0 0; font: 600 34px/1 var(--serif); letter-spacing: .14em; color: #e8c67e; text-transform: uppercase; }
+  .splash p { margin: 0; font: 500 16px/1.3 var(--serif); color: #f1e6cc; }
+  .splash small { margin-top: 26px; color: rgba(241, 230, 204, .7); font-size: 14px; }
+  @keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+  .door-cap { position: absolute; left: 0; right: 0; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); text-align: center; color: #f1e6cc; font: 500 18px/1.3 var(--serif); opacity: 0; animation: fade-cap .8s ease 2.2s forwards; }
+  @keyframes fade-cap { to { opacity: 1; } }
+
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { margin: 0; min-height: 100%; }
@@ -97,9 +190,9 @@
   @keyframes screen-in { from { opacity: 0; transform: translateY(14px); } }
 
   /* Common room: a fixed 400x760 scene scaled to fit the screen; every layer is placed in the same frame */
-  #room { position: fixed; inset: 0; display: grid; place-items: center; background: #090706; overflow: hidden; z-index: 1; }
+  #room { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; background: #090706; overflow: hidden; z-index: 1; padding-bottom: calc(var(--tabs-h) + 64px); }
   #room:not([hidden]) { animation: none; }
-  .stage { position: relative; width: min(100vw, calc(100dvh * 400 / 760)); aspect-ratio: 400 / 760; }
+  .stage { position: relative; width: min(100vw, calc((100dvh - var(--tabs-h) - 64px) * 400 / 760)); aspect-ratio: 400 / 760; margin: auto 0 0; }
   .stage > * { position: absolute; }
   .room-bg { inset: 0; width: 100%; height: 100%; }
   .fire { left: 39%; top: 43.4%; width: 22%; height: 12.6%; overflow: visible; }
@@ -128,26 +221,36 @@
   .lie { left: 50%; top: 50%; width: 72%; transform: translate(-50%, -50%) rotate(-114deg); } .lie .art { filter: drop-shadow(2px 6px 4px rgba(0,0,0,.5)); }
   .shadow { left: 12%; right: 12%; bottom: -1%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); pointer-events: none; }
   /* Overlays: wordmark, menu and options at the top; quick tune at the bottom */
-  .room-top { left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 0; }
-  .room-top h1 { font: 500 26px/1 "Cormorant Garamond", serif; color: #f2ebdd; margin: 0; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
-  .room-top .btns { display: flex; gap: 8px; }
-  .rbtn { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #f2ebdd; background: rgba(17, 12, 8, .6); border: 1px solid rgba(215, 188, 133, .4); }
+  .room-top { left: 0; right: 0; top: 0; display: grid; grid-template-columns: 44px 1fr 44px; align-items: start; gap: 6px; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 0; }
+  .room-top hgroup { text-align: center; margin-top: 2px; }
+  .room-top h1 { font: 600 27px/1 var(--serif); letter-spacing: .12em; text-transform: uppercase; color: #e8c67e; margin: 0; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
+  .room-top p { margin: 4px 0 0; font: 500 13px/1.2 var(--serif); color: #f1e6cc; letter-spacing: .03em; text-shadow: 0 1px 8px rgba(0,0,0,.9); }
+  .rbtn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #e8c67e; background: rgba(12, 10, 7, .6); border: 1px solid rgba(212, 180, 110, .55); }
   .rbtn svg { width: 20px; height: 20px; }
-  .quick { left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap;
-    padding: 13px 22px; border-radius: 999px; font: 500 16px/1 Jost, sans-serif; color: #111a20; background: #d7bc85; box-shadow: 0 8px 30px rgba(0,0,0,.5), 0 0 24px rgba(255, 190, 110, .35); }
-  .quick small { font-weight: 400; color: #3b3324; }
+  /* Hotspots: a brass ring with an icon, and the place's name beneath; the object itself is the button */
+  .spot { position: absolute; left: 50%; top: var(--sy, 40%); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; }
+  .spot i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #e8c67e; background: radial-gradient(circle, rgba(30, 22, 12, .92), rgba(12, 9, 6, .88));
+    border: 1.5px solid #d4b46e; box-shadow: 0 0 12px rgba(232, 180, 90, .45); }
+  .spot svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .spot b { font: 500 12px/1 var(--font); color: #f1e6cc; white-space: nowrap; padding: 5px 9px; border-radius: 999px; background: rgba(14, 10, 7, .8); border: 1px solid rgba(212, 180, 110, .5); }
+  .lastbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabs-h) + 8px); width: min(100% - 20px, 420px); display: flex; gap: 8px; z-index: 2; }
+  .lastbar button { min-height: 48px; border-radius: 14px; border: 1px solid rgba(212, 180, 110, .6); display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 14px; }
+  .lastbar .last { flex: 1; min-width: 0; color: #f1e6cc; background: rgba(14, 12, 9, .85); text-align: left; }
+  .lastbar .last span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lastbar .open { flex: none; color: #f1e6cc; background: linear-gradient(180deg, #24513f, #183a2d); font-weight: 500; font-size: 15px; }
+  .lastbar svg { width: 18px; height: 18px; flex: none; color: #e8c67e; }
   /* The door: shown on first entry only, over the room; it fades in, opens on firelight and steps through */
   #door { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #050302; transition: opacity .9s ease; }
   #door.through { opacity: 0; pointer-events: none; }
-  .door-frame { position: relative; width: min(66vw, 270px); aspect-ratio: 200 / 290; perspective: 1100px; animation: door-in 1s ease-out both; }
+  .door-frame { position: relative; width: min(66vw, 270px); aspect-ratio: 200 / 290; perspective: 1100px; animation: door-in 1s ease-out 1.5s both; }
   #door.through .door-frame { transform: scale(2.6); transition: transform .9s ease-in; }
   .door-light { position: absolute; left: 7%; right: 7%; top: 6%; bottom: 0; border-radius: 50% 50% 0 0 / 32% 32% 0 0;
-    background: radial-gradient(70% 60% at 50% 75%, #ffd99a, #e98a3a 50%, #5a2410); opacity: .15; animation: light-up 1.5s ease-in 1.1s forwards; }
+    background: radial-gradient(70% 60% at 50% 75%, #ffd99a, #e98a3a 50%, #5a2410); opacity: .15; animation: light-up 1.5s ease-in 2.6s forwards; }
   .door-arch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .leaf { position: absolute; top: 6%; bottom: 0; width: 43%; }
   .leaf svg { width: 100%; height: 100%; display: block; }
-  .leaf.l { left: 7%; transform-origin: 0 50%; animation: swing-l 1.5s cubic-bezier(.5, .05, .3, 1) 1.1s forwards; }
-  .leaf.r { right: 7%; transform-origin: 100% 50%; animation: swing-r 1.5s cubic-bezier(.5, .05, .3, 1) 1.1s forwards; }
+  .leaf.l { left: 7%; transform-origin: 0 50%; animation: swing-l 1.5s cubic-bezier(.5, .05, .3, 1) 2.6s forwards; }
+  .leaf.r { right: 7%; transform-origin: 100% 50%; animation: swing-r 1.5s cubic-bezier(.5, .05, .3, 1) 2.6s forwards; }
   .leaf.r svg { transform: scaleX(-1); }
   .door-skip { position: absolute; right: 18px; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); padding: 10px 18px; border-radius: 999px; color: #cfc6b6; border: 1px solid rgba(215, 188, 133, .4); font-size: 14px; }
   @keyframes door-in { from { opacity: 0; transform: scale(.94); } }
@@ -216,8 +319,6 @@
   .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 14px;
     padding: 12px 18px; border-radius: 16px; max-width: calc(100% - 32px); font-size: 15px; }
   .toast button { color: var(--accent); font-weight: 500; padding: 6px 4px; }
-  .home-head h1.wall { font-size: 32px; }
-  .home-head .lead { display: flex; align-items: center; gap: 12px; }
 
   .app { max-width: 440px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; overflow-x: clip; /* the ribbons and landscape reach the edges, never past them */
     padding: calc(14px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); }
@@ -236,51 +337,13 @@
   .icon-btn { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
   .icon-btn svg { width: 20px; height: 20px; }
 
-  /* Home */
-  #home { position: relative; z-index: 0; }
-  /* far peaks behind the instrument cards, fading out before the tools */
-  .ridge { position: absolute; left: calc(-1 * max(18px, env(safe-area-inset-left, 0px))); right: calc(-1 * max(18px, env(safe-area-inset-right, 0px))); top: 92px; height: 300px; width: auto; z-index: -1; pointer-events: none; }
-  .home-head { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 18px; }
-  .mark { display: block; width: 46px; height: 14px; margin: 0 0 6px 2px; }
   h1 { margin: 0; font: 500 36px/1 var(--serif); letter-spacing: 0; color: var(--text); }
   .tag { margin: 6px 0 0; font-size: 11px; letter-spacing: .55em; color: var(--muted); text-transform: uppercase; }
-  /* Swipeable instrument row: native scroll-snap, cards scale with distance from the centre (set from JS) */
-  .carousel { --gut: max(18px, env(safe-area-inset-left, 0px)); position: relative; display: flex; gap: 12px; overflow-x: auto;
-    scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
-    margin: 4px calc(-1 * var(--gut)) 4px; padding: 16px calc(50% - 76px + var(--gut)); }
-  .carousel::-webkit-scrollbar { display: none; }
-  .card { flex: none; scroll-snap-align: center; width: 152px; height: 206px; border-radius: 30px;
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 18px;
-    font: 500 23px/1.1 var(--serif); color: var(--muted); transform: scale(var(--s, .78)); opacity: var(--o, .55); will-change: transform; }
-  .card .art { width: 140px; height: 186px; margin: -18px 0 -30px; pointer-events: none;
-    -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
-  .card { position: relative; overflow: hidden; border-color: var(--card-edge);
-    background: radial-gradient(70% 46% at 50% 40%, var(--card-glow), transparent 72%), linear-gradient(170deg, var(--card-top), var(--card-bottom));
-    box-shadow: inset 0 1px 0 var(--shine), inset 0 -34px 46px -30px var(--card-rim), 0 18px 46px var(--shadow); }
-  .card small { display: block; margin-top: 4px; font: 400 13px/1.2 var(--font); letter-spacing: .02em; color: var(--muted); text-align: center; }
-  .card > span { text-align: center; }
-  .card.center { color: var(--text); border-color: var(--card-edge-on); box-shadow: inset 0 1px 0 var(--shine), 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent), 0 24px 70px color-mix(in srgb, var(--accent) 16%, transparent), 0 16px 40px var(--shadow); }
-  .dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
-  .dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--faint); transition: width .25s, background .25s; }
-  .dots i.on { width: 18px; background: var(--accent); }
   .pill { display: flex; align-items: center; gap: 12px; width: 100%; border-radius: 999px; padding: 16px 22px; font-size: 16px; text-align: left; }
   .notes { letter-spacing: .32em; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pill > svg { margin-left: auto; flex: none; width: 18px; height: 18px; color: var(--muted); }
-  /* The landscape fills whatever height is left under the tools, edge to edge: a river winds down from the valley */
-  .scene { position: relative; flex: 1; min-height: 128px; margin: 14px calc(-1 * max(18px, env(safe-area-inset-left, 0px))) calc(-24px - env(safe-area-inset-bottom, 0px)); z-index: -1; clip-path: inset(-100vh 0 0 0); pointer-events: none; }
-  .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  /* Tablets (Android 16 may rotate them): the column stays phone-width; the tuner's ribbons fade out past it and the
-     valley and hills fade at its sides instead of ending in a hard edge */
-  @media (min-width: 480px) {
-    .app { overflow-x: visible; }
-    .ridge { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
-    .scene { clip-path: inset(-100vh calc(50% - 50vw) 0); } /* shows the mirrored hills either side of the valley */
-  }
-  .drift { animation: drift 22s ease-in-out infinite alternate; }
-  @keyframes drift { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
-  @media (prefers-reduced-motion: reduce) { .drift { animation: none; } }
-  .ripples { position: absolute; inset: 0; pointer-events: none; }
-  .ripples i { position: absolute; left: -9px; top: -1.5px; width: 18px; height: 3px; border-radius: 50%; background: var(--flow); box-shadow: 0 0 6px var(--flow); will-change: transform, opacity; opacity: 0; }
+  /* Tablets: the tuner's ribbons may reach past the phone-width column */
+  @media (min-width: 480px) { .app { overflow-x: visible; } }
 
   /* Tuner */
   #tuner { --state: var(--idle); position: relative; z-index: 0; }
@@ -377,7 +440,7 @@
   [aria-checked="true"] .switch { background: var(--accent); }
   [aria-checked="true"] .switch::after { transform: translateX(20px); }
   .step { width: 38px; height: 38px; flex: none; border-radius: 50%; font-size: 20px; font-weight: 500; color: var(--text); }
-  .cta { width: 100%; margin-top: 16px; padding: 15px; border-radius: 18px; font-weight: 500; font-size: 16px; color: var(--on-accent); background: var(--accent); box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .cta { width: 100%; margin-top: 16px; padding: 15px; border-radius: 18px; font-weight: 500; font-size: 16px; color: var(--cta-text); background: var(--cta-bg); border: 1px solid var(--cta-edge); box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, .6); }
   .seg { display: flex; padding: 4px; border-radius: 999px; gap: 2px; margin-bottom: 10px; }
   .seg button { flex: 1; padding: 9px 4px; border-radius: 999px; color: var(--muted); font-weight: 500; }
   .seg button[aria-pressed="true"] { background: var(--chip); color: var(--text); box-shadow: inset 0 1px 0 var(--shine); }
@@ -445,6 +508,7 @@
   <i class="aura a1"></i><i class="aura a2"></i><i class="aura a3"></i>
 </div>
 <div id="door" hidden aria-label="Opening the door to the common room. Tap to skip.">
+  <div class="door-cap">Step into your musician’s common room.</div>
   <div class="door-frame">
     <div class="door-light"></div>
     <div class="leaf l"><svg viewBox="0 0 100 290" preserveAspectRatio="none" aria-hidden="true"><defs>
@@ -471,6 +535,11 @@
       <path d="M2 296V102A98 106 0 0 1 198 102V296" fill="none" stroke="#1a1512" stroke-width="2"/></svg>
   </div>
   <button class="door-skip" id="doorSkip">Skip</button>
+  <div class="splash" aria-hidden="true">
+    <svg viewBox="0 0 120 120"><g fill="none" stroke="#e8c67e" stroke-width="2" stroke-linecap="round"><path d="M18 96A46 46 0 0 1 102 96"/><path d="M60 20V74"/>
+      <circle cx="60" cy="86" r="16"/><circle cx="60" cy="86" r="5"/><path d="M52 20h16M54 26h12"/></g><g fill="#e8c67e"><circle cx="30" cy="54" r="1.6"/><circle cx="90" cy="50" r="1.4"/><circle cx="42" cy="34" r="1.2"/><circle cx="80" cy="30" r="1.6"/></g></svg>
+    <h1>Tunerrific</h1><p>The Musician’s Common Room</p><small>Your music journey lives here.</small>
+  </div>
 </div>
 <section id="room" hidden aria-label="The common room">
   <div class="stage">
@@ -482,7 +551,7 @@
   <linearGradient id="rBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2619"/><stop offset="1" stop-color="#1e130c"/></linearGradient>
   <linearGradient id="rFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a10"/><stop offset=".5" stop-color="#3d2716"/><stop offset="1" stop-color="#4a3019"/></linearGradient>
   <linearGradient id="rMantel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4426"/><stop offset=".6" stop-color="#4a2e18"/><stop offset="1" stop-color="#2c1a0d"/></linearGradient>
-  <radialGradient id="rRug" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2f4a42"/><stop offset=".7" stop-color="#24342f"/><stop offset="1" stop-color="#18241f"/></radialGradient>
+  <radialGradient id="rRug" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7a2a1e"/><stop offset=".65" stop-color="#5a1c14"/><stop offset="1" stop-color="#3a110c"/></radialGradient>
   <linearGradient id="rSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1824"/><stop offset="1" stop-color="#1d3344"/></linearGradient>
   <radialGradient id="rFirebox" cx=".5" cy=".85" r=".7"><stop offset="0" stop-color="#5a2a0e"/><stop offset=".5" stop-color="#2a130a"/><stop offset="1" stop-color="#0b0605"/></radialGradient>
   <filter id="rGrain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9 .035" numOctaves="2" seed="4" result="n"/>
@@ -592,6 +661,11 @@
 <ellipse cx="200" cy="580" rx="150" ry="66" fill="none" stroke="#a9c6b5" stroke-width="1" opacity=".35" stroke-dasharray="6 5"/>
 <ellipse cx="200" cy="580" rx="96" ry="40" fill="none" stroke="#d7bc85" stroke-width="1.6" opacity=".5"/>
 <path d="M200 552L222 580L200 608L178 580Z" fill="none" stroke="#d7bc85" stroke-width="1.6" opacity=".6"/>
+<!-- candlelight: a chandelier over the room and sconces either side of the chimney -->
+<g><path d="M200 0V26" stroke="#2a1d12" stroke-width="2"/><ellipse cx="200" cy="32" rx="46" ry="7" fill="none" stroke="#6a4a26" stroke-width="3"/>
+  <g fill="#efe2c4"><rect x="156" y="20" width="4" height="10" rx="1"/><rect x="174" y="20" width="4" height="10" rx="1"/><rect x="198" y="20" width="4" height="10" rx="1"/><rect x="222" y="20" width="4" height="10" rx="1"/><rect x="240" y="20" width="4" height="10" rx="1"/></g>
+  <g fill="#ffcf6b" class="candle"><path d="M158 13C156 16 156.4 19 158 20C159.6 19 160 16 158 13Z"/><path d="M176 13C174 16 174.4 19 176 20C177.6 19 178 16 176 13Z"/><path d="M200 13C198 16 198.4 19 200 20C201.6 19 202 16 200 13Z"/><path d="M224 13C222 16 222.4 19 224 20C225.6 19 226 16 224 13Z"/><path d="M242 13C240 16 240.4 19 242 20C243.6 19 244 16 242 13Z"/></g></g>
+<g><rect x="111" y="150" width="10" height="4" fill="#6a4a26"/><rect x="114" y="136" width="4" height="14" rx="1" fill="#efe2c4"/><path class="candle" d="M116 128C114 131 114.4 134 116 135C117.6 134 118 131 116 128Z" fill="#ffcf6b"/><rect x="279" y="150" width="10" height="4" fill="#6a4a26"/><rect x="282" y="136" width="4" height="14" rx="1" fill="#efe2c4"/><path class="candle" d="M284 128C282 131 282.4 134 284 135C285.6 134 286 131 284 128Z" fill="#ffcf6b"/></g>
 <!-- fireplace: stone breast, mantel, surround, firebox, hearth -->
 <rect x="132" y="56" width="136" height="174" fill="#3c3631"/>
 <g filter="url(#rStone)"><rect x="135" y="57" width="34" height="17" rx="3" fill="#4e4842"/>
@@ -703,13 +777,13 @@
 </svg>
 
 <!-- Instrument wall: a pegged board with two instruments hanging; opens the full gallery -->
-<button class="obj" id="oWall" style="left:10.5%;top:11.5%;width:22%;height:24%" aria-label="Instrument wall: all instruments">
+<button class="obj" id="oWall" style="left:10.5%;top:11.5%;width:22%;height:24%" aria-label="Instruments: all instruments">
   <svg viewBox="0 0 88 224" aria-hidden="true"><defs><linearGradient id="oBoard" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2516"/><stop offset=".5" stop-color="#4a301c"/><stop offset="1" stop-color="#33200f"/></linearGradient></defs>
     <rect x="4" y="6" width="80" height="170" rx="4" fill="url(#oBoard)" stroke="#1a100a" stroke-width="2"/>
     <rect x="4" y="6" width="80" height="10" fill="#5a3a22"/><g fill="#c9a35f"><circle cx="24" cy="30" r="3"/><circle cx="64" cy="30" r="3"/></g></svg>
   <span class="hang" data-art="Banjo" style="left:-22%;top:2%;width:84%"></span>
   <span class="hang" data-art="Mandolin" style="left:38%;top:8%;width:84%"></span>
-  <span class="plaque up">Instrument wall</span>
+  <span class="spot" style="--sy:58%"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="15" r="4.5"/><path d="M12.2 11.8L19 5M17 3l4 4"/></svg></i><b>Instruments</b></span>
 </button>
 
 <!-- Violin resting on the mantel -->
@@ -728,7 +802,7 @@
 </button>
 
 <!-- Music desk under the window: sheet music, metronome, candle, quill -->
-<button class="obj" id="oDesk" style="left:69%;top:43.5%;width:31%;height:23%" aria-label="Music desk: metronome, pitch pipe, chords and ear training">
+<button class="obj" id="oDesk" style="left:69%;top:43.5%;width:31%;height:23%" aria-label="Music desk: practice tools">
   <svg viewBox="0 0 120 176" aria-hidden="true"><defs><linearGradient id="oDeskTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4527"/><stop offset="1" stop-color="#4a2e18"/></linearGradient>
     <linearGradient id="oBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dfa6"/><stop offset=".5" stop-color="#c59a4e"/><stop offset="1" stop-color="#8a6630"/></linearGradient></defs>
     <path d="M14 98L28 168M106 98L98 168M20 98V170M100 98V170" stroke="#2a1a0e" stroke-width="5" stroke-linecap="round"/>
@@ -739,11 +813,11 @@
     <g transform="translate(14 60)"><rect x="0" y="6" width="9" height="20" rx="1.5" fill="#efe2c4"/><path class="candle" d="M4.5 -2C2 2 2.5 5 4.5 6C6.5 5 7 2 4.5 -2Z" fill="#ffcf6b"/></g>
     <path d="M100 84C106 72 112 60 114 52" stroke="#efe6d2" stroke-width="1.4" fill="none"/>
   </svg>
-  <span class="plaque">Music desk</span>
+  <span class="spot" style="--sy:22%"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></i><b>Music Desk</b></span>
 </button>
 
 <!-- Care bench in the front left: cloth, string packets, small tools; the ukulele rests on it -->
-<button class="obj" id="oCare" style="left:0%;top:66%;width:42%;height:22%" aria-label="Care bench: cleaning, strings and maintenance">
+<button class="obj" id="oCare" style="left:0%;top:66%;width:42%;height:22%" aria-label="Instrument care: guides, string records, maintenance">
   <svg viewBox="0 0 160 168" aria-hidden="true"><defs><linearGradient id="oBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c3b21"/><stop offset="1" stop-color="#3a2414"/></linearGradient></defs>
     <path d="M14 70L146 70L158 92L2 92Z" fill="url(#oBench)"/><rect x="2" y="92" width="156" height="18" fill="#2f1d10"/>
     <path d="M14 110V160M146 110V160M30 110V156M130 110V156" stroke="#26170d" stroke-width="7" stroke-linecap="round"/>
@@ -752,7 +826,7 @@
     <path d="M110 84L146 80" stroke="#c0c5cc" stroke-width="2.4" stroke-linecap="round"/><path d="M104 85L114 84" stroke="#2a4a3f" stroke-width="5" stroke-linecap="round"/>
     <rect x="44" y="60" width="11" height="20" rx="3" fill="#3f5a50"/><rect x="46" y="55" width="7" height="6" rx="1.5" fill="#d7bc85"/>
   </svg>
-  <span class="plaque">Care bench</span>
+  <span class="spot" style="--sy:46%"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a4 4 0 0 0 4.6 5.4L12 18a2 2 0 0 1-3-3l7.6-7.6A4 4 0 0 0 15 5z"/></svg></i><b>Instrument Care</b></span>
 </button>
 <button class="obj inst" id="oUke" data-inst="Ukulele" style="left:4%;top:69.5%;width:24%;height:7%" aria-label="Ukulele">
   <span class="lie" data-art="Ukulele"></span>
@@ -766,11 +840,11 @@
     <g transform="rotate(-10 40 38)"><rect x="18" y="26" width="40" height="22" rx="2" fill="url(#oLeather)"/><rect x="18" y="26" width="5" height="22" fill="#3a1a0c"/><rect x="54" y="34" width="6" height="6" rx="1" fill="#d7bc85"/><path d="M26 32H50M26 37H46" stroke="#a5653d" stroke-width="1" opacity=".7"/></g>
     <g transform="translate(64 18)"><rect x="0" y="8" width="8" height="18" rx="1.5" fill="#efe2c4"/><path class="candle" d="M4 0C2 3 2.4 6 4 7.5C5.6 6 6 3 4 0Z" fill="#ffcf6b"/></g>
   </svg>
-  <span class="plaque">Journal</span>
+  <span class="spot" style="--sy:16%"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12M9 8h6"/></svg></i><b>Journal</b></span>
 </button>
 
 <!-- Gig station: a hard case, a coiled cable and the checklist clipboard -->
-<button class="obj" id="oGig" style="left:62%;top:64.5%;width:37%;height:25%" aria-label="Gig station: gig checklists">
+<button class="obj" id="oGig" style="left:62%;top:64.5%;width:37%;height:25%" aria-label="Gig checklist">
   <svg viewBox="0 0 152 210" aria-hidden="true"><defs><linearGradient id="oCase" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b1714"/><stop offset=".5" stop-color="#2c2622"/><stop offset="1" stop-color="#14110f"/></linearGradient></defs>
     <g transform="rotate(8 90 120)"><path d="M70 196C52 196 46 180 50 160C54 142 62 136 62 122C62 108 56 100 58 84C60 70 66 62 74 60L76 18C76 10 104 10 104 18L106 60C114 62 120 70 122 84C124 100 118 108 118 122C118 136 126 142 130 160C134 180 128 196 110 196Z" fill="url(#oCase)" stroke="#0a0807" stroke-width="2"/>
       <path d="M58 140H124" stroke="#4a3f36" stroke-width="2"/><g fill="#c59a4e"><rect x="64" y="136" width="8" height="8" rx="1.5"/><rect x="110" y="136" width="8" height="8" rx="1.5"/><rect x="86" y="178" width="10" height="5" rx="1.5"/></g></g>
@@ -778,21 +852,29 @@
       <g stroke="#2f8f67" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M8 17l2.5 2.5L15 15"/><path d="M8 28l2.5 2.5L15 26"/></g><g stroke="#7a7262" stroke-width="1.2"><path d="M19 18H36M19 29H34M19 40H35"/></g><rect x="8" y="37" width="6" height="6" rx="1" fill="none" stroke="#7a7262" stroke-width="1.2"/></g>
     <g fill="none" stroke="#111" stroke-width="3.2"><ellipse cx="40" cy="186" rx="26" ry="8"/><ellipse cx="40" cy="183" rx="20" ry="6"/></g><path d="M64 186C80 188 84 196 96 198" stroke="#111" stroke-width="3" fill="none"/>
   </svg>
-  <span class="plaque">Gig station</span>
+  <span class="spot" style="--sy:30%"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 12.5l2 2 4.5-4.5"/></svg></i><b>Gig Checklist</b></span>
 </button>
 
 <div class="glow" aria-hidden="true"></div>
 <div class="vignette" aria-hidden="true"></div>
 
-    <div class="room-top"><h1>Tunerrific</h1><div class="btns">
-      <button class="rbtn" id="roomMenu" aria-label="All rooms and tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <button class="rbtn" id="roomOptions" aria-label="Options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div></div>
-    <button class="quick" id="quickTune"></button>
+    <div class="room-top">
+      <button class="rbtn" id="roomMenu" aria-label="All places and tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <hgroup><h1>Tunerrific</h1><p>The Musician’s Common Room</p></hgroup>
+      <button class="rbtn" id="roomOptions" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
+    <div class="arrive-cap" aria-hidden="true"><b>Welcome to Tunerrific</b><small>TUNE · PRACTICE · PREPARE · CARE · GROW</small></div>
   </div>
+  <div class="lastbar"><button class="last" id="lastUsed"></button><button class="open" id="quickTune"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 18L14 8M13 5l6 6M16 3l5 5"/></svg>Open tuner</button></div>
 </section>
-</div>
 
 <div id="toast" class="toast glass" role="status" hidden></div>
+<nav id="tabs" class="tabs" hidden aria-label="Main">
+  <button data-tab="room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button>
+  <button data-tab="gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="15" r="4.5"/><path d="M12.2 11.8L19 5M17 3l4 4"/></svg><span>Instruments</span></button>
+  <button data-tab="practice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9M8 18V5M12 18v-7M16 18V7M20 18v-4"/></svg><span>Practice</span></button>
+  <button data-tab="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12M9 8h6"/></svg><span>Journal</span></button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings</span></button>
+</nav>
 <div class="app">
   <section id="welcome" class="screen welcome" hidden>
     <div class="logo glass"><svg viewBox="230 300 560 430" aria-hidden="true"><path d="M250 560C330 560 350 330 430 330C520 330 500 700 600 700C690 700 700 520 774 520" fill="none" stroke="var(--accent)" stroke-width="64" stroke-linecap="round" style="filter: drop-shadow(0 0 28px var(--accent))"/></svg></div>
@@ -804,14 +886,46 @@
     <button class="link" id="skipMic">Not now</button>
   </section>
 
+  <section id="gallery" class="screen" hidden>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title"><span>Select an instrument</span><small id="galSub"></small></div><span></span></header>
+    <div class="ggrid" id="ggrid"></div>
+  </section>
+
   <section id="hub" class="screen" hidden>
     <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title"><span id="hubName"></span><small id="hubSub"></small></div><span></span></header>
-    <div class="hub-art" id="hubArt" aria-hidden="true"></div>
-    <button class="cta hub-tune" id="hubTune"></button>
-    <button class="pill glass" id="hubTuning" aria-label="Change tuning"></button>
-    <div class="tools" id="hubTools"></div>
+    <div class="hub-top"><div class="hub-art" id="hubArt" aria-hidden="true"></div><div class="hub-acts" id="hubActs"></div></div>
     <p class="hub-last" id="hubLast"></p>
-    <section class="panel" id="hubCare" aria-labelledby="careHead"><h2 id="careHead">Care</h2><div id="careBody"></div></section>
+    <h3 class="qa-h">Quick actions</h3>
+    <div class="quick-acts" id="hubQuick"></div>
+  </section>
+
+  <section id="tunings" class="screen" hidden>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title"><span>Alternate tunings</span><small id="tunSub"></small></div><span></span></header>
+    <div class="rows tunlist" id="tunList"></div>
+  </section>
+
+  <section id="practice" class="screen" hidden>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title"><span>Practice tools</span><small>The music desk</small></div><span></span></header>
+    <div id="practiceBody">
+      <div class="pgrid">
+        <button class="pcard" data-act="deskMetro"><span class="pic" data-ico="metro"></span><b>Metronome</b><small>2/4 to 6/8, 30–240 BPM</small></button>
+        <button class="pcard" data-act="deskPipe"><span class="pic" data-ico="pipe"></span><b>Pitch pipe</b><small>Hear each open string</small></button>
+        <button class="pcard" data-act="deskChords"><span class="pic" data-ico="chords"></span><b>Chord library</b><small>156 guitar chords and more</small></button>
+        <button class="pcard" data-act="deskEar"><span class="pic" data-ico="ear"></span><b>Ear trainer</b><small>Name the chord you hear</small></button>
+      </div>
+      <button class="row glass ptrain" data-act="deskChanges"><span class="ico" data-ico="target"></span><span class="txt"><b>Chord change trainer</b><small class="plain">Switch between two chords for a minute and beat your best</small></span><span data-ico="right"></span></button>
+    </div>
+  </section>
+
+  <section id="care" class="screen" hidden>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title"><span>Instrument care</span><small id="careSub"></small></div><span></span></header>
+    <div class="seg glass caretabs" id="careTabs"><button data-t="guide">Care guide</button><button data-t="strings">Strings</button><button data-t="maintenance">Maintenance</button></div>
+    <div id="careBody"></div>
+  </section>
+
+  <section id="settings" class="screen" hidden>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title"><span>Settings</span><small>Tuner, look and data</small></div><span></span></header>
+    <div id="setBody"></div>
   </section>
 
   <section id="gig" class="screen" hidden>
@@ -829,55 +943,6 @@
     <div id="jBody"></div>
   </section>
 
-  <section id="home" class="screen" hidden>
-    <svg class="ridge" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><linearGradient id="ridgeMist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--mist); stop-opacity: 0"/><stop offset="1" style="stop-color: var(--mist)"/></linearGradient>
-        <linearGradient id="ridgeFade" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <mask id="ridgeMask"><rect width="400" height="300" fill="url(#ridgeFade)"/></mask></defs>
-      <g mask="url(#ridgeMask)">
-        <path d="M0 170L38 132L70 150L108 112L150 152L190 136L232 160L276 118L318 146L360 124L400 140V300H0Z" style="fill: var(--far)" opacity=".55"/>
-        <path d="M0 196L44 168L90 188L132 160L178 192L226 176L270 196L320 166L366 186L400 176V300H0Z" style="fill: var(--mid)" opacity=".6"/>
-        <rect y="150" width="400" height="150" fill="url(#ridgeMist)"/>
-      </g>
-    </svg>
-    <header class="home-head">
-      <div class="lead"><button class="icon-btn glass" data-back aria-label="Back to the room"></button><h1 class="wall">Instrument wall</h1></div>
-      <button class="icon-btn glass" id="gear" aria-label="Options"></button>
-    </header>
-    <p class="tag">Pick one to open it</p>
-    <div class="carousel" id="carousel" aria-label="Instrument"></div>
-    <div class="dots" id="dots" aria-hidden="true"></div>
-    <button class="pill glass" id="homeTuning"></button>
-    <div class="tools" id="tools"></div>
-    <div class="scene" aria-hidden="true">
-      <svg viewBox="0 70 400 172" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <radialGradient id="sunGlow"><stop offset="0" style="stop-color: var(--sun-glow)"/><stop offset=".35" style="stop-color: var(--sun-glow); stop-opacity: .45"/><stop offset="1" style="stop-color: var(--sun-glow); stop-opacity: 0"/></radialGradient>
-          <linearGradient id="riverFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--sun)"/><stop offset=".3" style="stop-color: var(--sun); stop-opacity: .55"/><stop offset=".65" style="stop-color: var(--river)"/><stop offset="1" style="stop-color: var(--river)"/></linearGradient>
-          <mask id="riverReveal"><rect class="flow-in" x="0" y="150" width="400" height="100" fill="#fff"/></mask>
-          <linearGradient id="bankFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--near)"/><stop offset="1" style="stop-color: var(--bank)"/></linearGradient>
-        </defs>
-        <g class="sunrise"><ellipse cx="200" cy="126" rx="330" ry="230" fill="url(#sunGlow)"/>
-        <circle cx="200" cy="126" r="22" style="fill: var(--sun)"/></g>
-        <!-- wide screens see past the 0-400 valley: the solid hills are mirrored either side (overlapping by a unit, so no seam)
-             and the mist lines simply run on; phones never show anything outside it -->
-        <path id="farHills" d="M0 128 L44 100 L86 116 L128 90 L166 120 L200 132 L236 118 L276 92 L318 114 L356 96 L400 110 V160 H0Z" style="fill: var(--far)"/>
-        <use href="#farHills" transform="matrix(-1 0 0 1 1 0)"/><use href="#farHills" transform="matrix(-1 0 0 1 799 0)"/>
-        <path d="M-400 112C-320 120 -200 70 -120 76S-40 80 0 98C60 118 110 126 160 122S300 112 400 126S600 120 800 118" fill="none" style="stroke: var(--mist)" stroke-width="14"/>
-        <g id="vale"><path d="M0 144 L42 124 L96 140 L146 122 L190 146 L226 140 L270 126 L324 144 L366 128 L400 138 V160 H0Z" style="fill: var(--mid)"/>
-        <path d="M0 156 C80 146 150 150 210 154 S330 148 400 154 V160 H0Z" style="fill: var(--near)"/>
-        <rect x="0" y="155" width="400" height="90" fill="url(#bankFill)"/></g>
-        <use href="#vale" transform="matrix(-1 0 0 1 1 0)"/><use href="#vale" transform="matrix(-1 0 0 1 799 0)"/>
-        <!-- the river leaves the valley under the sun and winds toward you, widening as it comes -->
-        <g mask="url(#riverReveal)"><path d="M190 156H210C214 162 196 166 204 172C214 180 248 184 236 194C226 203 256 206 262 212C276 222 300 232 340 244H60C100 232 120 222 136 212C150 206 176 202 168 194C158 184 178 178 184 172C190 166 182 162 190 156Z" fill="url(#riverFill)"/>
-        <path d="M184 172C178 178 158 184 168 194C176 202 150 206 136 212C120 222 100 232 60 244M204 172C214 180 248 184 236 194C226 203 256 206 262 212C276 222 300 232 340 244" fill="none" style="stroke: var(--mist)" stroke-width="1.4"/></g>
-        <path id="riverLine" d="M200 157C204 163 190 167 196 173C204 181 226 185 214 195C204 204 214 209 222 214C232 224 214 232 226 244" fill="none"/>
-        <g class="drift"><path d="M-420 158C-360 152 -280 162 -200 157S-80 166 -20 160C70 152 150 162 230 157S370 152 420 158S560 164 640 158S760 152 820 158" fill="none" style="stroke: var(--mist)" stroke-width="9"/>
-          <path d="M-420 188C-340 194 -260 184 -180 188S-70 194 -20 188C90 182 170 192 250 186S380 182 420 188S540 194 620 188S760 182 820 188" fill="none" style="stroke: var(--mist)" stroke-width="12" opacity=".6"/></g>
-      </svg>
-      <div class="ripples"></div>
-    </div>
-  </section>
 
   <section id="tuner" class="screen" hidden>
     <header class="bar">
@@ -1136,7 +1201,7 @@ const ICON = {
   target: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
 };
 
-// Instrument illustrations for the home carousel: vector, so they stay sharp at any screen density. Each instrument has
+// Instrument illustrations for the room and the gallery: vector, so they stay sharp at any screen density. Each instrument has
 // its own outline, wood and finish (spruce, cedar, koa, ash, flamed maple, walnut...), drawn upright and tilted.
 const f2 = v => +v.toFixed(2);
 // wood figure: fine lengthwise grain (spruce, cedar, ash, mahogany) or flame stripes across the grain (maple, koa)
@@ -1478,50 +1543,15 @@ function setTuning() {
   strings = TUNINGS[inst][tuning].split(' ').map(n => ({ label: n.slice(0, -1), oct: n.slice(-1), midi: midiOf(n) }));
   tuned.clear(); sel = 0; hold = 0; nextUp = -1; armed = true;
   if (mode === 'manual') mode = 'auto';
-  save(); renderHome(); renderHeader(); renderStrings(); idle(); renderRoom();
-  if (!$('hub').hidden) renderHub();
+  save(); renderHeader(); renderStrings(); idle(); renderRoom();
+  for (const k of ['hub', 'gallery', 'tunings']) if (!$(k).hidden) RENDER[k]();
   warmNotes(strings.map(s => s.midi));
 }
 
 // The 12-string is a guitar: its card says Guitar, with 12 Strings under it (the key stays '12-String' for saved settings)
 const instName = k => k === '12-String' ? 'Guitar' : k;
 const fullName = k => k === '12-String' ? '12-string guitar' : k; // where there's no string count beside it
-function renderHome() {
-  if (!$('carousel').children.length) {
-    $('carousel').innerHTML = INSTRUMENTS.map(k => `<button class="card glass" data-inst="${k}">${instrumentSvg(k)}<span>${instName(k)}<small></small></span></button>`).join('');
-    $('dots').innerHTML = INSTRUMENTS.map(() => '<i></i>').join('');
-    requestAnimationFrame(() => centerOn(inst, false));
-  }
-  [...$('carousel').children].forEach(b => { const k = b.dataset.inst, on = k === inst; b.classList.toggle('center', on); b.setAttribute('aria-pressed', on);
-    const n = TUNINGS[k][on ? tuning : firstTuning(k)].split(' ').length; b.querySelector('small').textContent = `${n} Strings`;
-    b.setAttribute('aria-label', on ? `Tune ${instName(k)}, ${n} strings` : `${instName(k)}, ${n} strings`); }); // tapping the centred card opens the tuner
-  [...$('dots').children].forEach((d, k) => d.classList.toggle('on', INSTRUMENTS[k] === inst));
-  const chordsTool = $('tools').querySelector('[data-tool=chords]');
-  if (chordsTool) chordsTool.hidden = !hasChords();
-  $('homeTuning').innerHTML = `<span>${tuning}</span><span class="notes">${notesOf(inst, tuning)}</span>${ICON.right}`;
-}
 
-// Scale and fade cards by distance from the middle; returns the card nearest the middle
-function styleCards() {
-  const box = $('carousel'), mid = box.scrollLeft + box.clientWidth / 2;
-  let best = null, bestD = Infinity;
-  for (const card of box.children) {
-    const d = Math.abs(card.offsetLeft + card.offsetWidth / 2 - mid), t = Math.min(1, d / 172);
-    card.style.setProperty('--s', (1 - .22 * t).toFixed(3));
-    card.style.setProperty('--o', (1 - .45 * t).toFixed(3));
-    if (d < bestD) { bestD = d; best = card; }
-  }
-  return best;
-}
-function centerOn(k, smooth) {
-  const box = $('carousel'), card = box.querySelector(`[data-inst="${k}"]`);
-  box.scrollTo({ left: card.offsetLeft + card.offsetWidth / 2 - box.clientWidth / 2, behavior: smooth ? 'smooth' : 'instant' });
-  styleCards();
-}
-function settleCarousel() {
-  const k = styleCards()?.dataset.inst;
-  if (k && k !== inst) { inst = k; tuning = firstTuning(k); setTuning(); }
-}
 
 function renderHeader() {
   $('titleBtn').innerHTML = `<span>${fullName(inst)}${ICON.down}</span><small>${tuning} ${notesOf(inst, tuning)}</small>`;
@@ -2034,15 +2064,15 @@ const ACTIONS = {
   custom: () => { draft = (TUNINGS[inst].Custom || TUNINGS[inst][tuning]).split(' ').map(midiOf); openSheet(customHtml(), 'Custom tuning'); },
   step: b => { const i = +b.dataset.i; draft[i] = Math.max(21, Math.min(88, draft[i] + +b.dataset.d)); pluck(draft[i], 0, undefined, 2); $('sheetBody').innerHTML = customHtml(); },
   saveCustom: () => { TUNINGS[inst].Custom = custom[inst] = draft.map(nameOf).join(' '); tuning = 'Custom'; setTuning(); closeSheet(); },
-  auto: () => { mode = mode === 'auto' ? 'manual' : 'auto'; renderStrings(); $('sheetBody').innerHTML = optionsHtml(); },
-  chromatic: () => { mode = mode === 'chromatic' ? 'auto' : 'chromatic'; renderStrings(); idle(); $('sheetBody').innerHTML = optionsHtml(); },
-  haptics: () => { haptics = !haptics; save(); buzz(false); $('sheetBody').innerHTML = optionsHtml(); },
-  chimeToggle: () => { chimeOn = !chimeOn; save(); chime(false); $('sheetBody').innerHTML = optionsHtml(); },
-  fine: () => { fine = !fine; hold = 0; save(); $('sheetBody').innerHTML = optionsHtml(); },
-  headView: () => { headView = !headView; save(); renderStrings(); $('sheetBody').innerHTML = optionsHtml(); },
-  lefty: () => { lefty = !lefty; save(); renderStrings(); $('sheetBody').innerHTML = optionsHtml(); },
-  sens: b => { sensitivity = b.dataset.v; save(); $('sheetBody').innerHTML = optionsHtml(); },
-  a4: b => { a4 = Math.max(415, Math.min(466, a4 + +b.dataset.d)); save(); pluck(69, 0, undefined, 2); $('sheetBody').innerHTML = optionsHtml(); },
+  auto: () => { mode = mode === 'auto' ? 'manual' : 'auto'; renderStrings(); refreshOptions(); },
+  chromatic: () => { mode = mode === 'chromatic' ? 'auto' : 'chromatic'; renderStrings(); idle(); refreshOptions(); },
+  haptics: () => { haptics = !haptics; save(); buzz(false); refreshOptions(); },
+  chimeToggle: () => { chimeOn = !chimeOn; save(); chime(false); refreshOptions(); },
+  fine: () => { fine = !fine; hold = 0; save(); refreshOptions(); },
+  headView: () => { headView = !headView; save(); renderStrings(); refreshOptions(); },
+  lefty: () => { lefty = !lefty; save(); renderStrings(); refreshOptions(); },
+  sens: b => { sensitivity = b.dataset.v; save(); refreshOptions(); },
+  a4: b => { a4 = Math.max(415, Math.min(466, a4 + +b.dataset.d)); save(); pluck(69, 0, undefined, 2); refreshOptions(); },
   bpm: b => { metro.bpm = Math.max(30, Math.min(240, metro.bpm + +b.dataset.d)); $('bpmVal').textContent = $('bpmRange').value = metro.bpm; save(); },
   sig: b => { metro.beats = +b.dataset.n; metro.beat = 0; $('sheetBody').innerHTML = metroHtml(); },
   metro: () => { metro.on ? metroStop() : metroStart(); $('metroBtn').textContent = metro.on ? 'Stop' : 'Start'; },
@@ -2074,39 +2104,10 @@ const ACTIONS = {
   changeTap: () => { changes.count++; $('changeCount').textContent = changes.count; },
 };
 
-$('gear').innerHTML = ICON.gear;
 $('back').innerHTML = ICON.back;
 $('more').innerHTML = ICON.dots;
 $('chromaBtn').innerHTML = ICON.wave;
 
-let carouselRaf = 0, settleTimer = 0;
-$('carousel').addEventListener('scroll', () => {
-  if (!carouselRaf) carouselRaf = requestAnimationFrame(() => { carouselRaf = 0; styleCards(); });
-  clearTimeout(settleTimer);
-  settleTimer = setTimeout(settleCarousel, 140); // 'scrollend' isn't in every WebView yet
-}, { passive: true });
-$('carousel').onclick = e => {
-  const b = e.target.closest('.card'); if (!b) return;
-  if (b.dataset.inst === inst) go('hub'); else centerOn(b.dataset.inst, true);
-};
-addEventListener('resize', () => { centerOn(inst, false); startRipples(); });
-// Ripples: glints of light that drift down the river's centre line, each at its own pace and offset, widening and
-// fading as they come closer. Web Animations on transform and opacity only, so they run on the GPU at full refresh rate
-function startRipples() {
-  const scene = document.querySelector('#home .scene'), line = scene.querySelector('#riverLine'), box = scene.querySelector('.ripples');
-  const r = scene.getBoundingClientRect(), m = line.getScreenCTM();
-  if (!r.width || !m || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  box.replaceChildren();
-  const len = line.getTotalLength(), N = 14, pts = Array.from({ length: N }, (_, k) => { const p = line.getPointAtLength(len * k / (N - 1)).matrixTransform(m); return [p.x - r.left, p.y - r.top]; });
-  for (let i = 0; i < 16; i++) {
-    const g = document.createElement('i'), side = Math.random() * 2 - 1, dur = 6500 + Math.random() * 5500, glow = .45 + Math.random() * .45;
-    box.append(g);
-    g.animate(pts.map(([x, y], k) => { const t = k / (N - 1);
-      return { transform: `translate(${(x + side * (3 + 46 * t)).toFixed(1)}px, ${y.toFixed(1)}px) scale(${(.3 + 1.5 * t).toFixed(2)}, ${(.3 + 1 * t).toFixed(2)})`,
-        opacity: k === 0 || k === N - 1 ? 0 : +(glow * Math.sin(Math.PI * t) ** .6).toFixed(2) }; }),
-      { duration: dur, delay: -Math.random() * dur, iterations: Infinity });
-  }
-}
 
 $('tools').innerHTML = [['metronome', ICON.metro, 'Metronome'], ['pipe', ICON.pipe, 'Pitch pipe'], ['chords', ICON.chords, 'Chords']]
   .map(([k, icon, label]) => `<button class="tool glass" data-tool="${k}">${icon}<span>${label}</span></button>`).join('');
@@ -2133,8 +2134,8 @@ $('allowMic').onclick = async () => {
   finishWelcome();
 };
 $('skipMic').onclick = finishWelcome;
-$('homeTuning').onclick = $('titleBtn').onclick = () => openSheet(presetsHtml(), 'Tuning preset');
-$('gear').onclick = $('more').onclick = () => openSheet(optionsHtml(), 'Options');
+$('titleBtn').onclick = () => openSheet(presetsHtml(), 'Tuning preset');
+$('more').onclick = () => openSheet(optionsHtml(), 'Options');
 $('chromaBtn').onclick = () => { ACTIONS.chromatic(); };
 $('modeBtn').onclick = () => { if (mode === 'chromatic') ACTIONS.chromatic(); else ACTIONS.auto(); }; // Auto ⇄ Manual (leaves chromatic)
 $('back').onclick = goHome;
@@ -2160,6 +2161,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet()
 // Room records (gig checklists, care logs, the journal) live in their own versioned key, so the tuner's settings key
 // never changes shape. Everything read back is validated: stored data is untrusted.
 const ROOM_KEY = 'tunerrific-room', ROOM_V = 1;
+const JOURNAL_KINDS = ['practice', 'goal', 'note', 'maintenance', 'idea', 'setlist'];
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const isoDay = (d = new Date()) => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const clip = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
@@ -2187,8 +2189,8 @@ function cleanRoom(raw) {
     if (DAY_RE.test(r.tuned?.[k])) tuned[k] = r.tuned[k];
   }
   const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: DAY_RE.test(e.date) ? e.date : isoDay(),
-    kind: ['goal', 'practice', 'note'].includes(e.kind) ? e.kind : 'note', inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
-  return { v: ROOM_V, intro: r.intro === true, lists: arr(r.lists, 60, list), journal: arr(r.journal, 1000, entry), care, tuned,
+    kind: JOURNAL_KINDS.includes(e.kind) ? e.kind : 'note', title: clip(e.title, 80), inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
+  return { v: ROOM_V, intro: r.intro === true, theme: r.theme === 'zen' ? 'zen' : 'room', lists: arr(r.lists, 60, list), journal: arr(r.journal, 1000, entry), care, tuned,
     // starter templates are seeded once; a user who deletes them all keeps an empty list
     templates: Array.isArray(r.templates) ? arr(r.templates, 60, list) : starterTemplates() };
 }
@@ -2208,9 +2210,9 @@ const R = {
     const c = { id: newId(), date, note: clip(note, 200).trim() }, log = R.careOf(room, k).changes;
     log.push(c); log.sort((a, b) => b.date.localeCompare(a.date)); log.splice(200); return c;
   },
-  addEntry(room, kind, k, text) {
+  addEntry(room, kind, k, text, title = '') {
     const t = clip(text, 4000).trim(); if (!t) return null;
-    const e = { id: newId(), date: isoDay(), kind: ['goal', 'practice', 'note'].includes(kind) ? kind : 'note', inst: INSTRUMENTS.includes(k) ? k : '', text: t, done: false };
+    const e = { id: newId(), date: isoDay(), kind: JOURNAL_KINDS.includes(kind) ? kind : 'note', title: clip(title, 80).trim(), inst: INSTRUMENTS.includes(k) ? k : '', text: t, done: false };
     room.journal.unshift(e); room.journal.splice(1000); return e;
   },
 };
@@ -2273,14 +2275,20 @@ const CARE = {
     checks: ['Wiped down after playing', 'Bridge in its marked position', 'Each pair tuned in unison', 'No cracks around the bridge'] },
 };
 
-// Screens and Back: one screen at a time; the stack is what Back walks through (Android Back calls tunerBack)
-const SCREENS = ['welcome', 'room', 'home', 'hub', 'tuner', 'gig', 'checklist', 'journal'];
+// Screens and Back: one screen at a time; the stack is what Back walks through (Android Back calls tunerBack).
+// The five tabs (room, instruments, practice, journal, settings) are top-level places: each sits directly on the room.
+const SCREENS = ['welcome', 'room', 'gallery', 'hub', 'tunings', 'tuner', 'practice', 'care', 'gig', 'checklist', 'journal', 'settings'];
+const TABS = ['room', 'gallery', 'practice', 'journal', 'settings'];
 const stack = [];
-const RENDER = { room: () => renderRoom(), home: () => { renderHome(); centerOn(inst, false); requestAnimationFrame(startRipples); }, hub: () => renderHub(), gig: () => renderGig(), checklist: () => renderChecklist(), journal: () => renderJournal() };
+const RENDER = { room: () => renderRoom(), gallery: () => renderGallery(), hub: () => renderHub(), tunings: () => renderTunings(), care: () => renderCare(),
+  gig: () => renderGig(), checklist: () => renderChecklist(), journal: () => renderJournal(), settings: () => renderSettings() };
 function showScreen(id) {
   const from = SCREENS.find(s => !$(s).hidden);
   if (from === 'tuner' && id !== 'tuner') stopMic();
   for (const s of SCREENS) $(s).hidden = s !== id;
+  const tab = TABS.includes(id);
+  $('tabs').hidden = !tab; document.body.classList.toggle('has-tabs', tab);
+  for (const b of $('tabs').children) b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false');
   RENDER[id]?.();
   if (id === 'tuner') { idle(); if (!stream) startMic(); }
   scrollTo(0, 0);
@@ -2293,14 +2301,27 @@ function back() {
   if (stack.length < 2) return false;
   closeSheet(); stack.pop(); showScreen(stack.at(-1)); return true;
 }
+function tab(id) {
+  closeSheet(); stack.length = 0; stack.push('room'); if (id !== 'room') stack.push(id); showScreen(id);
+}
 // Navigation end
 
-let room = loadRoom(), gigOpen = '', jEdit = '', notesTimer = 0;
+let room = loadRoom(), gigOpen = '', jEdit = '', jCat = 'all', jCompose = false, careTab = 'guide', notesTimer = 0;
 // Remember the day each instrument last reached in tune: the journal and hub show it
 function noteTuned() { if (room.tuned[inst] !== isoDay()) { room.tuned[inst] = isoDay(); saveRoom(); } }
 function selectInst(k) { if (k !== inst && TUNINGS[k]) { inst = k; tuning = firstTuning(k); setTuning(); } }
 const dayLabel = d => { const days = Math.round((new Date(isoDay() + 'T00:00') - new Date(d + 'T00:00')) / 864e5);
-  return days === 0 ? 'today' : days === 1 ? 'yesterday' : new Date(d + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: days > 300 ? 'numeric' : undefined }); };
+  return days === 0 ? 'Today' : days === 1 ? 'Yesterday' : new Date(d + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: days > 300 ? 'numeric' : undefined }); };
+const row = (act, icon, title, sub = '', extra = '') => `<button class="row glass" data-act="${act}"${extra}><span class="ico">${icon}</span><span class="txt"><b>${esc(title)}</b>${sub ? `<small class="plain">${esc(sub)}</small>` : ''}</span>${ICON.right}</button>`;
+
+// The look: Common Room (always dark) by default, or the earlier Zen palette following the phone's light/dark
+const nightNow = () => matchMedia('(prefers-color-scheme: dark)').matches;
+function applyTheme() {
+  document.documentElement.classList.toggle('zen', room.theme === 'zen');
+  const dark = room.theme !== 'zen' || nightNow();
+  if (typeof cap?.nativePromise === 'function' && cap.isPluginAvailable?.('Look')) cap.nativePromise('Look', 'bars', { dark }).catch(() => {});
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
 let toastTimer = 0, undoFn = null;
 function toast(msg, undo) {
@@ -2317,40 +2338,61 @@ function removeWithUndo(a, id, what, redraw) {
 }
 
 function renderRoom() {
-  $('quickTune').innerHTML = `${ICON.target}<span>Tune ${esc(fullName(inst))}</span><small>${esc(tuning)}</small>`;
+  $('lastUsed').innerHTML = `${ICON.target}<span>Last used: ${esc(fullName(inst))} (${esc(tuning)})</span>`;
   for (const b of document.querySelectorAll('#room [data-inst]')) b.classList.toggle('picked', b.dataset.inst === inst);
 }
 
+function renderGallery() {
+  $('galSub').textContent = `${INSTRUMENTS.length} instruments`;
+  $('ggrid').innerHTML = INSTRUMENTS.map(k => `<button class="gcard${k === inst ? ' on' : ''}" data-inst="${esc(k)}" aria-pressed="${k === inst}" aria-label="${esc(fullName(k))}, ${TUNINGS[k][firstTuning(k)].split(' ').length} strings">
+    ${instrumentSvg(k)}<b>${esc(fullName(k))}</b></button>`).join('');
+}
+$('ggrid').onclick = e => { const b = e.target.closest('[data-inst]'); if (b) { selectInst(b.dataset.inst); go('hub'); } };
+
 function renderHub() {
   $('hubName').textContent = fullName(inst);
-  $('hubSub').textContent = `${strings.length} strings · ${tuning}`;
+  $('hubSub').textContent = `${tuning} · ${notesOf(inst, tuning)}`;
   $('hubArt').innerHTML = instrumentSvg(inst);
-  $('hubTune').innerHTML = `Tune ${esc(fullName(inst))}`;
-  $('hubTuning').innerHTML = `<span>${esc(tuning)}</span><span class="notes">${notesOf(inst, tuning)}</span>${ICON.right}`;
-  $('hubTools').innerHTML = [['pipe', ICON.pipe, 'Pitch pipe'], ['metronome', ICON.metro, 'Metronome'], ...(hasChords() ? [['chords', ICON.chords, 'Chords']] : [])]
-    .map(([k, icon, label]) => `<button class="tool glass" data-tool="${k}">${icon}<span>${label}</span></button>`).join('');
-  $('hubLast').textContent = room.tuned[inst] ? `Last tuned ${dayLabel(room.tuned[inst])}` : '';
-  renderCare();
+  $('hubActs').innerHTML = `<button class="arow tune" data-act="tuneNow">${ICON.target}<span>Tune</span>${ICON.right}</button>
+    ${[['toTunings', ICON.bars, 'Alternate tunings'], ['toPractice', ICON.metro, 'Practice tools'], ['toCare', ICON.peg, 'Instrument care'], ['toNotes', ICON.mail, 'My notes']]
+      .map(([a, icon, t]) => `<button class="arow" data-act="${a}">${icon}<span>${t}</span>${ICON.right}</button>`).join('')}`;
+  $('hubQuick').innerHTML = [['deskMetro', ICON.metro, 'Metronome'], ['deskPipe', ICON.pipe, 'Pitch pipe'], ...(hasChords() ? [['deskChords', ICON.chords, 'Chord library']] : []), ['deskEar', ICON.ear, 'Ear trainer']]
+    .map(([a, icon, t]) => `<button class="qa" data-act="${a}">${icon}<span>${t}</span></button>`).join('');
+  $('hubLast').textContent = room.tuned[inst] ? `Last tuned ${dayLabel(room.tuned[inst]).toLowerCase()}` : '';
 }
+
+function renderTunings() {
+  $('tunSub').textContent = fullName(inst);
+  const names = Object.keys(TUNINGS[inst]).filter(t => t !== 'Custom').concat(TUNINGS[inst].Custom ? ['Custom'] : []);
+  $('tunList').innerHTML = names.map(t => `<button class="row glass${t === tuning ? ' sel' : ''}" data-act="pickTuning" data-t="${esc(t)}" aria-pressed="${t === tuning}">
+      <span class="txt"><b>${esc(t)}</b><small>${notesOf(inst, t)}</small></span>${t === tuning ? ICON.check : ''}</button>`).join('')
+    + row('custom', ICON.plus, 'Custom tuning', 'Set each string yourself');
+}
+
+// Instrument care: a guide, string-change records and a maintenance checklist with notes, per instrument
 function renderCare() {
   const c = CARE[careFamily(inst)], rec = room.care[inst] || { changes: [], checks: [], notes: '' };
+  $('careSub').textContent = fullName(inst);
+  for (const b of $('careTabs').children) b.setAttribute('aria-pressed', b.dataset.t === careTab);
   const li = a => `<ul>${a.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
-  $('careBody').innerHTML = `<p class="hint">General care for ${c.name}. Finishes and builds differ, so check your maker’s advice too.</p>
+  $('careBody').innerHTML = careTab === 'guide' ? `<p class="hint">General care for ${c.name}. Finishes and builds differ, so check your maker’s advice too.</p>
     <details open><summary>Cleaning</summary>${li(c.clean)}</details>
-    <details><summary>Strings</summary>${li(c.strings)}</details>
-    <details><summary>Storage and climate</summary>${li(c.store)}</details>
-    <details><summary>When to see a technician</summary>${li(c.pro)}</details>
-    <h3>Maintenance checklist</h3>
+    <details><summary>String care</summary>${li(c.strings)}</details>
+    <details><summary>Humidity and storage</summary>${li(c.store)}</details>
+    <details><summary>When to see a technician</summary>${li(c.pro)}</details>`
+  : careTab === 'strings' ? `<h3>String replacement history</h3>
+    <div class="panel add-record"><label class="lbl" for="chDate">Date changed</label><input class="field" type="date" id="chDate" value="${isoDay()}" max="${isoDay()}">
+      <label class="lbl" for="chNote">Strings and notes</label><input class="field" id="chNote" maxlength="200" placeholder="e.g. Elixir Nanoweb 12-53, bright and even">
+      <button class="cta" data-care="addChange">${ICON.plus} Add record</button></div>
+    ${rec.changes.length ? `<ul class="log">${rec.changes.map(x => `<li class="glass"><span class="txt"><b>${esc(dayLabel(x.date))}</b><span>${esc(x.note) || 'Strings changed'}</span></span><button class="x" data-care="delChange" data-id="${esc(x.id)}" aria-label="Delete the record from ${esc(dayLabel(x.date))}">${ICON.close}</button></li>`).join('')}</ul>`
+      : '<p class="empty">No string changes logged yet. Add one when you restring.</p>'}`
+  : `<h3>Maintenance checklist</h3>
     <div class="checks">${c.checks.map(t => `<button class="check" role="checkbox" aria-checked="${rec.checks.includes(t)}" data-care="check" data-t="${esc(t)}"><i></i><span>${esc(t)}</span></button>`).join('')}</div>
     ${rec.checks.length ? '<button class="link" data-care="uncheck">Clear the ticks</button>' : ''}
-    <h3>String changes</h3>
-    <div class="addrow"><input class="field" type="date" id="chDate" value="${isoDay()}" max="${isoDay()}" aria-label="Date the strings were changed">
-      <input class="field" id="chNote" maxlength="200" placeholder="Strings used (optional)" aria-label="Strings used"><button class="add" data-care="addChange">Log</button></div>
-    ${rec.changes.length ? `<ul class="log">${rec.changes.map(x => `<li><b>${esc(dayLabel(x.date))}</b><span>${esc(x.note) || 'Strings changed'}</span><button class="x" data-care="delChange" data-id="${esc(x.id)}" aria-label="Delete this record">${ICON.close}</button></li>`).join('')}</ul>`
-      : '<p class="empty">No string changes logged yet. Log one when you restring.</p>'}
-    <h3>Notes</h3>
-    <textarea class="field" id="careNotes" maxlength="4000" placeholder="String gauges, setup, anything to remember about this ${esc(fullName(inst).toLowerCase())}" aria-label="Notes about this instrument">${esc(rec.notes)}</textarea>`;
+    <h3 id="notesHead">My notes</h3>
+    <textarea class="field" id="careNotes" maxlength="4000" placeholder="String gauges, setup, anything to remember about this ${esc(fullName(inst).toLowerCase())}" aria-labelledby="notesHead">${esc(rec.notes)}</textarea>`;
 }
+$('careTabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { careTab = b.dataset.t; renderCare(); } };
 $('careBody').onclick = e => {
   const b = e.target.closest('[data-care]'); if (!b) return;
   const rec = R.careOf(room, inst), act = b.dataset.care;
@@ -2370,7 +2412,7 @@ function progress(l) { const done = l.items.filter(i => i.done).length; return {
 function renderGig() {
   const card = l => { const p = progress(l); return `<button class="row glass list" data-gig="open" data-id="${esc(l.id)}"><span class="txt"><b>${esc(l.name)}</b>
     <small class="plain">${p.all ? `${p.done} of ${p.all} packed` : 'No items yet'}</small><span class="bar"><i style="width:${p.all ? Math.round(100 * p.done / p.all) : 0}%"></i></span></span>${ICON.right}</button>`; };
-  $('gigBody').innerHTML = `<button class="cta" data-gig="new">New checklist</button>
+  $('gigBody').innerHTML = `<button class="cta" data-gig="new">${ICON.plus} New checklist</button>
     <h3>Your checklists</h3>
     ${room.lists.length ? `<div class="rows">${room.lists.map(card).join('')}</div>` : '<p class="empty">No checklists yet. Start one from a template below, or a blank one above.</p>'}
     <h3>Templates</h3><p class="hint">Reusable lists. Start a gig from one, or open it to edit.</p>
@@ -2388,14 +2430,14 @@ function renderChecklist() {
   const l = R.find(room, gigOpen);
   if (!l) { $('clTitle').textContent = 'Checklist'; $('clBody').innerHTML = '<p class="empty">This checklist was deleted.</p>'; return; }
   const tpl = R.isTemplate(room, l), p = progress(l);
-  $('clTitle').textContent = tpl ? 'Template' : 'Checklist';
-  $('clSub').textContent = tpl ? 'Edit, then use it for a gig' : p.all ? `${p.done} of ${p.all} packed` : 'Add what you need to take';
+  $('clTitle').textContent = tpl ? 'Template' : 'Gig checklist';
+  $('clSub').textContent = tpl ? 'Edit, then use it for a gig' : p.all ? `${p.done} / ${p.all} packed` : 'Add what you need to take';
   $('clBody').innerHTML = `<input class="field name" id="clName" maxlength="80" value="${esc(l.name)}" aria-label="Checklist name">
     ${!tpl && p.all ? `<span class="bar big" role="progressbar" aria-valuemin="0" aria-valuemax="${p.all}" aria-valuenow="${p.done}" aria-label="Packed"><i style="width:${Math.round(100 * p.done / p.all)}%"></i></span>` : ''}
     <ul class="items">${l.items.map(i => `<li data-id="${esc(i.id)}">${tpl ? '' : `<button class="check" role="checkbox" aria-checked="${i.done}" data-cl="toggle" aria-label="Packed: ${esc(i.text)}"><i></i></button>`}
       <input class="field" value="${esc(i.text)}" maxlength="200" data-cl="edit" aria-label="Item"><button class="x" data-cl="del" aria-label="Delete ${esc(i.text)}">${ICON.close}</button></li>`).join('')}</ul>
     ${l.items.length ? '' : '<p class="empty">Nothing on this list yet.</p>'}
-    <div class="addrow"><input class="field" id="clNew" maxlength="200" placeholder="Add an item" aria-label="New item"><button class="add" data-cl="add">Add</button></div>
+    <div class="addrow"><input class="field" id="clNew" maxlength="200" placeholder="Add an item" aria-label="New item"><button class="add" data-cl="add">${ICON.plus} Add item</button></div>
     <div class="acts">${tpl ? '<button class="chip" data-cl="use">Use for a gig</button>' : `<button class="chip" data-cl="reset">Untick all</button><button class="chip" data-cl="dup">Duplicate</button><button class="chip" data-cl="tpl">Save as template</button>`}
       <button class="chip danger" data-cl="delList">Delete</button></div>`;
 }
@@ -2423,27 +2465,35 @@ $('clBody').onchange = e => {
 };
 $('clBody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'clNew') { e.preventDefault(); $('clBody').querySelector('[data-cl="add"]').click(); } };
 
-let jKind = 'practice';
+// Journal: categories as filters; the + composes a new entry in the current category
+const KINDS = { practice: 'Practice sessions', goal: 'Practice goals', note: 'Instrument notes', maintenance: 'Maintenance', idea: 'Ideas', setlist: 'Setlists' };
+const KIND1 = { practice: 'Practice session', goal: 'Goal', note: 'Instrument note', maintenance: 'Maintenance', idea: 'Idea', setlist: 'Setlist' };
 function renderJournal() {
   const recent = Object.entries(room.tuned).sort((a, b) => b[1].localeCompare(a[1])).slice(0, 4);
-  const kinds = { goal: 'Goal', practice: 'Practice', note: 'Note' };
-  $('jBody').innerHTML = `<div class="panel compose">
-      <div class="seg glass">${Object.entries(kinds).map(([k, n]) => `<button data-j="kind" data-k="${k}" aria-pressed="${k === jKind}">${n}</button>`).join('')}</div>
-      <textarea class="field" id="jText" maxlength="4000" placeholder="${jKind === 'goal' ? 'A goal, e.g. play the F barre chord cleanly' : jKind === 'practice' ? 'What you practised today' : 'Anything worth remembering'}" aria-label="New ${kinds[jKind].toLowerCase()}"></textarea>
-      <div class="addrow"><select class="field" id="jInst" aria-label="Instrument"><option value="">Any instrument</option>${INSTRUMENTS.map(k => `<option value="${esc(k)}"${k === inst ? ' selected' : ''}>${esc(fullName(k))}</option>`).join('')}</select>
-        <button class="add" data-j="add">Add</button></div></div>
-    ${recent.length ? `<p class="hint">Last tuned: ${recent.map(([k, d]) => `${esc(fullName(k))} ${esc(dayLabel(d))}`).join(' · ')}</p>` : ''}
-    ${room.journal.length ? `<ul class="entries">${room.journal.map(x => `<li class="glass${x.done ? ' done' : ''}" data-id="${esc(x.id)}"><div class="meta"><b>${kinds[x.kind]}</b><span>${esc(dayLabel(x.date))}${x.inst ? ` · ${esc(fullName(x.inst))}` : ''}</span></div>
+  const kind = jCat === 'all' ? 'practice' : jCat, shown = room.journal.filter(x => jCat === 'all' || x.kind === jCat);
+  $('jBody').innerHTML = `<div class="cats" role="tablist" aria-label="Journal categories">${[['all', 'All entries'], ...Object.entries(KINDS)].map(([k, n]) =>
+      `<button class="chip" role="tab" data-j="cat" data-k="${k}" aria-selected="${k === jCat}" aria-pressed="${k === jCat}">${n}</button>`).join('')}</div>
+    ${jCompose ? `<div class="panel compose"><label class="lbl" for="jKind">Type</label><select class="field" id="jKind">${Object.entries(KIND1).map(([k, n]) => `<option value="${k}"${k === kind ? ' selected' : ''}>${n}</option>`).join('')}</select>
+      <input class="field" id="jTitle" maxlength="80" placeholder="Title (optional)" aria-label="Title">
+      <textarea class="field" id="jText" maxlength="4000" placeholder="What you practised, a goal, an idea…" aria-label="Entry"></textarea>
+      <select class="field" id="jInst" aria-label="Instrument"><option value="">Any instrument</option>${INSTRUMENTS.map(k => `<option value="${esc(k)}"${k === inst ? ' selected' : ''}>${esc(fullName(k))}</option>`).join('')}</select>
+      <div class="acts"><button class="add" data-j="add">Save entry</button><button class="chip" data-j="closeCompose">Cancel</button></div></div>`
+      : `<button class="cta" data-j="compose">${ICON.plus} New entry</button>`}
+    ${recent.length ? `<p class="hint">Last tuned: ${recent.map(([k, d]) => `${esc(fullName(k))} ${esc(dayLabel(d).toLowerCase())}`).join(' · ')}</p>` : ''}
+    ${shown.length ? `<ul class="entries">${shown.map(x => `<li class="glass${x.done ? ' done' : ''}" data-id="${esc(x.id)}"><div class="meta"><b>${esc(x.title || KIND1[x.kind])}</b><span>${esc(dayLabel(x.date))}</span></div>
+      ${x.inst ? `<small class="inst">${esc(fullName(x.inst))}</small>` : ''}
       ${jEdit === x.id ? `<textarea class="field" maxlength="4000" aria-label="Edit entry">${esc(x.text)}</textarea><div class="acts"><button class="chip" data-j="save">Save</button><button class="chip" data-j="cancel">Cancel</button></div>`
         : `<p>${esc(x.text)}</p><div class="acts">${x.kind === 'goal' ? `<button class="chip" data-j="done" aria-pressed="${x.done}">${x.done ? 'Achieved' : 'Mark achieved'}</button>` : ''}<button class="chip" data-j="edit">Edit</button><button class="chip danger" data-j="del">Delete</button></div>`}</li>`).join('')}</ul>`
-      : '<p class="empty">Your journal is empty. Set a goal or note what you practised today.</p>'}`;
+      : `<p class="empty">${jCat === 'all' ? 'Your journal is empty. Note what you practised today, or set a goal.' : `No ${KINDS[jCat].toLowerCase()} yet.`}</p>`}`;
 }
 $('jBody').onclick = e => {
   const b = e.target.closest('[data-j]'); if (!b) return;
   const act = b.dataset.j, x = room.journal.find(j => j.id === b.closest('li')?.dataset.id);
-  if (act === 'kind') { jKind = b.dataset.k; const t = $('jText').value; renderJournal(); $('jText').value = t; return; }
-  if (act === 'add') { if (!R.addEntry(room, jKind, $('jInst').value, $('jText').value)) return $('jText').focus(); }
-  if (act === 'edit' && x) { jEdit = x.id; renderJournal(); return; }
+  if (act === 'cat') { jCat = b.dataset.k; return renderJournal(); }
+  if (act === 'compose') { jCompose = true; renderJournal(); return $('jText').focus(); }
+  if (act === 'closeCompose') { jCompose = false; return renderJournal(); }
+  if (act === 'add') { if (!R.addEntry(room, $('jKind').value, $('jInst').value, $('jText').value, $('jTitle').value)) return $('jText').focus(); jCompose = false; }
+  if (act === 'edit' && x) { jEdit = x.id; return renderJournal(); }
   if (act === 'cancel') jEdit = '';
   if (act === 'save' && x) { const t = clip(b.closest('li').querySelector('textarea').value, 4000).trim(); if (t) x.text = t; jEdit = ''; }
   if (act === 'done' && x) x.done = !x.done;
@@ -2451,50 +2501,59 @@ $('jBody').onclick = e => {
   saveRoom(); renderJournal();
 };
 
-// Sheets reached from the room: the music desk's tools, the care bench's instrument list and the room menu
-const deskHtml = () => `<h2>Music Desk</h2><div class="rows">${[
-  ['deskMetro', ICON.metro, 'Metronome', '2/4 to 6/8, 30 to 240 BPM'], ['deskPipe', ICON.pipe, 'Pitch pipe', `Reference notes for ${fullName(inst)}, ${tuning}`],
-  ['deskChords', ICON.chords, 'Chord library', '156 guitar chords, plus other instruments'], ['deskEar', ICON.ear, 'Ear trainer', 'Hear a chord, name its type'],
-  ['deskChanges', ICON.target, 'Chord changes', 'Switch between two chords for a minute']]
-  .map(([a, icon, t, s]) => `<button class="row glass" data-act="${a}"><span class="ico">${icon}</span><span class="txt"><b>${t}</b><small class="plain">${esc(s)}</small></span>${ICON.right}</button>`).join('')}</div>`;
-const benchHtml = () => `<h2>Care Bench</h2><p class="hint">Cleaning, strings, storage and your maintenance records, for each instrument.</p><div class="rows">${INSTRUMENTS.map(k => {
+// Settings: the tuner options as a screen, plus the look, data and about
+function renderSettings() {
+  $('setBody').innerHTML = optionsHtml().replace(/^<h2>Options<\/h2>/, '') + `<h3>Look</h3><div class="row glass col"><div class="row-head"><span class="ico">${ICON.wave}</span><span class="txt"><b>Theme</b><small class="plain">Common Room is always dark; Follow system uses the Zen palette, light or dark with your phone</small></span></div>
+      <div class="seg glass">${[['room', 'Common Room'], ['zen', 'Follow system']].map(([v, n]) => `<button data-act="theme" data-v="${v}" aria-pressed="${room.theme === v}">${n}</button>`).join('')}</div></div>
+    <h3>More</h3><div class="rows">${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About Tunerrific', 'Version, privacy, feedback')}</div>`;
+}
+function refreshOptions() { if (!$('settings').hidden) renderSettings(); else $('sheetBody').innerHTML = optionsHtml(); }
+const dataHtml = () => `<h2>Data and storage</h2><p class="hint">Everything stays on this phone. Nothing is sent anywhere, and Android backup is switched off for this app, so uninstalling it removes your data.</p>
+  <div class="rows"><div class="row glass"><span class="txt"><b>${room.lists.length} checklists, ${room.templates.length} templates</b><small class="plain">Gig station</small></span></div>
+  <div class="row glass"><span class="txt"><b>${room.journal.length} journal entries</b><small class="plain">Journal</small></span></div>
+  <div class="row glass"><span class="txt"><b>${Object.values(room.care).reduce((n, c) => n + c.changes.length, 0)} string-change records</b><small class="plain">Instrument care, ${Object.keys(room.care).length} instruments</small></span></div></div>`;
+const aboutHtml = () => `<h2>About Tunerrific</h2><p class="hint">Tunerrific 1.0.2 · a free, private tuner and musician’s companion. No ads, no accounts, no tracking.</p>
+  <div class="rows">${row('feedback', ICON.mail, 'Send feedback', 'Opens an email to the developer')}<a class="row glass" href="https://h4r1-projects.github.io/tunerrific-privacy/"><span class="ico">${ICON.check}</span><span class="txt"><b>Privacy policy</b><small class="plain">Opens in your browser</small></span>${ICON.right}</a></div>`;
+$('setBody').onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
+
+// Sheets reached from the room: the care bench's instrument list and the room menu
+const benchHtml = () => `<h2>Instrument care</h2><p class="hint">Cleaning, strings, storage and your maintenance records, for each instrument.</p><div class="rows">${INSTRUMENTS.map(k => {
   const n = room.care[k]?.changes.length || 0;
-  return `<button class="row glass${k === inst ? ' sel' : ''}" data-act="careFor" data-inst="${esc(k)}"><span class="txt"><b>${esc(fullName(k))}</b><small class="plain">${n ? `Strings last changed ${esc(dayLabel(room.care[k].changes[0].date))}` : 'No records yet'}</small></span>${ICON.right}</button>`; }).join('')}</div>`;
+  return `<button class="row glass${k === inst ? ' sel' : ''}" data-act="careFor" data-inst="${esc(k)}"><span class="txt"><b>${esc(fullName(k))}</b><small class="plain">${n ? `Strings last changed ${esc(dayLabel(room.care[k].changes[0].date).toLowerCase())}` : 'No records yet'}</small></span>${ICON.right}</button>`; }).join('')}</div>`;
 const menuHtml = () => `<h2>The Common Room</h2><div class="rows">${[
-  ['tuneNow', ICON.target, `Tune ${fullName(inst)}`], ['toWall', ICON.chords, 'Instrument wall'], ['openDesk', ICON.metro, 'Music desk'],
-  ['toGig', ICON.check, 'Gig station'], ['openBench', ICON.peg, 'Care bench'], ['toJournal', ICON.mail, 'Journal'], ['openOptions', ICON.gear, 'Options']]
-  .map(([a, icon, t]) => `<button class="row glass" data-act="${a}"><span class="ico">${icon}</span><span class="txt"><b>${esc(t)}</b></span>${ICON.right}</button>`).join('')}</div>`;
+  ['tuneNow', ICON.target, `Tune ${fullName(inst)}`], ['toGallery', ICON.chords, 'Instruments'], ['toPractice', ICON.metro, 'Practice tools'],
+  ['toGig', ICON.check, 'Gig checklist'], ['openBench', ICON.peg, 'Instrument care'], ['toJournal', ICON.mail, 'Journal'], ['toSettings', ICON.gear, 'Settings']]
+  .map(([a, icon, t]) => row(a, icon, t)).join('')}</div>`;
 Object.assign(ACTIONS, {
   deskMetro: () => openSheet(metroHtml(), 'Metronome'),
   deskPipe: () => openSheet(pipeHtml(), 'Pitch pipe'),
   deskChords: () => { chordTab = 'Library'; openSheet(chordsHtml(), 'Chords'); },
   deskEar: () => { chordTab = 'Ear trainer'; openSheet(chordsHtml(), 'Ear trainer'); },
   deskChanges: () => { chordTab = 'Changes'; openSheet(chordsHtml(), 'Chord changes'); },
-  careFor: b => { selectInst(b.dataset.inst); go('hub'); requestAnimationFrame(() => $('hubCare').scrollIntoView({ block: 'start' })); },
-  tuneNow: () => go('tuner'), toWall: () => go('home'), toGig: () => go('gig'), toJournal: () => go('journal'),
-  openDesk: () => openSheet(deskHtml(), 'Music desk'), openBench: () => openSheet(benchHtml(), 'Care bench'), openOptions: () => openSheet(optionsHtml(), 'Options'),
+  careFor: b => { selectInst(b.dataset.inst); careTab = 'guide'; go('care'); },
+  pickTuning: b => { tuning = b.dataset.t; setTuning(); back(); toast(`Tuning: ${tuning}`); },
+  tuneNow: () => go('tuner'), toGallery: () => tab('gallery'), toPractice: () => tab('practice'), toGig: () => go('gig'), toJournal: () => tab('journal'), toSettings: () => tab('settings'),
+  toTunings: () => go('tunings'), toCare: () => { careTab = 'guide'; go('care'); }, toNotes: () => { careTab = 'maintenance'; go('care'); requestAnimationFrame(() => $('careNotes')?.focus()); },
+  openBench: () => openSheet(benchHtml(), 'Instrument care'), openOptions: () => tab('settings'),
+  theme: b => { room.theme = b.dataset.v === 'zen' ? 'zen' : 'room'; saveRoom(); applyTheme(); renderSettings(); },
+  dataInfo: () => openSheet(dataHtml(), 'Data and storage'), about: () => openSheet(aboutHtml(), 'About'),
 });
+for (const id of ['hubActs', 'hubQuick', 'tunList', 'practiceBody']) $(id).onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
 
-// Room objects: instruments open their hub; furniture opens its station
+// Room objects: instruments open their hub; furniture opens its place
 $('room').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.inst) { selectInst(b.dataset.inst); return go('hub'); }
-  ({ oWall: () => go('home'), oDesk: ACTIONS.openDesk, oCare: ACTIONS.openBench, oJournal: () => go('journal'), oGig: () => go('gig'),
-    quickTune: () => go('tuner'), roomMenu: () => openSheet(menuHtml(), 'The common room'), roomOptions: ACTIONS.openOptions })[b.id]?.();
+  ({ oWall: () => tab('gallery'), oDesk: () => tab('practice'), oCare: ACTIONS.openBench, oJournal: () => tab('journal'), oGig: () => go('gig'),
+    quickTune: () => go('tuner'), lastUsed: () => go('hub'), roomMenu: () => openSheet(menuHtml(), 'The common room'), roomOptions: () => tab('settings') })[b.id]?.();
 };
-$('hubTune').onclick = () => go('tuner');
-$('hubTuning').onclick = () => openSheet(presetsHtml(), 'Tuning preset');
-$('hubTools').onclick = e => {
-  const k = e.target.closest('[data-tool]')?.dataset.tool;
-  if (k === 'metronome') openSheet(metroHtml(), 'Metronome');
-  if (k === 'pipe') openSheet(pipeHtml(), 'Pitch pipe');
-  if (k === 'chords') ACTIONS.deskChords();
-};
+$('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b && !b.matches('[aria-current="page"]')) tab(b.dataset.tab); };
 for (const b of document.querySelectorAll('[data-back]')) { b.innerHTML = ICON.back; b.onclick = back; }
+for (const e of document.querySelectorAll('[data-ico]')) e.innerHTML = ICON[e.dataset.ico];
 for (const e of document.querySelectorAll('#room [data-art]')) e.innerHTML = instrumentSvg(e.dataset.art);
 
-// The door: fades in from the dark, swings open on warm light, and steps through into the room. Played on first
-// entry only; a tap skips it, and it can never hold the app: it finishes itself if anything interrupts it.
+// The opening, first entry only: a title card, then the door fades in, swings open on firelight and steps through
+// into the room. A tap skips it, and it can never hold the app: it finishes itself if anything interrupts it.
 function openDoor() {
   const door = $('door');
   let done = false;
@@ -2502,18 +2561,19 @@ function openDoor() {
   const through = () => { if (door.classList.contains('through')) return; door.classList.add('through'); $('room').classList.add('arrive'); setTimeout(finish, 900); };
   door.hidden = false;
   door.onclick = through;
-  setTimeout(through, 2700);
-  setTimeout(finish, 6000);
+  setTimeout(through, 4200);
+  setTimeout(finish, 8000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); }, { once: true });
 }
 function enterRoom() {
-  stack.length = 0; stack.push('room'); showScreen('room');
+  tab('room');
   if (opensDoor(room, matchMedia('(prefers-reduced-motion: reduce)').matches)) openDoor();
   else if (!room.intro) { room.intro = true; saveRoom(); }
 }
 
 setTuning();
 $('doorSkip').onclick = e => { e.stopPropagation(); $('door').click(); };
+applyTheme();
 if (onboarded) enterRoom(); else showScreen('welcome');
 </script>
 </body>

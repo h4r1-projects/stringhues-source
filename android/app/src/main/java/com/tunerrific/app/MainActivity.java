@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
     @SuppressWarnings("deprecation")
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(MicSettings.class); // before super.onCreate, which builds the bridge
+        registerPlugin(Look.class);
         super.onCreate(savedInstanceState);
         // Ask for the screen's fastest refresh rate (90/120 Hz) at the current resolution; many phones default apps to 60 Hz
         Display display = getWindowManager().getDefaultDisplay();
@@ -90,9 +91,24 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    // The page's theme: the Common Room is always dark, whatever the phone's setting; null until the page says
+    static Boolean pageDark = null;
+
+    // Lets the page tell Android whether it is dark, so the status and navigation bars match it
+    @CapacitorPlugin(name = "Look")
+    public static class Look extends Plugin {
+        @PluginMethod
+        public void bars(PluginCall call) {
+            pageDark = call.getBoolean("dark", true);
+            MainActivity activity = (MainActivity) getActivity();
+            activity.runOnUiThread(() -> activity.paintBehindSystemBars(activity.getResources().getConfiguration()));
+            call.resolve();
+        }
+    }
+
     private void paintBehindSystemBars(Configuration config) {
-        boolean night = (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        int color = night ? 0xFF111A20 : 0xFFF2EBDD; // Deep Ink / Warm Rice
+        boolean night = pageDark != null ? pageDark : (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        int color = night ? 0xFF0B1411 : 0xFFF2EBDD; // Common Room near-black green / Warm Rice
         getWindow().getDecorView().setBackgroundColor(color);
         View web = getBridge().getWebView();
         if (web.getParent() instanceof View) ((View) web.getParent()).setBackgroundColor(color);

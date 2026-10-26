@@ -101,17 +101,19 @@ function load(store = {}) {
   assert.equal(room.care.Violin.changes.length, 2);
 }
 
-// Journal: entries are trimmed, newest first, and survive a save and reload
+// Journal: entries are trimmed, newest first, keep their kind and title, and survive a save and reload
 {
   const { m, store } = load();
   const { R, room } = m;
   assert.equal(R.addEntry(room, 'goal', 'Guitar', '   '), null);
   R.addEntry(room, 'goal', 'Guitar', ' Clean F barre chord ');
-  R.addEntry(room, 'practice', 'Nope', 'Scales 20 min');
-  assert.deepEqual(room.journal.map(e => [e.kind, e.inst, e.text]), [['practice', '', 'Scales 20 min'], ['goal', 'Guitar', 'Clean F barre chord']]);
+  R.addEntry(room, 'setlist', 'Nope', 'Wonderwall, Hallelujah', ' Friday set ');
+  assert.deepEqual(room.journal.map(e => [e.kind, e.inst, e.text, e.title]), [['setlist', '', 'Wonderwall, Hallelujah', 'Friday set'], ['goal', 'Guitar', 'Clean F barre chord', '']]);
   room.journal[1].done = true; m.saveRoom();
   const again = load(store).m.room;
-  assert.deepEqual(again.journal.map(e => [e.text, e.done]), [['Scales 20 min', false], ['Clean F barre chord', true]]);
+  assert.deepEqual(again.journal.map(e => [e.text, e.done]), [['Wonderwall, Hallelujah', false], ['Clean F barre chord', true]]);
+  assert.equal(again.theme, 'room', 'the default look should be the Common Room');
+  assert.equal(m.cleanRoom({ theme: 'zen' }).theme, 'zen'); assert.equal(m.cleanRoom({ theme: '<x>' }).theme, 'room');
 }
 
 // Storage full: the save fails loudly instead of losing changes silently
@@ -133,11 +135,12 @@ function load(store = {}) {
 // Back walks the screens in order; a double tap doesn't stack a screen twice; leaving the tuner stops the mic
 {
   const els = {}, log = [];
-  const $ = id => els[id] ||= { hidden: true };
-  const nav = new Function('$', 'closeSheet', 'stopMic', 'startMic', 'idle', 'scrollTo', 'renderRoom', 'renderHub', 'renderGig', 'renderChecklist', 'renderJournal', 'renderHome', 'centerOn', 'requestAnimationFrame', 'inst', 'stream',
-    `${grab(/const SCREENS = [\s\S]*?\/\/ Navigation end/)}\nreturn { go, back, stack, showScreen };`)(
-    $, () => log.push('closeSheet'), () => log.push('stopMic'), () => log.push('startMic'), () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, 'Guitar', null);
-  const visible = () => ['welcome', 'room', 'home', 'hub', 'tuner', 'gig', 'checklist', 'journal'].filter(s => !$(s).hidden);
+  const $ = id => els[id] ||= { hidden: true, children: [] };
+  const document = { body: { classList: { toggle() {} } } };
+  const nav = new Function('document', '$', 'closeSheet', 'stopMic', 'startMic', 'idle', 'scrollTo', 'renderRoom', 'renderGallery', 'renderHub', 'renderTunings', 'renderCare', 'renderGig', 'renderChecklist', 'renderJournal', 'renderSettings', 'requestAnimationFrame', 'inst', 'stream',
+    `${grab(/const SCREENS = [\s\S]*?\/\/ Navigation end/)}\nreturn { go, back, tab, stack, showScreen };`)(
+    document, $, () => log.push('closeSheet'), () => log.push('stopMic'), () => log.push('startMic'), () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, 'Guitar', null);
+  const visible = () => ['welcome', 'room', 'gallery', 'hub', 'tunings', 'tuner', 'practice', 'care', 'gig', 'checklist', 'journal', 'settings'].filter(s => !$(s).hidden);
   nav.stack.push('room'); nav.showScreen('room');
   nav.go('hub'); nav.go('hub'); nav.go('tuner');
   assert.deepEqual(nav.stack, ['room', 'hub', 'tuner']); assert.deepEqual(visible(), ['tuner']);
@@ -145,5 +148,10 @@ function load(store = {}) {
   assert.equal(nav.back(), true); assert.deepEqual(visible(), ['hub']); assert(log.includes('stopMic'), 'mic left running after leaving the tuner');
   assert.equal(nav.back(), true); assert.deepEqual(visible(), ['room']);
   assert.equal(nav.back(), false, 'Back at the room should let Android leave the app');
+  // Tabs are top-level: from deep inside, a tab sits directly on the room, and the tab bar shows only on tab screens
+  nav.go('hub'); nav.go('care'); nav.tab('journal');
+  assert.deepEqual(nav.stack, ['room', 'journal']); assert.equal($('tabs').hidden, false);
+  nav.go('gig'); assert.equal($('tabs').hidden, true, 'tab bar shown on a screen that is not a tab');
+  nav.back(); nav.back(); assert.deepEqual(visible(), ['room']);
 }
 console.log('common room records, upgrades, checklists, care, journal, door and Back pass');
