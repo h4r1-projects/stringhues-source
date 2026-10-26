@@ -156,7 +156,8 @@
   #setBody h3 { font: 500 13px/1 var(--font); letter-spacing: .08em; color: var(--accent); margin: 22px 2px 10px; }
   #setBody > .row, #setBody .rows { margin-top: 0; }
   #setBody { padding-top: 6px; }
-  #room .arrive-cap { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); text-align: center; pointer-events: none; opacity: 0; width: 90%; }
+  #room .arrive-cap { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); text-align: center; pointer-events: none; opacity: 0; width: max-content; max-width: 90%; padding: 14px 20px; border-radius: 18px; background: rgba(8, 12, 10, .74); border: 1px solid rgba(212, 180, 110, .35); }
+  #journal .hint { margin: 12px 2px 0; }
   #room.arrive .arrive-cap { animation: cap 3.2s ease .6s both; }
   .arrive-cap b { display: block; font: 500 26px/1.1 var(--serif); color: #f1e6cc; text-shadow: 0 2px 14px #000; }
   .arrive-cap small { display: block; margin-top: 6px; font-size: 13px; letter-spacing: .14em; color: #e8c67e; text-shadow: 0 1px 8px #000; }
@@ -263,11 +264,6 @@
   .plaque.up { top: -10px; bottom: auto; }
 
   /* Hub, gig station, checklist and journal: plain, readable screens in the app's own theme */
-  .hub-art { width: 150px; height: 200px; margin: 6px auto -10px; }
-  .hub-art .art { width: 100%; height: 100%; }
-  .hub-tune { margin-top: 4px; }
-  #hub .pill, #hubTools { margin-top: 12px; }
-  .hub-last { text-align: center; color: var(--muted); font-size: 14px; margin: 12px 0 0; min-height: 1em; }
   .panel { margin-top: 22px; padding: 18px 16px; border-radius: 22px; background: var(--glass); border: 1px solid var(--edge); }
   .panel > h2, #hub h2 { font: 500 26px/1.2 var(--serif); margin: 0 0 8px; }
   #hub h3, #gig h3, #journal h3, .panel h3 { font: 500 15px/1.3 var(--font); letter-spacing: .04em; margin: 22px 0 10px; color: var(--text); }
@@ -278,10 +274,10 @@
   details ul { margin: 0 0 10px; padding-left: 20px; color: var(--muted); line-height: 1.55; }
   details li + li { margin-top: 6px; }
   .checks { display: flex; flex-direction: column; gap: 8px; }
-  .check { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 44px; padding: 6px 4px; }
-  .check i { width: 24px; height: 24px; flex: none; border-radius: 7px; border: 2px solid var(--muted); display: grid; place-items: center; }
-  .check[aria-checked="true"] i { background: var(--accent); border-color: var(--accent); }
-  .check[aria-checked="true"] i::after { content: ""; width: 10px; height: 6px; border: solid var(--on-accent); border-width: 0 0 2.5px 2.5px; transform: translateY(-2px) rotate(-45deg); }
+  .tickbox { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 44px; padding: 6px 4px; }
+  .tickbox i { width: 24px; height: 24px; flex: none; border-radius: 7px; border: 2px solid var(--muted); display: grid; place-items: center; }
+  .tickbox[aria-checked="true"] i { background: var(--accent); border-color: var(--accent); }
+  .tickbox[aria-checked="true"] i::after { content: ""; width: 10px; height: 6px; border: solid var(--on-accent); border-width: 0 0 2.5px 2.5px; transform: translateY(-2px) rotate(-45deg); }
   .field { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--chip); border: 1px solid var(--edge); border-radius: 12px; padding: 11px 12px; min-height: 46px; }
   .field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   textarea.field { min-height: 96px; resize: vertical; line-height: 1.45; }
@@ -298,16 +294,16 @@
   .chip.danger { color: var(--sharp); }
   .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
   .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .bar { display: block; height: 6px; border-radius: 3px; background: var(--chip); overflow: hidden; margin-top: 8px; }
-  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
-  .bar.big { height: 8px; margin: 14px 0 6px; }
+  .meter { display: block; height: 6px; border-radius: 3px; background: var(--chip); overflow: hidden; margin-top: 8px; }
+  .meter i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
+  .meter.big { height: 8px; margin: 14px 0 6px; }
   .row.list .txt b, .row.tpl .txt b { font-weight: 500; }
   .row.tpl { gap: 8px; }
   #gig .cta { margin-top: 14px; }
   .field.name { font: 500 22px/1.2 var(--serif); margin-top: 14px; }
   .items { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .items li { display: flex; align-items: center; gap: 6px; }
-  .items .check { padding: 0 4px; }
+  .items .tickbox { padding: 0 4px; }
   .compose { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
   .compose .seg { margin: 0; }
   .entries { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -374,8 +370,8 @@
   .mode-btn svg { width: 20px; height: 20px; color: var(--muted); }
   #needle { transform-origin: 150px 150px; will-change: transform; }
   #needle line { stroke: var(--needle); stroke-width: 2.5; stroke-linecap: round; }
-  #needle circle, #hub { fill: var(--state); }
-  #hub { filter: url(#glow); }
+  #needle circle, #pivot { fill: var(--state); }
+  #pivot { filter: url(#glow); }
   .idle #arc, .idle #arcGlow { opacity: 0; }
   .readout { position: relative; margin-top: -42%; text-align: center; }
   #note { font-size: 82px; font-weight: 500; line-height: 1; letter-spacing: -1px; text-shadow: 0 4px 30px var(--note-shadow); }
@@ -453,8 +449,6 @@
 
   /* Home tools */
   .tools { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: 12px; } /* 2 or 3 tools fill the row */
-  .tool { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 18px; font-size: 13px; color: var(--muted); }
-  .tool svg { width: 22px; height: 22px; color: var(--text); }
 
   /* Metronome and pitch pipe */
   .beats { display: flex; justify-content: center; gap: 12px; margin: 6px 0 18px; }
@@ -993,7 +987,7 @@
         <text class="scale-label" x="260" y="214" text-anchor="middle">SHARP</text>
         <path id="arcGlow"/><path id="arc"/>
         <g id="needle"><line x1="150" y1="150" x2="150" y2="22"/><circle cx="150" cy="22" r="4.5"/></g>
-        <circle id="hub" cx="150" cy="150" r="11"/>
+        <circle id="pivot" cx="150" cy="150" r="11"/>
       </svg>
       <div class="readout">
         <div id="note" aria-live="polite">E<sub>2</sub></div>
@@ -2109,14 +2103,6 @@ $('more').innerHTML = ICON.dots;
 $('chromaBtn').innerHTML = ICON.wave;
 
 
-$('tools').innerHTML = [['metronome', ICON.metro, 'Metronome'], ['pipe', ICON.pipe, 'Pitch pipe'], ['chords', ICON.chords, 'Chords']]
-  .map(([k, icon, label]) => `<button class="tool glass" data-tool="${k}">${icon}<span>${label}</span></button>`).join('');
-$('tools').onclick = e => {
-  const k = e.target.closest('[data-tool]')?.dataset.tool;
-  if (k === 'metronome') openSheet(metroHtml(), 'Metronome');
-  if (k === 'pipe') openSheet(pipeHtml(), 'Pitch pipe');
-  if (k === 'chords') openSheet(chordsHtml(), 'Chords');
-};
 $('sheetBody').oninput = e => {
   if (e.target.id === 'bpmRange') { metro.bpm = +e.target.value; $('bpmVal').textContent = metro.bpm; save(); }
 };
@@ -2387,7 +2373,7 @@ function renderCare() {
     ${rec.changes.length ? `<ul class="log">${rec.changes.map(x => `<li class="glass"><span class="txt"><b>${esc(dayLabel(x.date))}</b><span>${esc(x.note) || 'Strings changed'}</span></span><button class="x" data-care="delChange" data-id="${esc(x.id)}" aria-label="Delete the record from ${esc(dayLabel(x.date))}">${ICON.close}</button></li>`).join('')}</ul>`
       : '<p class="empty">No string changes logged yet. Add one when you restring.</p>'}`
   : `<h3>Maintenance checklist</h3>
-    <div class="checks">${c.checks.map(t => `<button class="check" role="checkbox" aria-checked="${rec.checks.includes(t)}" data-care="check" data-t="${esc(t)}"><i></i><span>${esc(t)}</span></button>`).join('')}</div>
+    <div class="checks">${c.checks.map(t => `<button class="tickbox" role="checkbox" aria-checked="${rec.checks.includes(t)}" data-care="check" data-t="${esc(t)}"><i></i><span>${esc(t)}</span></button>`).join('')}</div>
     ${rec.checks.length ? '<button class="link" data-care="uncheck">Clear the ticks</button>' : ''}
     <h3 id="notesHead">My notes</h3>
     <textarea class="field" id="careNotes" maxlength="4000" placeholder="String gauges, setup, anything to remember about this ${esc(fullName(inst).toLowerCase())}" aria-labelledby="notesHead">${esc(rec.notes)}</textarea>`;
@@ -2411,7 +2397,7 @@ $('careBody').oninput = e => {
 function progress(l) { const done = l.items.filter(i => i.done).length; return { done, all: l.items.length }; }
 function renderGig() {
   const card = l => { const p = progress(l); return `<button class="row glass list" data-gig="open" data-id="${esc(l.id)}"><span class="txt"><b>${esc(l.name)}</b>
-    <small class="plain">${p.all ? `${p.done} of ${p.all} packed` : 'No items yet'}</small><span class="bar"><i style="width:${p.all ? Math.round(100 * p.done / p.all) : 0}%"></i></span></span>${ICON.right}</button>`; };
+    <small class="plain">${p.all ? `${p.done} of ${p.all} packed` : 'No items yet'}</small><span class="meter"><i style="width:${p.all ? Math.round(100 * p.done / p.all) : 0}%"></i></span></span>${ICON.right}</button>`; };
   $('gigBody').innerHTML = `<button class="cta" data-gig="new">${ICON.plus} New checklist</button>
     <h3>Your checklists</h3>
     ${room.lists.length ? `<div class="rows">${room.lists.map(card).join('')}</div>` : '<p class="empty">No checklists yet. Start one from a template below, or a blank one above.</p>'}
@@ -2433,8 +2419,8 @@ function renderChecklist() {
   $('clTitle').textContent = tpl ? 'Template' : 'Gig checklist';
   $('clSub').textContent = tpl ? 'Edit, then use it for a gig' : p.all ? `${p.done} / ${p.all} packed` : 'Add what you need to take';
   $('clBody').innerHTML = `<input class="field name" id="clName" maxlength="80" value="${esc(l.name)}" aria-label="Checklist name">
-    ${!tpl && p.all ? `<span class="bar big" role="progressbar" aria-valuemin="0" aria-valuemax="${p.all}" aria-valuenow="${p.done}" aria-label="Packed"><i style="width:${Math.round(100 * p.done / p.all)}%"></i></span>` : ''}
-    <ul class="items">${l.items.map(i => `<li data-id="${esc(i.id)}">${tpl ? '' : `<button class="check" role="checkbox" aria-checked="${i.done}" data-cl="toggle" aria-label="Packed: ${esc(i.text)}"><i></i></button>`}
+    ${!tpl && p.all ? `<span class="meter big" role="progressbar" aria-valuemin="0" aria-valuemax="${p.all}" aria-valuenow="${p.done}" aria-label="Packed"><i style="width:${Math.round(100 * p.done / p.all)}%"></i></span>` : ''}
+    <ul class="items">${l.items.map(i => `<li data-id="${esc(i.id)}">${tpl ? '' : `<button class="tickbox" role="checkbox" aria-checked="${i.done}" data-cl="toggle" aria-label="Packed: ${esc(i.text)}"><i></i></button>`}
       <input class="field" value="${esc(i.text)}" maxlength="200" data-cl="edit" aria-label="Item"><button class="x" data-cl="del" aria-label="Delete ${esc(i.text)}">${ICON.close}</button></li>`).join('')}</ul>
     ${l.items.length ? '' : '<p class="empty">Nothing on this list yet.</p>'}
     <div class="addrow"><input class="field" id="clNew" maxlength="200" placeholder="Add an item" aria-label="New item"><button class="add" data-cl="add">${ICON.plus} Add item</button></div>
