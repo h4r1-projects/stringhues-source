@@ -96,18 +96,128 @@
   .screen:not([hidden]) { animation: screen-in .5s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes screen-in { from { opacity: 0; transform: translateY(14px); } }
 
-  /* Zen opening: the wave draws itself, the name breathes in, the app rises */
-  #intro { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 16px;
-    background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom)); transition: opacity 1s ease; }
-  #intro.done { opacity: 0; pointer-events: none; }
-  .intro-wave { width: 118px; overflow: visible; }
-  .intro-wave path { fill: none; stroke: url(#introInk); stroke-width: 56; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
-    animation: draw 1.7s cubic-bezier(.45, 0, .2, 1) .25s forwards; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 70%, transparent)); }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  .intro-name { font: 500 42px/1 var(--serif); letter-spacing: 0; color: var(--text); opacity: 0; animation: fade-up 1.1s ease 1.1s forwards; }
-  .intro-tag { font-size: 11px; text-transform: uppercase; color: var(--muted); opacity: 0; letter-spacing: .2em; animation: tag-in 1.5s ease 1.5s forwards; }
-  @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  @keyframes tag-in { to { opacity: 1; letter-spacing: .55em; } }
+  /* Common room: a fixed 400x760 scene scaled to fit the screen; every layer is placed in the same frame */
+  #room { position: fixed; inset: 0; display: grid; place-items: center; background: #090706; overflow: hidden; z-index: 1; }
+  #room:not([hidden]) { animation: none; }
+  .stage { position: relative; width: min(100vw, calc(100dvh * 400 / 760)); aspect-ratio: 400 / 760; }
+  .stage > * { position: absolute; }
+  .room-bg { inset: 0; width: 100%; height: 100%; }
+  .fire { left: 39%; top: 43.4%; width: 22%; height: 12.6%; overflow: visible; }
+  .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: lick 1.6s ease-in-out infinite alternate; }
+  .f2 { animation-duration: 1.1s; animation-delay: -.4s; } .f3 { animation-duration: .8s; animation-delay: -.2s; }
+  @keyframes lick { 0% { transform: scale(1, 1) skewX(0); } 50% { transform: scale(.96, 1.08) skewX(-3deg); } 100% { transform: scale(1.03, .94) skewX(2deg); } }
+  .glow { inset: 0; pointer-events: none; mix-blend-mode: screen;
+    background: radial-gradient(46% 30% at 50% 52%, rgba(255, 166, 77, .34), rgba(255, 140, 60, .12) 55%, transparent 80%), radial-gradient(60% 22% at 50% 76%, rgba(255, 170, 90, .14), transparent 70%);
+    animation: flicker 3.2s ease-in-out infinite alternate; }
+  @keyframes flicker { 0% { opacity: .85; } 35% { opacity: 1; } 60% { opacity: .9; } 100% { opacity: .97; } }
+  .vignette { inset: 0; pointer-events: none; background: radial-gradient(90% 70% at 50% 52%, transparent 55%, rgba(5, 3, 2, .65)); }
+  .candle { transform-box: fill-box; transform-origin: 50% 100%; animation: lick .9s ease-in-out infinite alternate; }
+  @media (prefers-reduced-motion: reduce) { .flame, .candle, .glow { animation: none; } }
+  /* Objects: each one is a real button holding its own art, with a small brass plaque */
+  .obj { position: absolute; padding: 0; border-radius: 14px; transition: transform .2s, filter .2s; }
+  .obj > svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
+  .obj:active { transform: scale(.97); }
+  .obj:focus-visible { outline: 2px solid var(--brass, #d7bc85); outline-offset: 4px; }
+  .obj.picked { filter: drop-shadow(0 0 12px rgba(255, 196, 110, .75)); }
+  .plaque { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); white-space: nowrap; font: 500 11.5px/1 Jost, sans-serif; letter-spacing: .04em;
+    color: #f2ebdd; padding: 5px 9px; border-radius: 999px; background: rgba(17, 12, 8, .72); border: 1px solid rgba(215, 188, 133, .55); pointer-events: none; }
+  .inst .art, .hang .art, .stand .art, .lie .art { width: 100%; height: auto; display: block; pointer-events: none; }
+  .hang, .stand, .lie { position: absolute; pointer-events: none; }
+  .hang .art { transform: rotate(-24deg); }
+  .stand { left: -45%; bottom: 2%; width: 190%; } .stand .art { transform: rotate(-24deg); filter: drop-shadow(4px 8px 6px rgba(0,0,0,.5)); }
+  .lie { left: 50%; top: 50%; width: 72%; transform: translate(-50%, -50%) rotate(-114deg); } .lie .art { filter: drop-shadow(2px 6px 4px rgba(0,0,0,.5)); }
+  .shadow { left: 12%; right: 12%; bottom: -1%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); pointer-events: none; }
+  /* Overlays: wordmark, menu and options at the top; quick tune at the bottom */
+  .room-top { left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 0; }
+  .room-top h1 { font: 500 26px/1 "Cormorant Garamond", serif; color: #f2ebdd; margin: 0; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+  .room-top .btns { display: flex; gap: 8px; }
+  .rbtn { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #f2ebdd; background: rgba(17, 12, 8, .6); border: 1px solid rgba(215, 188, 133, .4); }
+  .rbtn svg { width: 20px; height: 20px; }
+  .quick { left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap;
+    padding: 13px 22px; border-radius: 999px; font: 500 16px/1 Jost, sans-serif; color: #111a20; background: #d7bc85; box-shadow: 0 8px 30px rgba(0,0,0,.5), 0 0 24px rgba(255, 190, 110, .35); }
+  .quick small { font-weight: 400; color: #3b3324; }
+  /* The door: shown on first entry only, over the room; it fades in, opens on firelight and steps through */
+  #door { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #050302; transition: opacity .9s ease; }
+  #door.through { opacity: 0; pointer-events: none; }
+  .door-frame { position: relative; width: min(66vw, 270px); aspect-ratio: 200 / 290; perspective: 1100px; animation: door-in 1s ease-out both; }
+  #door.through .door-frame { transform: scale(2.6); transition: transform .9s ease-in; }
+  .door-light { position: absolute; left: 7%; right: 7%; top: 6%; bottom: 0; border-radius: 50% 50% 0 0 / 32% 32% 0 0;
+    background: radial-gradient(70% 60% at 50% 75%, #ffd99a, #e98a3a 50%, #5a2410); opacity: .15; animation: light-up 1.5s ease-in 1.1s forwards; }
+  .door-arch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .leaf { position: absolute; top: 6%; bottom: 0; width: 43%; }
+  .leaf svg { width: 100%; height: 100%; display: block; }
+  .leaf.l { left: 7%; transform-origin: 0 50%; animation: swing-l 1.5s cubic-bezier(.5, .05, .3, 1) 1.1s forwards; }
+  .leaf.r { right: 7%; transform-origin: 100% 50%; animation: swing-r 1.5s cubic-bezier(.5, .05, .3, 1) 1.1s forwards; }
+  .leaf.r svg { transform: scaleX(-1); }
+  .door-skip { position: absolute; right: 18px; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); padding: 10px 18px; border-radius: 999px; color: #cfc6b6; border: 1px solid rgba(215, 188, 133, .4); font-size: 14px; }
+  @keyframes door-in { from { opacity: 0; transform: scale(.94); } }
+  @keyframes light-up { to { opacity: 1; } }
+  @keyframes swing-l { to { transform: rotateY(-102deg); } }
+  @keyframes swing-r { to { transform: rotateY(102deg); } }
+  #room.arrive .stage { animation: arrive 1.3s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes arrive { from { transform: scale(1.1); filter: brightness(1.7); } }
+  @media (prefers-reduced-motion: reduce) { #room.arrive .stage { animation: none; } }
+  .plaque.up { top: -10px; bottom: auto; }
+
+  /* Hub, gig station, checklist and journal: plain, readable screens in the app's own theme */
+  .hub-art { width: 150px; height: 200px; margin: 6px auto -10px; }
+  .hub-art .art { width: 100%; height: 100%; }
+  .hub-tune { margin-top: 4px; }
+  #hub .pill, #hubTools { margin-top: 12px; }
+  .hub-last { text-align: center; color: var(--muted); font-size: 14px; margin: 12px 0 0; min-height: 1em; }
+  .panel { margin-top: 22px; padding: 18px 16px; border-radius: 22px; background: var(--glass); border: 1px solid var(--edge); }
+  .panel > h2, #hub h2 { font: 500 26px/1.2 var(--serif); margin: 0 0 8px; }
+  #hub h3, #gig h3, #journal h3, .panel h3 { font: 500 15px/1.3 var(--font); letter-spacing: .04em; margin: 22px 0 10px; color: var(--text); }
+  details { border-top: 1px solid var(--edge); padding: 4px 0; }
+  details summary { cursor: pointer; padding: 12px 2px; font-weight: 500; list-style: none; display: flex; justify-content: space-between; }
+  details summary::after { content: "+"; color: var(--muted); font-size: 20px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details ul { margin: 0 0 10px; padding-left: 20px; color: var(--muted); line-height: 1.55; }
+  details li + li { margin-top: 6px; }
+  .checks { display: flex; flex-direction: column; gap: 8px; }
+  .check { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 44px; padding: 6px 4px; }
+  .check i { width: 24px; height: 24px; flex: none; border-radius: 7px; border: 2px solid var(--muted); display: grid; place-items: center; }
+  .check[aria-checked="true"] i { background: var(--accent); border-color: var(--accent); }
+  .check[aria-checked="true"] i::after { content: ""; width: 10px; height: 6px; border: solid var(--on-accent); border-width: 0 0 2.5px 2.5px; transform: translateY(-2px) rotate(-45deg); }
+  .field { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--chip); border: 1px solid var(--edge); border-radius: 12px; padding: 11px 12px; min-height: 46px; }
+  .field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  textarea.field { min-height: 96px; resize: vertical; line-height: 1.45; }
+  .addrow { display: flex; gap: 8px; align-items: stretch; margin-top: 4px; }
+  .addrow input[type=date] { flex: 0 0 auto; width: auto; }
+  .add { flex: none; padding: 0 18px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 500; min-height: 46px; }
+  .x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); border-radius: 12px; }
+  .x svg { width: 18px; height: 18px; }
+  .log { list-style: none; margin: 10px 0 0; padding: 0; }
+  .log li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--edge); }
+  .log b { font-weight: 500; min-width: 84px; } .log span { flex: 1; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+  .empty { color: var(--muted); text-align: center; padding: 14px 8px; margin: 0; }
+  .chip { padding: 10px 14px; border-radius: 999px; background: var(--chip); color: var(--text); font-weight: 500; font-size: 14px; min-height: 40px; }
+  .chip.danger { color: var(--sharp); }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .bar { display: block; height: 6px; border-radius: 3px; background: var(--chip); overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
+  .bar.big { height: 8px; margin: 14px 0 6px; }
+  .row.list .txt b, .row.tpl .txt b { font-weight: 500; }
+  .row.tpl { gap: 8px; }
+  #gig .cta { margin-top: 14px; }
+  .field.name { font: 500 22px/1.2 var(--serif); margin-top: 14px; }
+  .items { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .items li { display: flex; align-items: center; gap: 6px; }
+  .items .check { padding: 0 4px; }
+  .compose { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .compose .seg { margin: 0; }
+  .entries { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .entries li { padding: 14px 16px; border-radius: 18px; }
+  .entries .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
+  .entries .meta b { color: var(--accent); font-weight: 500; letter-spacing: .04em; }
+  .entries p { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+  .entries li.done p { text-decoration: line-through; color: var(--muted); }
+  .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 14px;
+    padding: 12px 18px; border-radius: 16px; max-width: calc(100% - 32px); font-size: 15px; }
+  .toast button { color: var(--accent); font-weight: 500; padding: 6px 4px; }
+  .home-head h1.wall { font-size: 32px; }
+  .home-head .lead { display: flex; align-items: center; gap: 12px; }
 
   .app { max-width: 440px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; overflow-x: clip; /* the ribbons and landscape reach the edges, never past them */
     padding: calc(14px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); }
@@ -169,20 +279,6 @@
   .drift { animation: drift 22s ease-in-out infinite alternate; }
   @keyframes drift { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
   @media (prefers-reduced-motion: reduce) { .drift { animation: none; } }
-  /* Opening story: the valley and sun rise, the river flows down to you, then the title, instruments and tools drift in */
-  #home.story { animation: none; }
-  #home.story .scene { animation: valley-in 1.8s cubic-bezier(.2, .7, .2, 1) both; }
-  #home.story .sunrise { animation: sun-up 2.6s cubic-bezier(.25, .6, .25, 1) both; }
-  #home.story .flow-in { transform-box: fill-box; transform-origin: top; animation: flow-in 2.2s ease-in-out .9s both; }
-  #home.story .ripples { animation: fade-in 1.4s ease 2.6s both; }
-  #home.story .ridge { animation: fade-in 2s ease .5s both; }
-  #home.story .home-head, #home.story > .tag { animation: fade-up 1.3s ease 2.1s both; }
-  #home.story .carousel, #home.story .dots { animation: fade-up 1.4s ease 2.5s both; }
-  #home.story .pill, #home.story .tools { animation: fade-up 1.4s ease 2.9s both; }
-  @keyframes valley-in { from { opacity: 0; transform: translateY(36px); } }
-  @keyframes sun-up { from { opacity: 0; transform: translateY(34px); } }
-  @keyframes flow-in { from { transform: scaleY(0); } }
-  @keyframes fade-in { from { opacity: 0; } }
   .ripples { position: absolute; inset: 0; pointer-events: none; }
   .ripples i { position: absolute; left: -9px; top: -1.5px; width: 18px; height: 3px; border-radius: 50%; background: var(--flow); box-shadow: 0 0 6px var(--flow); will-change: transform, opacity; opacity: 0; }
 
@@ -348,15 +444,355 @@
 <div class="bg" aria-hidden="true">
   <i class="aura a1"></i><i class="aura a2"></i><i class="aura a3"></i>
 </div>
-<div id="intro" aria-hidden="true">
-  <svg class="intro-wave" viewBox="230 300 560 430">
-    <defs><linearGradient id="introInk" gradientUnits="userSpaceOnUse" x1="250" y1="0" x2="774" y2="0"><stop offset="0" style="stop-color: var(--accent)"/><stop offset="1" style="stop-color: var(--tuned)"/></linearGradient></defs>
-    <path pathLength="1" d="M250 560C330 560 350 330 430 330C520 330 500 700 600 700C690 700 700 520 774 520"/>
+<div id="door" hidden aria-label="Opening the door to the common room. Tap to skip.">
+  <div class="door-frame">
+    <div class="door-light"></div>
+    <div class="leaf l"><svg viewBox="0 0 100 290" preserveAspectRatio="none" aria-hidden="true"><defs>
+      <linearGradient id="dWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2c17"/><stop offset=".5" stop-color="#6a4224"/><stop offset="1" stop-color="#3d2312"/></linearGradient>
+      <clipPath id="dLeaf"><path d="M0 290V100A100 100 0 0 1 100 0V290Z"/></clipPath></defs>
+      <path d="M0 290V100A100 100 0 0 1 100 0V290Z" fill="url(#dWood)"/>
+      <g clip-path="url(#dLeaf)" stroke="#2a170b" stroke-width="2"><path d="M20 0V290M40 0V290M60 0V290M80 0V290"/></g>
+      <g clip-path="url(#dLeaf)"><rect y="104" width="100" height="12" fill="#26201c"/><rect y="222" width="100" height="12" fill="#26201c"/>
+        <g fill="#8c8278"><circle cx="12" cy="110" r="2.2"/><circle cx="36" cy="110" r="2.2"/><circle cx="60" cy="110" r="2.2"/><circle cx="84" cy="110" r="2.2"/>
+        <circle cx="12" cy="228" r="2.2"/><circle cx="36" cy="228" r="2.2"/><circle cx="60" cy="228" r="2.2"/><circle cx="84" cy="228" r="2.2"/></g></g>
+      <circle cx="86" cy="170" r="9" fill="none" stroke="#b8935a" stroke-width="3"/><circle cx="86" cy="161" r="3.5" fill="#8a6a3c"/>
+      <path d="M100 0V290" stroke="#1c0f07" stroke-width="3"/></svg></div>
+    <div class="leaf r"><svg viewBox="0 0 100 290" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 290V100A100 100 0 0 1 100 0V290Z" fill="url(#dWood)"/>
+      <g clip-path="url(#dLeaf)" stroke="#2a170b" stroke-width="2"><path d="M20 0V290M40 0V290M60 0V290M80 0V290"/></g>
+      <g clip-path="url(#dLeaf)"><rect y="104" width="100" height="12" fill="#26201c"/><rect y="222" width="100" height="12" fill="#26201c"/>
+        <g fill="#8c8278"><circle cx="12" cy="110" r="2.2"/><circle cx="36" cy="110" r="2.2"/><circle cx="60" cy="110" r="2.2"/><circle cx="84" cy="110" r="2.2"/>
+        <circle cx="12" cy="228" r="2.2"/><circle cx="36" cy="228" r="2.2"/><circle cx="60" cy="228" r="2.2"/><circle cx="84" cy="228" r="2.2"/></g></g>
+      <circle cx="86" cy="170" r="9" fill="none" stroke="#b8935a" stroke-width="3"/><circle cx="86" cy="161" r="3.5" fill="#8a6a3c"/>
+      <path d="M100 0V290" stroke="#1c0f07" stroke-width="3"/></svg></div>
+    <svg class="door-arch" viewBox="0 0 200 290" aria-hidden="true">
+      <path d="M14 296V104A86 94 0 0 1 186 104V296" fill="none" stroke="#4d4640" stroke-width="18"/>
+      <path d="M14 296V104A86 94 0 0 1 186 104V296" fill="none" stroke="#2a2420" stroke-width="18" stroke-dasharray="3 23" opacity=".9"/>
+      <path d="M2 296V102A98 106 0 0 1 198 102V296" fill="none" stroke="#1a1512" stroke-width="2"/></svg>
+  </div>
+  <button class="door-skip" id="doorSkip">Skip</button>
+</div>
+<section id="room" hidden aria-label="The common room">
+  <div class="stage">
+<svg class="room-bg" viewBox="0 0 400 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+  <linearGradient id="rWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c130e"/><stop offset=".55" stop-color="#2b1d14"/><stop offset="1" stop-color="#22170f"/></linearGradient>
+  <linearGradient id="rSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e0a08"/><stop offset="1" stop-color="#1d140e"/></linearGradient>
+  <linearGradient id="rSideR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0e0a08"/><stop offset="1" stop-color="#1d140e"/></linearGradient>
+  <linearGradient id="rBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2619"/><stop offset="1" stop-color="#1e130c"/></linearGradient>
+  <linearGradient id="rFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a10"/><stop offset=".5" stop-color="#3d2716"/><stop offset="1" stop-color="#4a3019"/></linearGradient>
+  <linearGradient id="rMantel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4426"/><stop offset=".6" stop-color="#4a2e18"/><stop offset="1" stop-color="#2c1a0d"/></linearGradient>
+  <radialGradient id="rRug" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2f4a42"/><stop offset=".7" stop-color="#24342f"/><stop offset="1" stop-color="#18241f"/></radialGradient>
+  <linearGradient id="rSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1824"/><stop offset="1" stop-color="#1d3344"/></linearGradient>
+  <radialGradient id="rFirebox" cx=".5" cy=".85" r=".7"><stop offset="0" stop-color="#5a2a0e"/><stop offset=".5" stop-color="#2a130a"/><stop offset="1" stop-color="#0b0605"/></radialGradient>
+  <filter id="rGrain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9 .035" numOctaves="2" seed="4" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 .7" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feBlend in="SourceGraphic" in2="gi" mode="multiply"/></filter>
+  <filter id="rStone" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="3" seed="9" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 .6" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feBlend in="SourceGraphic" in2="gi" mode="multiply"/></filter>
+</defs>
+<!-- architecture: ceiling, back wall panels, side walls -->
+<path d="M0 0H400L360 40H40Z" fill="#120c08"/>
+<path d="M0 0L40 40V430L0 480Z" fill="url(#rSide)"/>
+<path d="M400 0L360 40V430L400 480Z" fill="url(#rSideR)"/>
+<rect x="40" y="40" width="320" height="390" fill="url(#rWall)" filter="url(#rGrain)"/>
+<g stroke="#120b07" stroke-width="1.4" opacity=".8"><path d="M64 56V430"/><path d="M88 56V430"/><path d="M112 56V430"/><path d="M136 56V430"/><path d="M160 56V430"/><path d="M184 56V430"/><path d="M208 56V430"/><path d="M232 56V430"/><path d="M256 56V430"/><path d="M280 56V430"/><path d="M304 56V430"/><path d="M328 56V430"/><path d="M352 56V430"/></g>
+<rect x="40" y="330" width="320" height="8" fill="#3b2617"/><rect x="40" y="337" width="320" height="2" fill="#0f0905"/>
+<g fill="none" stroke="#3e2818" stroke-width="2" opacity=".7"><rect x="50" y="350" width="64" height="66" rx="2"/><rect x="286" y="350" width="64" height="66" rx="2"/></g>
+<!-- ceiling beams -->
+<path d="M40 40H360V58H40Z" fill="url(#rBeam)"/><path d="M14 14H386L380 22H20Z" fill="#2a1a10"/>
+<path d="M0 0L40 40V58L0 30Z" fill="#170f09"/><path d="M400 0L360 40V58L400 30Z" fill="#170f09"/>
+<!-- night window -->
+<g transform="translate(296 92)">
+  <path d="M0 160V44Q0 0 28 0Q56 0 56 44V160Z" fill="#20140c"/>
+  <path d="M5 156V46Q5 6 28 6Q51 6 51 46V156Z" fill="url(#rSky)"/>
+  <circle cx="38" cy="34" r="8" fill="#efe6cf" opacity=".9"/><circle cx="41" cy="31" r="7" fill="#16283a"/>
+  <g fill="#e9e2cf"><circle cx="14" cy="30" r="0.9" opacity="0.8"/><circle cx="22" cy="60" r="0.7" opacity="0.6"/><circle cx="40" cy="74" r="0.8" opacity="0.7"/><circle cx="12" cy="96" r="0.6" opacity="0.5"/><circle cx="34" cy="112" r="0.9" opacity="0.8"/><circle cx="46" cy="132" r="0.6" opacity="0.5"/><circle cx="18" cy="140" r="0.7" opacity="0.6"/><circle cx="28" cy="20" r="0.6" opacity="0.7"/></g>
+  <g stroke="#20140c" stroke-width="3"><path d="M28 6V156"/><path d="M5 82H51"/></g>
+  <rect x="-4" y="156" width="64" height="8" rx="2" fill="#3d2717"/>
+</g>
+<!-- floor with planks converging on the hearth, and the rug -->
+<path d="M40 430H360L400 480V760H0V480Z" fill="url(#rFloor)"/>
+<g stroke="#1c110a" stroke-width="1.2" opacity=".75"><path d="M40 430L-253 760"/>
+<path d="M62 430L-191 760"/>
+<path d="M84 430L-129 760"/>
+<path d="M106 430L-66 760"/>
+<path d="M128 430L-4 760"/>
+<path d="M150 430L58 760"/>
+<path d="M172 430L121 760"/>
+<path d="M194 430L183 760"/>
+<path d="M216 430L245 760"/>
+<path d="M238 430L308 760"/>
+<path d="M260 430L370 760"/>
+<path d="M282 430L432 760"/>
+<path d="M304 430L495 760"/>
+<path d="M326 430L557 760"/>
+<path d="M348 430L619 760"/>
+</g>
+<g stroke="#1c110a" stroke-width="1" opacity=".45">
+<path d="M-40 452h18"/>
+<path d="M24 452h18"/>
+<path d="M88 452h18"/>
+<path d="M152 452h18"/>
+<path d="M216 452h18"/>
+<path d="M280 452h18"/>
+<path d="M344 452h18"/>
+<path d="M408 452h18"/>
+<path d="M-8 480h18"/>
+<path d="M56 480h18"/>
+<path d="M120 480h18"/>
+<path d="M184 480h18"/>
+<path d="M248 480h18"/>
+<path d="M312 480h18"/>
+<path d="M376 480h18"/>
+<path d="M440 480h18"/>
+<path d="M-40 514h18"/>
+<path d="M24 514h18"/>
+<path d="M88 514h18"/>
+<path d="M152 514h18"/>
+<path d="M216 514h18"/>
+<path d="M280 514h18"/>
+<path d="M344 514h18"/>
+<path d="M408 514h18"/>
+<path d="M-8 556h18"/>
+<path d="M56 556h18"/>
+<path d="M120 556h18"/>
+<path d="M184 556h18"/>
+<path d="M248 556h18"/>
+<path d="M312 556h18"/>
+<path d="M376 556h18"/>
+<path d="M440 556h18"/>
+<path d="M-40 606h18"/>
+<path d="M24 606h18"/>
+<path d="M88 606h18"/>
+<path d="M152 606h18"/>
+<path d="M216 606h18"/>
+<path d="M280 606h18"/>
+<path d="M344 606h18"/>
+<path d="M408 606h18"/>
+<path d="M-8 668h18"/>
+<path d="M56 668h18"/>
+<path d="M120 668h18"/>
+<path d="M184 668h18"/>
+<path d="M248 668h18"/>
+<path d="M312 668h18"/>
+<path d="M376 668h18"/>
+<path d="M440 668h18"/>
+<path d="M-40 742h18"/>
+<path d="M24 742h18"/>
+<path d="M88 742h18"/>
+<path d="M152 742h18"/>
+<path d="M216 742h18"/>
+<path d="M280 742h18"/>
+<path d="M344 742h18"/>
+<path d="M408 742h18"/></g>
+<path d="M40 430H360L400 480H0Z" fill="#000" opacity=".18"/>
+<ellipse cx="200" cy="585" rx="178" ry="84" fill="#120c08" opacity=".45"/>
+<ellipse cx="200" cy="580" rx="172" ry="80" fill="url(#rRug)"/>
+<ellipse cx="200" cy="580" rx="160" ry="72" fill="none" stroke="#d7bc85" stroke-width="2.4" opacity=".7"/>
+<ellipse cx="200" cy="580" rx="150" ry="66" fill="none" stroke="#a9c6b5" stroke-width="1" opacity=".35" stroke-dasharray="6 5"/>
+<ellipse cx="200" cy="580" rx="96" ry="40" fill="none" stroke="#d7bc85" stroke-width="1.6" opacity=".5"/>
+<path d="M200 552L222 580L200 608L178 580Z" fill="none" stroke="#d7bc85" stroke-width="1.6" opacity=".6"/>
+<!-- fireplace: stone breast, mantel, surround, firebox, hearth -->
+<rect x="132" y="56" width="136" height="174" fill="#3c3631"/>
+<g filter="url(#rStone)"><rect x="135" y="57" width="34" height="17" rx="3" fill="#4e4842"/>
+<rect x="171" y="57" width="36" height="17" rx="3" fill="#6a6157"/>
+<rect x="209" y="57" width="25" height="17" rx="3" fill="#5b544c"/>
+<rect x="236" y="57" width="29" height="17" rx="3" fill="#5b544c"/>
+<rect x="135" y="76" width="31" height="17" rx="3" fill="#5b544c"/>
+<rect x="168" y="76" width="40" height="17" rx="3" fill="#4e4842"/>
+<rect x="210" y="76" width="25" height="17" rx="3" fill="#5b544c"/>
+<rect x="237" y="76" width="28" height="17" rx="3" fill="#57504a"/>
+<rect x="135" y="95" width="26" height="17" rx="3" fill="#4e4842"/>
+<rect x="163" y="95" width="26" height="17" rx="3" fill="#4a443e"/>
+<rect x="191" y="95" width="37" height="17" rx="3" fill="#5b544c"/>
+<rect x="230" y="95" width="35" height="17" rx="3" fill="#5b544c"/>
+<rect x="135" y="114" width="33" height="17" rx="3" fill="#5b544c"/>
+<rect x="170" y="114" width="42" height="17" rx="3" fill="#4a443e"/>
+<rect x="214" y="114" width="36" height="17" rx="3" fill="#5b544c"/>
+<rect x="252" y="114" width="13" height="17" rx="3" fill="#5b544c"/>
+<rect x="135" y="133" width="41" height="17" rx="3" fill="#4e4842"/>
+<rect x="178" y="133" width="33" height="17" rx="3" fill="#57504a"/>
+<rect x="213" y="133" width="28" height="17" rx="3" fill="#4a443e"/>
+<rect x="243" y="133" width="22" height="17" rx="3" fill="#4a443e"/>
+<rect x="135" y="152" width="31" height="17" rx="3" fill="#6a6157"/>
+<rect x="168" y="152" width="29" height="17" rx="3" fill="#5b544c"/>
+<rect x="199" y="152" width="42" height="17" rx="3" fill="#4a443e"/>
+<rect x="243" y="152" width="22" height="17" rx="3" fill="#625a51"/>
+<rect x="135" y="171" width="27" height="17" rx="3" fill="#4a443e"/>
+<rect x="164" y="171" width="26" height="17" rx="3" fill="#4a443e"/>
+<rect x="192" y="171" width="25" height="17" rx="3" fill="#4a443e"/>
+<rect x="219" y="171" width="30" height="17" rx="3" fill="#57504a"/>
+<rect x="251" y="171" width="14" height="17" rx="3" fill="#57504a"/>
+<rect x="135" y="190" width="16" height="17" rx="3" fill="#57504a"/>
+<rect x="153" y="190" width="42" height="17" rx="3" fill="#57504a"/>
+<rect x="197" y="190" width="35" height="17" rx="3" fill="#625a51"/>
+<rect x="234" y="190" width="31" height="17" rx="3" fill="#4e4842"/>
+<rect x="135" y="209" width="31" height="17" rx="3" fill="#5b544c"/>
+<rect x="168" y="209" width="42" height="17" rx="3" fill="#625a51"/>
+<rect x="212" y="209" width="40" height="17" rx="3" fill="#57504a"/>
+<rect x="254" y="209" width="11" height="17" rx="3" fill="#6a6157"/>
+<rect x="135" y="228" width="20" height="-1" rx="3" fill="#4a443e"/>
+<rect x="157" y="228" width="26" height="-1" rx="3" fill="#5b544c"/>
+<rect x="185" y="228" width="40" height="-1" rx="3" fill="#57504a"/>
+<rect x="227" y="228" width="29" height="-1" rx="3" fill="#625a51"/>
+<rect x="258" y="228" width="7" height="-1" rx="3" fill="#57504a"/>
+</g>
+<rect x="122" y="242" width="156" height="190" fill="#38322d"/>
+<g filter="url(#rStone)">
+<rect x="125" y="245" width="37" height="18" rx="3" fill="#5b544c"/>
+<rect x="164" y="245" width="26" height="18" rx="3" fill="#4a443e"/>
+<rect x="192" y="245" width="42" height="18" rx="3" fill="#625a51"/>
+<rect x="236" y="245" width="34" height="18" rx="3" fill="#6a6157"/>
+<rect x="125" y="265" width="24" height="18" rx="3" fill="#4a443e"/>
+<rect x="151" y="265" width="38" height="18" rx="3" fill="#5b544c"/>
+<rect x="191" y="265" width="26" height="18" rx="3" fill="#625a51"/>
+<rect x="219" y="265" width="39" height="18" rx="3" fill="#6a6157"/>
+<rect x="260" y="265" width="15" height="18" rx="3" fill="#5b544c"/>
+<rect x="125" y="285" width="33" height="18" rx="3" fill="#6a6157"/>
+<rect x="160" y="285" width="42" height="18" rx="3" fill="#6a6157"/>
+<rect x="204" y="285" width="38" height="18" rx="3" fill="#625a51"/>
+<rect x="244" y="285" width="31" height="18" rx="3" fill="#6a6157"/>
+<rect x="125" y="305" width="13" height="18" rx="3" fill="#57504a"/>
+<rect x="140" y="305" width="35" height="18" rx="3" fill="#4e4842"/>
+<rect x="177" y="305" width="27" height="18" rx="3" fill="#57504a"/>
+<rect x="206" y="305" width="25" height="18" rx="3" fill="#4e4842"/>
+<rect x="233" y="305" width="33" height="18" rx="3" fill="#4e4842"/>
+<rect x="268" y="305" width="7" height="18" rx="3" fill="#57504a"/>
+<rect x="125" y="325" width="36" height="18" rx="3" fill="#57504a"/>
+<rect x="163" y="325" width="26" height="18" rx="3" fill="#4e4842"/>
+<rect x="191" y="325" width="38" height="18" rx="3" fill="#57504a"/>
+<rect x="231" y="325" width="41" height="18" rx="3" fill="#625a51"/>
+<rect x="125" y="345" width="18" height="18" rx="3" fill="#4a443e"/>
+<rect x="145" y="345" width="32" height="18" rx="3" fill="#6a6157"/>
+<rect x="179" y="345" width="37" height="18" rx="3" fill="#625a51"/>
+<rect x="218" y="345" width="36" height="18" rx="3" fill="#4e4842"/>
+<rect x="256" y="345" width="19" height="18" rx="3" fill="#5b544c"/>
+<rect x="125" y="365" width="29" height="18" rx="3" fill="#4e4842"/>
+<rect x="156" y="365" width="31" height="18" rx="3" fill="#6a6157"/>
+<rect x="189" y="365" width="31" height="18" rx="3" fill="#5b544c"/>
+<rect x="222" y="365" width="39" height="18" rx="3" fill="#4a443e"/>
+<rect x="263" y="365" width="12" height="18" rx="3" fill="#625a51"/>
+<rect x="125" y="385" width="14" height="18" rx="3" fill="#4e4842"/>
+<rect x="141" y="385" width="37" height="18" rx="3" fill="#4a443e"/>
+<rect x="180" y="385" width="35" height="18" rx="3" fill="#4a443e"/>
+<rect x="217" y="385" width="42" height="18" rx="3" fill="#625a51"/>
+<rect x="261" y="385" width="14" height="18" rx="3" fill="#6a6157"/>
+<rect x="125" y="405" width="40" height="18" rx="3" fill="#4a443e"/>
+<rect x="167" y="405" width="25" height="18" rx="3" fill="#57504a"/>
+<rect x="194" y="405" width="41" height="18" rx="3" fill="#57504a"/>
+<rect x="237" y="405" width="36" height="18" rx="3" fill="#57504a"/>
+<rect x="125" y="425" width="32" height="6" rx="3" fill="#6a6157"/>
+<rect x="159" y="425" width="36" height="6" rx="3" fill="#5b544c"/>
+<rect x="197" y="425" width="30" height="6" rx="3" fill="#5b544c"/>
+<rect x="229" y="425" width="30" height="6" rx="3" fill="#57504a"/>
+<rect x="261" y="425" width="14" height="6" rx="3" fill="#5b544c"/></g>
+<path d="M150 432V320Q150 288 200 284Q250 288 250 320V432Z" fill="url(#rFirebox)"/>
+<path d="M150 320Q150 288 200 284Q250 288 250 320" fill="none" stroke="#2a2420" stroke-width="5"/>
+<g fill="#4b2a16"><rect x="160" y="414" width="80" height="10" rx="5"/><rect x="170" y="406" width="62" height="9" rx="4.5" fill="#5a331b"/></g>
+<path d="M112 228H288V244H112Z" fill="url(#rMantel)"/><path d="M106 226H294V231H106Z" fill="#7a5130"/>
+<path d="M96 432H304L318 456H82Z" fill="#4a443e"/><path d="M82 456H318V462H82Z" fill="#2c2723"/>
+</svg>
+<!-- Fire: its own layer over the firebox so only the flames move -->
+<svg class="fire" viewBox="0 0 88 96" aria-hidden="true">
+  <defs><linearGradient id="fFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a1a"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#fff1b8" stop-opacity=".1"/></linearGradient>
+    <linearGradient id="fCore" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></linearGradient></defs>
+  <path class="flame f1" d="M18 92C8 76 14 60 22 48C24 62 30 64 30 64C28 46 36 30 44 18C44 38 56 46 58 60C62 54 62 46 60 40C70 52 76 70 68 92Z" fill="url(#fFlame)"/>
+  <path class="flame f2" d="M30 92C24 80 30 70 36 60C38 70 42 72 42 72C42 60 48 50 52 42C54 58 62 66 60 92Z" fill="url(#fFlame)" opacity=".9"/>
+  <path class="flame f3" d="M38 92C34 84 38 76 44 68C46 76 52 82 50 92Z" fill="url(#fCore)"/>
+  <ellipse cx="44" cy="92" rx="34" ry="4" fill="#ff9a3c" opacity=".6"/>
+</svg>
+
+<!-- Instrument wall: a pegged board with two instruments hanging; opens the full gallery -->
+<button class="obj" id="oWall" style="left:10.5%;top:11.5%;width:22%;height:24%" aria-label="Instrument wall: all instruments">
+  <svg viewBox="0 0 88 224" aria-hidden="true"><defs><linearGradient id="oBoard" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2516"/><stop offset=".5" stop-color="#4a301c"/><stop offset="1" stop-color="#33200f"/></linearGradient></defs>
+    <rect x="4" y="6" width="80" height="170" rx="4" fill="url(#oBoard)" stroke="#1a100a" stroke-width="2"/>
+    <rect x="4" y="6" width="80" height="10" fill="#5a3a22"/><g fill="#c9a35f"><circle cx="24" cy="30" r="3"/><circle cx="64" cy="30" r="3"/></g></svg>
+  <span class="hang" data-art="Banjo" style="left:-22%;top:2%;width:84%"></span>
+  <span class="hang" data-art="Mandolin" style="left:38%;top:8%;width:84%"></span>
+  <span class="plaque up">Instrument wall</span>
+</button>
+
+<!-- Violin resting on the mantel -->
+<button class="obj inst" id="oViolin" data-inst="Violin" style="left:48%;top:23.2%;width:30%;height:8%" aria-label="Violin">
+  <span class="lie" data-art="Violin"></span>
+</button>
+
+<!-- Cello and guitar on floor stands either side of the hearth -->
+<button class="obj inst" id="oCello" data-inst="Cello" style="left:6%;top:39.5%;width:19%;height:24%" aria-label="Cello">
+  <span class="stand" data-art="Cello"></span>
+  <i class="shadow"></i>
+</button>
+<button class="obj inst" id="oGuitar" data-inst="Guitar" style="left:23%;top:43%;width:15%;height:20.5%" aria-label="Guitar">
+  <span class="stand" data-art="Guitar"></span>
+  <i class="shadow"></i>
+</button>
+
+<!-- Music desk under the window: sheet music, metronome, candle, quill -->
+<button class="obj" id="oDesk" style="left:69%;top:43.5%;width:31%;height:23%" aria-label="Music desk: metronome, pitch pipe, chords and ear training">
+  <svg viewBox="0 0 120 176" aria-hidden="true"><defs><linearGradient id="oDeskTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4527"/><stop offset="1" stop-color="#4a2e18"/></linearGradient>
+    <linearGradient id="oBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dfa6"/><stop offset=".5" stop-color="#c59a4e"/><stop offset="1" stop-color="#8a6630"/></linearGradient></defs>
+    <path d="M14 98L28 168M106 98L98 168M20 98V170M100 98V170" stroke="#2a1a0e" stroke-width="5" stroke-linecap="round"/>
+    <path d="M6 86L114 86L120 100L0 100Z" fill="url(#oDeskTop)"/><rect x="0" y="100" width="120" height="16" fill="#3a2414"/><rect x="40" y="104" width="40" height="7" rx="2" fill="#2a1a0e"/><circle cx="60" cy="107.5" r="1.6" fill="url(#oBrass)"/>
+    <path d="M30 86L34 30L72 26L74 84Z" fill="#efe6d2"/><path d="M30 86L34 30L72 26L74 84Z" fill="none" stroke="#b8aa8c" stroke-width="1"/>
+    <g stroke="#6d6250" stroke-width=".7" opacity=".8"><path d="M35.0 38.0L71.0 35.0"/><path d="M35.1 41.2L71.0 38.2"/><path d="M35.2 44.4L70.9 41.4"/><path d="M35.2 47.6L70.9 44.6"/><path d="M35.3 50.8L70.8 47.8"/><path d="M35.0 52.0L71.0 49.0"/><path d="M35.1 55.2L71.0 52.2"/><path d="M35.2 58.4L70.9 55.4"/><path d="M35.2 61.6L70.9 58.6"/><path d="M35.3 64.8L70.8 61.8"/><path d="M35.0 66.0L71.0 63.0"/><path d="M35.1 69.2L71.0 66.2"/><path d="M35.2 72.4L70.9 69.4"/><path d="M35.2 75.6L70.9 72.6"/><path d="M35.3 78.8L70.8 75.8"/></g>
+    <path d="M78 86L90 46L102 86Z" fill="#5a3a22" stroke="#2a1a0e" stroke-width="1.2"/><path d="M90 50L90 80" stroke="url(#oBrass)" stroke-width="1.6"/><path d="M84 84H96" stroke="url(#oBrass)" stroke-width="2"/>
+    <g transform="translate(14 60)"><rect x="0" y="6" width="9" height="20" rx="1.5" fill="#efe2c4"/><path class="candle" d="M4.5 -2C2 2 2.5 5 4.5 6C6.5 5 7 2 4.5 -2Z" fill="#ffcf6b"/></g>
+    <path d="M100 84C106 72 112 60 114 52" stroke="#efe6d2" stroke-width="1.4" fill="none"/>
   </svg>
-  <div class="intro-name">Tunerrific</div>
-  <div class="intro-tag">Tune any string</div>
+  <span class="plaque">Music desk</span>
+</button>
+
+<!-- Care bench in the front left: cloth, string packets, small tools; the ukulele rests on it -->
+<button class="obj" id="oCare" style="left:0%;top:66%;width:42%;height:22%" aria-label="Care bench: cleaning, strings and maintenance">
+  <svg viewBox="0 0 160 168" aria-hidden="true"><defs><linearGradient id="oBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c3b21"/><stop offset="1" stop-color="#3a2414"/></linearGradient></defs>
+    <path d="M14 70L146 70L158 92L2 92Z" fill="url(#oBench)"/><rect x="2" y="92" width="156" height="18" fill="#2f1d10"/>
+    <path d="M14 110V160M146 110V160M30 110V156M130 110V156" stroke="#26170d" stroke-width="7" stroke-linecap="round"/>
+    <path d="M96 60L136 60L142 74L100 76Z" fill="#a9c6b5" opacity=".9"/><path d="M100 66L138 66" stroke="#7f9e8e" stroke-width="1.2"/>
+    <g><rect x="62" y="62" width="22" height="14" rx="1.5" fill="#d7bc85" transform="rotate(-8 73 69)"/><rect x="68" y="58" width="22" height="14" rx="1.5" fill="#e6cf9c" transform="rotate(6 79 65)"/><path d="M74 62L84 72" stroke="#8a6630" stroke-width="1"/></g>
+    <path d="M110 84L146 80" stroke="#c0c5cc" stroke-width="2.4" stroke-linecap="round"/><path d="M104 85L114 84" stroke="#2a4a3f" stroke-width="5" stroke-linecap="round"/>
+    <rect x="44" y="60" width="11" height="20" rx="3" fill="#3f5a50"/><rect x="46" y="55" width="7" height="6" rx="1.5" fill="#d7bc85"/>
+  </svg>
+  <span class="plaque">Care bench</span>
+</button>
+<button class="obj inst" id="oUke" data-inst="Ukulele" style="left:4%;top:69.5%;width:24%;height:7%" aria-label="Ukulele">
+  <span class="lie" data-art="Ukulele"></span>
+</button>
+
+<!-- Journal on a small side table by the rug -->
+<button class="obj" id="oJournal" style="left:39%;top:70%;width:22%;height:16%" aria-label="Journal: practice goals and notes">
+  <svg viewBox="0 0 84 120" aria-hidden="true"><defs><linearGradient id="oLeather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a3d22"/><stop offset="1" stop-color="#4a2212"/></linearGradient></defs>
+    <path d="M42 54V108M28 112H56" stroke="#2a1a0e" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="42" cy="50" rx="38" ry="12" fill="#4a2e18"/><ellipse cx="42" cy="47" rx="38" ry="12" fill="#6b4527"/>
+    <g transform="rotate(-10 40 38)"><rect x="18" y="26" width="40" height="22" rx="2" fill="url(#oLeather)"/><rect x="18" y="26" width="5" height="22" fill="#3a1a0c"/><rect x="54" y="34" width="6" height="6" rx="1" fill="#d7bc85"/><path d="M26 32H50M26 37H46" stroke="#a5653d" stroke-width="1" opacity=".7"/></g>
+    <g transform="translate(64 18)"><rect x="0" y="8" width="8" height="18" rx="1.5" fill="#efe2c4"/><path class="candle" d="M4 0C2 3 2.4 6 4 7.5C5.6 6 6 3 4 0Z" fill="#ffcf6b"/></g>
+  </svg>
+  <span class="plaque">Journal</span>
+</button>
+
+<!-- Gig station: a hard case, a coiled cable and the checklist clipboard -->
+<button class="obj" id="oGig" style="left:62%;top:64.5%;width:37%;height:25%" aria-label="Gig station: gig checklists">
+  <svg viewBox="0 0 152 210" aria-hidden="true"><defs><linearGradient id="oCase" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b1714"/><stop offset=".5" stop-color="#2c2622"/><stop offset="1" stop-color="#14110f"/></linearGradient></defs>
+    <g transform="rotate(8 90 120)"><path d="M70 196C52 196 46 180 50 160C54 142 62 136 62 122C62 108 56 100 58 84C60 70 66 62 74 60L76 18C76 10 104 10 104 18L106 60C114 62 120 70 122 84C124 100 118 108 118 122C118 136 126 142 130 160C134 180 128 196 110 196Z" fill="url(#oCase)" stroke="#0a0807" stroke-width="2"/>
+      <path d="M58 140H124" stroke="#4a3f36" stroke-width="2"/><g fill="#c59a4e"><rect x="64" y="136" width="8" height="8" rx="1.5"/><rect x="110" y="136" width="8" height="8" rx="1.5"/><rect x="86" y="178" width="10" height="5" rx="1.5"/></g></g>
+    <g transform="translate(18 92) rotate(-8)"><rect x="0" y="0" width="44" height="58" rx="3" fill="#8a6136"/><rect x="4" y="8" width="36" height="46" rx="1.5" fill="#efe6d2"/><rect x="14" y="-3" width="16" height="8" rx="2" fill="#c0c5cc"/>
+      <g stroke="#2f8f67" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M8 17l2.5 2.5L15 15"/><path d="M8 28l2.5 2.5L15 26"/></g><g stroke="#7a7262" stroke-width="1.2"><path d="M19 18H36M19 29H34M19 40H35"/></g><rect x="8" y="37" width="6" height="6" rx="1" fill="none" stroke="#7a7262" stroke-width="1.2"/></g>
+    <g fill="none" stroke="#111" stroke-width="3.2"><ellipse cx="40" cy="186" rx="26" ry="8"/><ellipse cx="40" cy="183" rx="20" ry="6"/></g><path d="M64 186C80 188 84 196 96 198" stroke="#111" stroke-width="3" fill="none"/>
+  </svg>
+  <span class="plaque">Gig station</span>
+</button>
+
+<div class="glow" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+    <div class="room-top"><h1>Tunerrific</h1><div class="btns">
+      <button class="rbtn" id="roomMenu" aria-label="All rooms and tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <button class="rbtn" id="roomOptions" aria-label="Options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div></div>
+    <button class="quick" id="quickTune"></button>
+  </div>
+</section>
 </div>
 
+<div id="toast" class="toast glass" role="status" hidden></div>
 <div class="app">
   <section id="welcome" class="screen welcome" hidden>
     <div class="logo glass"><svg viewBox="230 300 560 430" aria-hidden="true"><path d="M250 560C330 560 350 330 430 330C520 330 500 700 600 700C690 700 700 520 774 520" fill="none" stroke="var(--accent)" stroke-width="64" stroke-linecap="round" style="filter: drop-shadow(0 0 28px var(--accent))"/></svg></div>
@@ -368,7 +804,32 @@
     <button class="link" id="skipMic">Not now</button>
   </section>
 
-  <section id="home" class="screen">
+  <section id="hub" class="screen" hidden>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title"><span id="hubName"></span><small id="hubSub"></small></div><span></span></header>
+    <div class="hub-art" id="hubArt" aria-hidden="true"></div>
+    <button class="cta hub-tune" id="hubTune"></button>
+    <button class="pill glass" id="hubTuning" aria-label="Change tuning"></button>
+    <div class="tools" id="hubTools"></div>
+    <p class="hub-last" id="hubLast"></p>
+    <section class="panel" id="hubCare" aria-labelledby="careHead"><h2 id="careHead">Care</h2><div id="careBody"></div></section>
+  </section>
+
+  <section id="gig" class="screen" hidden>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title"><span>Gig station</span><small>Pack everything, every time</small></div><span></span></header>
+    <div id="gigBody"></div>
+  </section>
+
+  <section id="checklist" class="screen" hidden>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title"><span id="clTitle">Checklist</span><small id="clSub"></small></div><span></span></header>
+    <div id="clBody"></div>
+  </section>
+
+  <section id="journal" class="screen" hidden>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title"><span>Journal</span><small>Goals, practice and notes</small></div><span></span></header>
+    <div id="jBody"></div>
+  </section>
+
+  <section id="home" class="screen" hidden>
     <svg class="ridge" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs><linearGradient id="ridgeMist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--mist); stop-opacity: 0"/><stop offset="1" style="stop-color: var(--mist)"/></linearGradient>
         <linearGradient id="ridgeFade" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -380,10 +841,10 @@
       </g>
     </svg>
     <header class="home-head">
-      <div><svg class="mark" viewBox="0 0 46 14" aria-hidden="true"><path d="M2 10C9 10 10 3 17 3S26 12 33 12 40 6 44 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></svg><h1>Tunerrific</h1></div>
+      <div class="lead"><button class="icon-btn glass" data-back aria-label="Back to the room"></button><h1 class="wall">Instrument wall</h1></div>
       <button class="icon-btn glass" id="gear" aria-label="Options"></button>
     </header>
-    <p class="tag">Tune any string</p>
+    <p class="tag">Pick one to open it</p>
     <div class="carousel" id="carousel" aria-label="Instrument"></div>
     <div class="dots" id="dots" aria-hidden="true"></div>
     <button class="pill glass" id="homeTuning"></button>
@@ -656,6 +1117,7 @@ const ICON = {
   down: '<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
   dots: '<svg class="i" viewBox="0 0 24 24" style="stroke-width:3"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>',
   arrow: '<svg class="i" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
+  close: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   bars: '<svg class="i" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
@@ -991,7 +1453,7 @@ function lockIn() {
   if (!armed) return;
   armed = false;
   const first = mode !== 'chromatic' && !tuned.has(sel);
-  if (first) onTuned(sel);
+  if (first) { onTuned(sel); noteTuned(); }
   const all = first && allTuned();
   buzz(all);
   chime(all);
@@ -1016,7 +1478,8 @@ function setTuning() {
   strings = TUNINGS[inst][tuning].split(' ').map(n => ({ label: n.slice(0, -1), oct: n.slice(-1), midi: midiOf(n) }));
   tuned.clear(); sel = 0; hold = 0; nextUp = -1; armed = true;
   if (mode === 'manual') mode = 'auto';
-  save(); renderHome(); renderHeader(); renderStrings(); idle();
+  save(); renderHome(); renderHeader(); renderStrings(); idle(); renderRoom();
+  if (!$('hub').hidden) renderHub();
   warmNotes(strings.map(s => s.midi));
 }
 
@@ -1315,16 +1778,9 @@ function stopMic() {
   wakeLock = null;
 }
 
-function goTuner() {
-  $('home').hidden = true; $('tuner').hidden = false;
-  idle();
-  if (!stream) startMic();
-}
-function goHome() {
-  requestAnimationFrame(startRipples);
-  closeSheet(); stopMic();
-  $('tuner').hidden = true; $('home').hidden = false;
-}
+// Kept for the tuner's own buttons: in and out of the tuner go through the room's navigation
+function goTuner() { go('tuner'); }
+function goHome() { back(); }
 
 // Leaving the app: release the mic and stop sounds (Android throttles background timers); resume the tuner on return
 document.addEventListener('visibilitychange', () => {
@@ -1631,7 +2087,7 @@ $('carousel').addEventListener('scroll', () => {
 }, { passive: true });
 $('carousel').onclick = e => {
   const b = e.target.closest('.card'); if (!b) return;
-  if (b.dataset.inst === inst) goTuner(); else centerOn(b.dataset.inst, true);
+  if (b.dataset.inst === inst) go('hub'); else centerOn(b.dataset.inst, true);
 };
 addEventListener('resize', () => { centerOn(inst, false); startRipples(); });
 // Ripples: glints of light that drift down the river's centre line, each at its own pace and offset, widening and
@@ -1669,8 +2125,7 @@ $('perks').innerHTML = [[ICON.wave, `${INSTRUMENTS.length} instruments and ${Obj
   .map(([icon, text]) => `<li><span class="ico">${icon}</span>${text}</li>`).join('');
 function finishWelcome() {
   onboarded = true; save();
-  $('welcome').hidden = true; $('home').hidden = false; tellStory(); requestAnimationFrame(startRipples);
-  centerOn(inst, false);
+  enterRoom();
 }
 $('allowMic').onclick = async () => {
   $('allowMic').disabled = true; // one permission prompt at a time
@@ -1686,8 +2141,7 @@ $('back').onclick = goHome;
 // Android Back (wired in MainActivity): close a sheet, then leave the tuner; false lets Android exit the app
 window.tunerBack = () => {
   if (!$('sheet').hidden) { closeSheet(); return true; }
-  if (!$('tuner').hidden) { goHome(); return true; }
-  return false;
+  return back();
 };
 $('retry').onclick = () => micInSettings ? micSettings('open') : startMic();
 $('strings').onclick = e => {
@@ -1702,33 +2156,365 @@ $('sheetBody').onclick = e => { const b = e.target.closest('[data-act]'); if (b)
 $('scrim').onclick = closeSheet;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
-setTuning();
-requestAnimationFrame(startRipples);
-if (!onboarded) { $('home').hidden = true; $('welcome').hidden = false; }
+// ===== The common room =====
+// Room records (gig checklists, care logs, the journal) live in their own versioned key, so the tuner's settings key
+// never changes shape. Everything read back is validated: stored data is untrusted.
+const ROOM_KEY = 'tunerrific-room', ROOM_V = 1;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const isoDay = (d = new Date()) => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const clip = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
+// user text goes into innerHTML, so escape it
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const STARTER_LISTS = [
+  ['Acoustic gig', ['Instrument and case', 'Spare strings', 'Capo', 'Picks', 'Tuner or phone, charged', 'Instrument cable', 'DI box, if the venue needs one', 'Strap', 'Setlist', 'Water']],
+  ['Band gig', ['Instrument and gig bag', 'Spare strings', 'Picks', 'Instrument cables, plus a spare', 'Pedalboard and its power supply', 'Spare 9 V batteries', 'Amp or modeller', 'Extension lead and plug adapters', 'Strap and strap locks', 'Setlist', 'Earplugs or in-ears', 'Phone charger']],
+  ['Orchestra or rehearsal', ['Instrument and bow', 'Rosin', 'Spare strings', 'Mute', 'Sheet music and a pencil', 'Folding music stand', 'Shoulder rest or endpin stop', 'Concert clothes', 'Water']],
+];
+const copyItems = items => items.map(i => ({ id: newId(), text: i.text, done: false }));
+const starterTemplates = () => STARTER_LISTS.map(([name, items]) => ({ id: newId(), name, items: copyItems(items.map(text => ({ text }))) }));
+function cleanRoom(raw) {
+  const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const obj = x => x && typeof x === 'object' && !Array.isArray(x);
+  const arr = (a, max, f) => (Array.isArray(a) ? a : []).slice(0, max).map(f).filter(Boolean);
+  const item = i => obj(i) && clip(i.text, 200).trim() ? { id: clip(i.id, 40) || newId(), text: clip(i.text, 200), done: i.done === true } : null;
+  const list = l => obj(l) ? { id: clip(l.id, 40) || newId(), name: clip(l.name, 80).trim() || 'Checklist', items: arr(l.items, 150, item) } : null;
+  const care = {}, tuned = {};
+  for (const k of INSTRUMENTS) {
+    const c = r.care?.[k];
+    if (obj(c)) care[k] = { changes: arr(c.changes, 200, x => obj(x) && DAY_RE.test(x.date) ? { id: clip(x.id, 40) || newId(), date: x.date, note: clip(x.note, 200) } : null),
+      checks: arr(c.checks, 40, x => typeof x === 'string' ? clip(x, 120) : null), notes: clip(c.notes, 4000) };
+    if (DAY_RE.test(r.tuned?.[k])) tuned[k] = r.tuned[k];
+  }
+  const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: DAY_RE.test(e.date) ? e.date : isoDay(),
+    kind: ['goal', 'practice', 'note'].includes(e.kind) ? e.kind : 'note', inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
+  return { v: ROOM_V, intro: r.intro === true, lists: arr(r.lists, 60, list), journal: arr(r.journal, 1000, entry), care, tuned,
+    // starter templates are seeded once; a user who deletes them all keeps an empty list
+    templates: Array.isArray(r.templates) ? arr(r.templates, 60, list) : starterTemplates() };
+}
+const R = {
+  find: (room, id) => room.lists.find(l => l.id === id) || room.templates.find(l => l.id === id),
+  isTemplate: (room, l) => room.templates.includes(l),
+  addList(room, name, from) { const l = { id: newId(), name: clip(name, 80).trim() || 'New checklist', items: copyItems(from?.items || []) }; room.lists.unshift(l); room.lists.splice(60); return l; },
+  asTemplate(room, l) { const t = { id: newId(), name: l.name, items: copyItems(l.items) }; room.templates.unshift(t); room.templates.splice(60); return t; },
+  addItem(l, text) { const t = clip(text, 200).trim(); if (!t || l.items.length >= 150) return null; const i = { id: newId(), text: t, done: false }; l.items.push(i); return i; },
+  reset(l) { for (const i of l.items) i.done = false; },
+  // removal hands back what it took, so Undo can put it back where it was
+  remove(a, id) { const at = a.findIndex(x => x.id === id); return at < 0 ? null : { item: a.splice(at, 1)[0], at }; },
+  restore(a, gone) { if (gone) a.splice(Math.min(gone.at, a.length), 0, gone.item); },
+  careOf: (room, k) => room.care[k] ||= { changes: [], checks: [], notes: '' },
+  addChange(room, k, date, note) {
+    if (!DAY_RE.test(date) || !INSTRUMENTS.includes(k)) return null;
+    const c = { id: newId(), date, note: clip(note, 200).trim() }, log = R.careOf(room, k).changes;
+    log.push(c); log.sort((a, b) => b.date.localeCompare(a.date)); log.splice(200); return c;
+  },
+  addEntry(room, kind, k, text) {
+    const t = clip(text, 4000).trim(); if (!t) return null;
+    const e = { id: newId(), date: isoDay(), kind: ['goal', 'practice', 'note'].includes(kind) ? kind : 'note', inst: INSTRUMENTS.includes(k) ? k : '', text: t, done: false };
+    room.journal.unshift(e); room.journal.splice(1000); return e;
+  },
+};
+// First entry plays the door; a missing or broken flag just plays it again (it can always be skipped)
+const opensDoor = (room, reduced) => !room.intro && !reduced;
+function loadRoom() {
+  let raw = null;
+  try { raw = localStorage.getItem(ROOM_KEY); } catch {}
+  if (raw == null) return cleanRoom(null);
+  try { return cleanRoom(JSON.parse(raw)); } catch {
+    try { localStorage.setItem(ROOM_KEY + '-unreadable', raw); } catch {} // keep a copy rather than overwrite it
+    return cleanRoom(null);
+  }
+}
+function saveRoom() {
+  try { localStorage.setItem(ROOM_KEY, JSON.stringify(room)); return true; }
+  catch { toast("Couldn't save. Your phone's storage may be full."); return false; }
+}
+// Room records end
 
-// Zen opening: about 2.6 s, or tap to skip. Then the first screen rises gently into place (the valley story on home).
-const intro = $('intro');
-function endIntro() {
-  if (!intro.isConnected || intro.classList.contains('done')) return;
-  intro.classList.add('done');
-  const first = document.querySelector('.screen:not([hidden])');
-  if (first.id === 'home') tellStory();
-  else { first.style.animation = 'none'; void first.offsetHeight; first.style.animation = ''; } // replay its glide-in
-  setTimeout(() => intro.remove(), 1000);
+// Care guidance by instrument family. General, conservative advice: finishes and builds differ, and anything
+// structural belongs with a qualified technician.
+const careFamily = k => k === 'Ukulele' ? 'nylon' : ART[k].fam;
+const CARE = {
+  acoustic: { name: 'steel-string guitars',
+    clean: ['Wipe the strings and body with a dry, soft cloth after playing.', 'Play with clean, dry hands: sweat and oils dull strings quickly.', 'Only use cleaners and polishes made for your instrument’s finish, and test on a hidden spot first.'],
+    strings: ['Change strings when they sound dull, won’t stay in tune or look discoloured. Regular players often change them every one to three months.', 'Stretch new strings gently and retune a few times; they settle over a day or two.', 'Changing strings one or two at a time keeps tension on the neck.'],
+    store: ['Keep it in its case, away from radiators, fireplaces, air conditioning, direct sun and damp walls.', 'Wooden instruments prefer steady humidity, roughly 40–60%. Sudden changes can crack the wood.', 'Let a cold instrument warm up in its case before opening it.'],
+    pro: ['Cracks, a lifting bridge or a bulging top', 'Buzzing you can’t trace, or high action', 'Fret wear, or truss rod adjustments you aren’t sure about'],
+    checks: ['Wiped down after playing', 'Strings free of rust and flat spots', 'Tuning holds through a session', 'No cracks or lifting around the bridge', 'Case latches and humidity pack checked'] },
+  nylon: { name: 'ukuleles',
+    clean: ['Wipe the strings and body with a dry, soft cloth after playing.', 'Play with clean, dry hands.', 'Use only products made for your instrument’s finish, and test them somewhere hidden first.'],
+    strings: ['Nylon and fluorocarbon strings stretch a lot: expect to retune often for the first few days.', 'Change them when they sound dull, fray or won’t hold their tuning.', 'Tie the bridge knots carefully so the ends can’t slip.'],
+    store: ['Keep it in its case, away from heat, direct sun and damp.', 'Steady humidity, roughly 40–60%, protects the thin wooden top.', 'Don’t leave it in a hot car.'],
+    pro: ['Cracks or a lifting bridge', 'Buzzing or very high action', 'Tuners that slip and won’t hold'],
+    checks: ['Wiped down after playing', 'Strings not frayed at the saddle', 'Tuning holds through a session', 'No cracks or lifting bridge'] },
+  bass: { name: 'electric basses',
+    clean: ['Wipe the strings, neck and body with a dry, soft cloth after playing.', 'Clean hands keep roundwound strings bright for longer.', 'Use only products made for your bass’s finish and fretboard.'],
+    strings: ['Bass strings last longer than guitar strings. Change them when they lose the tone you want, or won’t intonate.', 'Bend the string where it goes into the tuner post before cutting, so it doesn’t unravel.', 'Retune and stretch new strings a few times.'],
+    store: ['Keep it in a case or gig bag, away from heat and damp.', 'Big swings in temperature and humidity can shift the neck.', 'If your bass has active electronics, unplug the cable when you stop: that saves the battery.'],
+    pro: ['Crackling pots, jacks or electronics faults', 'Fret buzz or neck relief you aren’t sure about', 'Fret wear or a full setup'],
+    checks: ['Wiped down after playing', 'Cable unplugged (saves an active battery)', 'Strap buttons tight', 'Output jack firm, no crackle', 'Spare 9 V battery, for active basses'] },
+  violin: { name: 'bowed strings',
+    clean: ['Wipe rosin dust off the strings, fingerboard and top with a dry, soft cloth after every session.', 'Never use household cleaners or polish on the varnish.', 'Wipe the bow stick, but never touch the hair with your fingers.'],
+    strings: ['Change strings when they sound false or dull, or start to unravel. Many players change them every 6–12 months.', 'Change one string at a time, so the bridge and soundpost stay in place.', 'Check that the bridge stays upright while you tune: it can lean towards the fingerboard.'],
+    store: ['Loosen the bow hair after playing, and never overtighten it.', 'Keep it in its case, away from heat, sun and damp. Steady humidity matters especially.', 'Don’t leave it in a car.'],
+    pro: ['A bridge that leans, warps or falls', 'Open seams, cracks, or a soundpost that has moved', 'Bow rehairs and pegs that slip or stick'],
+    checks: ['Rosin wiped off strings and top', 'Bow hair loosened', 'Bridge upright, not leaning', 'Pegs and fine tuners turn smoothly', 'No open seams or buzzing'] },
+  banjo: { name: 'banjos',
+    clean: ['Wipe the strings and the metal parts with a dry, soft cloth after playing.', 'Keep the head clean and dry; a soft brush lifts dust.', 'Avoid household cleaners on the head, wood and plating.'],
+    strings: ['Banjo strings are light and wear quickly. Change them when they sound dull or won’t stay in tune.', 'The bridge isn’t fixed: note its position before restringing, and change strings one at a time.', 'Seat the loop ends firmly on the tailpiece.'],
+    store: ['Keep it in its case, away from heat and damp. Humidity changes alter head tension.', 'Check that the bridge hasn’t shifted after transport.'],
+    pro: ['Head tension or replacing the head', 'Neck adjustments or fret work', 'Loose hardware you can’t fix safely'],
+    checks: ['Strings and hardware wiped', 'Bridge in its marked position', 'Head clean and dry', 'Tailpiece and tuners firm'] },
+  mandolin: { name: 'mandolins',
+    clean: ['Wipe the strings and body with a dry, soft cloth after playing.', 'Play with clean, dry hands.', 'Use only products made for your instrument’s finish.'],
+    strings: ['Mandolins have eight strings in four pairs. Change them when they sound dull or won’t stay in tune.', 'The bridge floats: mark where it sits before restringing, and change one or two strings at a time.', 'Retune both strings of a pair to match exactly.'],
+    store: ['Keep it in its case, away from heat, sun and damp.', 'Steady humidity, roughly 40–60%, protects the top.'],
+    pro: ['Cracks or a sinking top', 'Bridge placement and intonation you can’t get right', 'Fret wear or neck adjustments'],
+    checks: ['Wiped down after playing', 'Bridge in its marked position', 'Each pair tuned in unison', 'No cracks around the bridge'] },
+};
+
+// Screens and Back: one screen at a time; the stack is what Back walks through (Android Back calls tunerBack)
+const SCREENS = ['welcome', 'room', 'home', 'hub', 'tuner', 'gig', 'checklist', 'journal'];
+const stack = [];
+const RENDER = { room: () => renderRoom(), home: () => { renderHome(); centerOn(inst, false); requestAnimationFrame(startRipples); }, hub: () => renderHub(), gig: () => renderGig(), checklist: () => renderChecklist(), journal: () => renderJournal() };
+function showScreen(id) {
+  const from = SCREENS.find(s => !$(s).hidden);
+  if (from === 'tuner' && id !== 'tuner') stopMic();
+  for (const s of SCREENS) $(s).hidden = s !== id;
+  RENDER[id]?.();
+  if (id === 'tuner') { idle(); if (!stream) startMic(); }
+  scrollTo(0, 0);
 }
-// Removed once told, so coming back from the tuner doesn't replay it
-// A tap skips straight to the finished screen
-function tellStory() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const home = $('home'), done = () => home.classList.remove('story');
-  home.classList.add('story'); setTimeout(done, 4400); home.addEventListener('pointerdown', done, { once: true });
+function go(id) {
+  if (stack.at(-1) === id) return; // a double tap doesn't stack the same screen twice
+  closeSheet(); stack.push(id); showScreen(id);
 }
-// The full opening on the first launch of the day; later the screen simply glides in, so the tuner is ready at once
-const today = new Date().toDateString();
-let fullOpening = true;
-try { fullOpening = localStorage.getItem('tunerrific-day') !== today; localStorage.setItem('tunerrific-day', today); } catch {}
-if (!fullOpening || matchMedia('(prefers-reduced-motion: reduce)').matches) intro.remove();
-else { setTimeout(endIntro, 2600); intro.addEventListener('click', endIntro); }
+function back() {
+  if (stack.length < 2) return false;
+  closeSheet(); stack.pop(); showScreen(stack.at(-1)); return true;
+}
+// Navigation end
+
+let room = loadRoom(), gigOpen = '', jEdit = '', notesTimer = 0;
+// Remember the day each instrument last reached in tune: the journal and hub show it
+function noteTuned() { if (room.tuned[inst] !== isoDay()) { room.tuned[inst] = isoDay(); saveRoom(); } }
+function selectInst(k) { if (k !== inst && TUNINGS[k]) { inst = k; tuning = firstTuning(k); setTuning(); } }
+const dayLabel = d => { const days = Math.round((new Date(isoDay() + 'T00:00') - new Date(d + 'T00:00')) / 864e5);
+  return days === 0 ? 'today' : days === 1 ? 'yesterday' : new Date(d + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: days > 300 ? 'numeric' : undefined }); };
+
+let toastTimer = 0, undoFn = null;
+function toast(msg, undo) {
+  const t = $('toast'); undoFn = undo || null;
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button id="undoBtn">Undo</button>' : ''}`;
+  t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; undoFn = null; }, 6000);
+}
+$('toast').onclick = e => { if (e.target.id === 'undoBtn' && undoFn) { const f = undoFn; undoFn = null; $('toast').hidden = true; f(); } };
+// Deletes take effect at once and offer Undo, so nothing is lost to a slip of the finger
+function removeWithUndo(a, id, what, redraw) {
+  const gone = R.remove(a, id); if (!gone) return;
+  saveRoom(); redraw();
+  toast(`${what} deleted`, () => { R.restore(a, gone); saveRoom(); redraw(); });
+}
+
+function renderRoom() {
+  $('quickTune').innerHTML = `${ICON.target}<span>Tune ${esc(fullName(inst))}</span><small>${esc(tuning)}</small>`;
+  for (const b of document.querySelectorAll('#room [data-inst]')) b.classList.toggle('picked', b.dataset.inst === inst);
+}
+
+function renderHub() {
+  $('hubName').textContent = fullName(inst);
+  $('hubSub').textContent = `${strings.length} strings · ${tuning}`;
+  $('hubArt').innerHTML = instrumentSvg(inst);
+  $('hubTune').innerHTML = `Tune ${esc(fullName(inst))}`;
+  $('hubTuning').innerHTML = `<span>${esc(tuning)}</span><span class="notes">${notesOf(inst, tuning)}</span>${ICON.right}`;
+  $('hubTools').innerHTML = [['pipe', ICON.pipe, 'Pitch pipe'], ['metronome', ICON.metro, 'Metronome'], ...(hasChords() ? [['chords', ICON.chords, 'Chords']] : [])]
+    .map(([k, icon, label]) => `<button class="tool glass" data-tool="${k}">${icon}<span>${label}</span></button>`).join('');
+  $('hubLast').textContent = room.tuned[inst] ? `Last tuned ${dayLabel(room.tuned[inst])}` : '';
+  renderCare();
+}
+function renderCare() {
+  const c = CARE[careFamily(inst)], rec = room.care[inst] || { changes: [], checks: [], notes: '' };
+  const li = a => `<ul>${a.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  $('careBody').innerHTML = `<p class="hint">General care for ${c.name}. Finishes and builds differ, so check your maker’s advice too.</p>
+    <details open><summary>Cleaning</summary>${li(c.clean)}</details>
+    <details><summary>Strings</summary>${li(c.strings)}</details>
+    <details><summary>Storage and climate</summary>${li(c.store)}</details>
+    <details><summary>When to see a technician</summary>${li(c.pro)}</details>
+    <h3>Maintenance checklist</h3>
+    <div class="checks">${c.checks.map(t => `<button class="check" role="checkbox" aria-checked="${rec.checks.includes(t)}" data-care="check" data-t="${esc(t)}"><i></i><span>${esc(t)}</span></button>`).join('')}</div>
+    ${rec.checks.length ? '<button class="link" data-care="uncheck">Clear the ticks</button>' : ''}
+    <h3>String changes</h3>
+    <div class="addrow"><input class="field" type="date" id="chDate" value="${isoDay()}" max="${isoDay()}" aria-label="Date the strings were changed">
+      <input class="field" id="chNote" maxlength="200" placeholder="Strings used (optional)" aria-label="Strings used"><button class="add" data-care="addChange">Log</button></div>
+    ${rec.changes.length ? `<ul class="log">${rec.changes.map(x => `<li><b>${esc(dayLabel(x.date))}</b><span>${esc(x.note) || 'Strings changed'}</span><button class="x" data-care="delChange" data-id="${esc(x.id)}" aria-label="Delete this record">${ICON.close}</button></li>`).join('')}</ul>`
+      : '<p class="empty">No string changes logged yet. Log one when you restring.</p>'}
+    <h3>Notes</h3>
+    <textarea class="field" id="careNotes" maxlength="4000" placeholder="String gauges, setup, anything to remember about this ${esc(fullName(inst).toLowerCase())}" aria-label="Notes about this instrument">${esc(rec.notes)}</textarea>`;
+}
+$('careBody').onclick = e => {
+  const b = e.target.closest('[data-care]'); if (!b) return;
+  const rec = R.careOf(room, inst), act = b.dataset.care;
+  if (act === 'check') { const t = b.dataset.t, i = rec.checks.indexOf(t); i < 0 ? rec.checks.push(t) : rec.checks.splice(i, 1); }
+  if (act === 'uncheck') rec.checks = [];
+  if (act === 'addChange') { if (!R.addChange(room, inst, $('chDate').value, $('chNote').value)) return toast('Pick a valid date first'); }
+  if (act === 'delChange') return removeWithUndo(rec.changes, b.dataset.id, 'Record', renderCare);
+  saveRoom(); renderCare();
+};
+$('careBody').oninput = e => {
+  if (e.target.id !== 'careNotes') return;
+  clearTimeout(notesTimer); const text = e.target.value, k = inst;
+  notesTimer = setTimeout(() => { R.careOf(room, k).notes = clip(text, 4000); saveRoom(); }, 400);
+};
+
+function progress(l) { const done = l.items.filter(i => i.done).length; return { done, all: l.items.length }; }
+function renderGig() {
+  const card = l => { const p = progress(l); return `<button class="row glass list" data-gig="open" data-id="${esc(l.id)}"><span class="txt"><b>${esc(l.name)}</b>
+    <small class="plain">${p.all ? `${p.done} of ${p.all} packed` : 'No items yet'}</small><span class="bar"><i style="width:${p.all ? Math.round(100 * p.done / p.all) : 0}%"></i></span></span>${ICON.right}</button>`; };
+  $('gigBody').innerHTML = `<button class="cta" data-gig="new">New checklist</button>
+    <h3>Your checklists</h3>
+    ${room.lists.length ? `<div class="rows">${room.lists.map(card).join('')}</div>` : '<p class="empty">No checklists yet. Start one from a template below, or a blank one above.</p>'}
+    <h3>Templates</h3><p class="hint">Reusable lists. Start a gig from one, or open it to edit.</p>
+    ${room.templates.length ? `<div class="rows">${room.templates.map(t => `<div class="row glass tpl"><span class="txt"><b>${esc(t.name)}</b><small class="plain">${t.items.length} items</small></span>
+      <button class="chip" data-gig="use" data-id="${esc(t.id)}">Use</button><button class="chip" data-gig="open" data-id="${esc(t.id)}">Edit</button></div>`).join('')}</div>` : '<p class="empty">No templates. Save any checklist as a template to reuse it.</p>'}`;
+}
+$('gigBody').onclick = e => {
+  const b = e.target.closest('[data-gig]'); if (!b) return;
+  const act = b.dataset.gig;
+  if (act === 'new') { const l = R.addList(room, 'New checklist'); saveRoom(); gigOpen = l.id; go('checklist'); }
+  if (act === 'use') { const t = R.find(room, b.dataset.id); if (!t) return; const l = R.addList(room, t.name, t); saveRoom(); gigOpen = l.id; go('checklist'); }
+  if (act === 'open') { gigOpen = b.dataset.id; go('checklist'); }
+};
+function renderChecklist() {
+  const l = R.find(room, gigOpen);
+  if (!l) { $('clTitle').textContent = 'Checklist'; $('clBody').innerHTML = '<p class="empty">This checklist was deleted.</p>'; return; }
+  const tpl = R.isTemplate(room, l), p = progress(l);
+  $('clTitle').textContent = tpl ? 'Template' : 'Checklist';
+  $('clSub').textContent = tpl ? 'Edit, then use it for a gig' : p.all ? `${p.done} of ${p.all} packed` : 'Add what you need to take';
+  $('clBody').innerHTML = `<input class="field name" id="clName" maxlength="80" value="${esc(l.name)}" aria-label="Checklist name">
+    ${!tpl && p.all ? `<span class="bar big" role="progressbar" aria-valuemin="0" aria-valuemax="${p.all}" aria-valuenow="${p.done}" aria-label="Packed"><i style="width:${Math.round(100 * p.done / p.all)}%"></i></span>` : ''}
+    <ul class="items">${l.items.map(i => `<li data-id="${esc(i.id)}">${tpl ? '' : `<button class="check" role="checkbox" aria-checked="${i.done}" data-cl="toggle" aria-label="Packed: ${esc(i.text)}"><i></i></button>`}
+      <input class="field" value="${esc(i.text)}" maxlength="200" data-cl="edit" aria-label="Item"><button class="x" data-cl="del" aria-label="Delete ${esc(i.text)}">${ICON.close}</button></li>`).join('')}</ul>
+    ${l.items.length ? '' : '<p class="empty">Nothing on this list yet.</p>'}
+    <div class="addrow"><input class="field" id="clNew" maxlength="200" placeholder="Add an item" aria-label="New item"><button class="add" data-cl="add">Add</button></div>
+    <div class="acts">${tpl ? '<button class="chip" data-cl="use">Use for a gig</button>' : `<button class="chip" data-cl="reset">Untick all</button><button class="chip" data-cl="dup">Duplicate</button><button class="chip" data-cl="tpl">Save as template</button>`}
+      <button class="chip danger" data-cl="delList">Delete</button></div>`;
+}
+$('clBody').onclick = e => {
+  const b = e.target.closest('[data-cl]'); if (!b) return;
+  const l = R.find(room, gigOpen); if (!l) return;
+  const act = b.dataset.cl, item = l.items.find(i => i.id === b.closest('li')?.dataset.id);
+  if (act === 'toggle' && item) item.done = !item.done;
+  if (act === 'del' && item) return removeWithUndo(l.items, item.id, 'Item', renderChecklist);
+  if (act === 'add') { if (!R.addItem(l, $('clNew').value)) return; saveRoom(); renderChecklist(); $('clNew').focus(); return; }
+  if (act === 'reset') R.reset(l);
+  if (act === 'dup') { const c = R.addList(room, `${l.name} (copy)`, l); saveRoom(); gigOpen = c.id; renderChecklist(); return toast('Duplicated'); }
+  if (act === 'tpl') { R.asTemplate(room, l); saveRoom(); return toast('Saved as a template'); }
+  if (act === 'use') { const c = R.addList(room, l.name, l); saveRoom(); gigOpen = c.id; renderChecklist(); return toast('New checklist made from the template'); }
+  if (act === 'delList') { const a = R.isTemplate(room, l) ? room.templates : room.lists, gone = R.remove(a, l.id); saveRoom(); back();
+    return toast(`“${l.name}” deleted`, () => { R.restore(a, gone); saveRoom(); if (!$('gig').hidden) renderGig(); }); }
+  if (!['toggle', 'reset'].includes(act)) return;
+  saveRoom(); renderChecklist();
+};
+$('clBody').onchange = e => {
+  const l = R.find(room, gigOpen); if (!l) return;
+  if (e.target.id === 'clName') { l.name = clip(e.target.value, 80).trim() || l.name; saveRoom(); }
+  if (e.target.dataset.cl === 'edit') { const item = l.items.find(i => i.id === e.target.closest('li').dataset.id), t = clip(e.target.value, 200).trim();
+    if (item && t) { item.text = t; saveRoom(); } else if (item) e.target.value = item.text; }
+};
+$('clBody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'clNew') { e.preventDefault(); $('clBody').querySelector('[data-cl="add"]').click(); } };
+
+let jKind = 'practice';
+function renderJournal() {
+  const recent = Object.entries(room.tuned).sort((a, b) => b[1].localeCompare(a[1])).slice(0, 4);
+  const kinds = { goal: 'Goal', practice: 'Practice', note: 'Note' };
+  $('jBody').innerHTML = `<div class="panel compose">
+      <div class="seg glass">${Object.entries(kinds).map(([k, n]) => `<button data-j="kind" data-k="${k}" aria-pressed="${k === jKind}">${n}</button>`).join('')}</div>
+      <textarea class="field" id="jText" maxlength="4000" placeholder="${jKind === 'goal' ? 'A goal, e.g. play the F barre chord cleanly' : jKind === 'practice' ? 'What you practised today' : 'Anything worth remembering'}" aria-label="New ${kinds[jKind].toLowerCase()}"></textarea>
+      <div class="addrow"><select class="field" id="jInst" aria-label="Instrument"><option value="">Any instrument</option>${INSTRUMENTS.map(k => `<option value="${esc(k)}"${k === inst ? ' selected' : ''}>${esc(fullName(k))}</option>`).join('')}</select>
+        <button class="add" data-j="add">Add</button></div></div>
+    ${recent.length ? `<p class="hint">Last tuned: ${recent.map(([k, d]) => `${esc(fullName(k))} ${esc(dayLabel(d))}`).join(' · ')}</p>` : ''}
+    ${room.journal.length ? `<ul class="entries">${room.journal.map(x => `<li class="glass${x.done ? ' done' : ''}" data-id="${esc(x.id)}"><div class="meta"><b>${kinds[x.kind]}</b><span>${esc(dayLabel(x.date))}${x.inst ? ` · ${esc(fullName(x.inst))}` : ''}</span></div>
+      ${jEdit === x.id ? `<textarea class="field" maxlength="4000" aria-label="Edit entry">${esc(x.text)}</textarea><div class="acts"><button class="chip" data-j="save">Save</button><button class="chip" data-j="cancel">Cancel</button></div>`
+        : `<p>${esc(x.text)}</p><div class="acts">${x.kind === 'goal' ? `<button class="chip" data-j="done" aria-pressed="${x.done}">${x.done ? 'Achieved' : 'Mark achieved'}</button>` : ''}<button class="chip" data-j="edit">Edit</button><button class="chip danger" data-j="del">Delete</button></div>`}</li>`).join('')}</ul>`
+      : '<p class="empty">Your journal is empty. Set a goal or note what you practised today.</p>'}`;
+}
+$('jBody').onclick = e => {
+  const b = e.target.closest('[data-j]'); if (!b) return;
+  const act = b.dataset.j, x = room.journal.find(j => j.id === b.closest('li')?.dataset.id);
+  if (act === 'kind') { jKind = b.dataset.k; const t = $('jText').value; renderJournal(); $('jText').value = t; return; }
+  if (act === 'add') { if (!R.addEntry(room, jKind, $('jInst').value, $('jText').value)) return $('jText').focus(); }
+  if (act === 'edit' && x) { jEdit = x.id; renderJournal(); return; }
+  if (act === 'cancel') jEdit = '';
+  if (act === 'save' && x) { const t = clip(b.closest('li').querySelector('textarea').value, 4000).trim(); if (t) x.text = t; jEdit = ''; }
+  if (act === 'done' && x) x.done = !x.done;
+  if (act === 'del' && x) return removeWithUndo(room.journal, x.id, 'Entry', renderJournal);
+  saveRoom(); renderJournal();
+};
+
+// Sheets reached from the room: the music desk's tools, the care bench's instrument list and the room menu
+const deskHtml = () => `<h2>Music Desk</h2><div class="rows">${[
+  ['deskMetro', ICON.metro, 'Metronome', '2/4 to 6/8, 30 to 240 BPM'], ['deskPipe', ICON.pipe, 'Pitch pipe', `Reference notes for ${fullName(inst)}, ${tuning}`],
+  ['deskChords', ICON.chords, 'Chord library', '156 guitar chords, plus other instruments'], ['deskEar', ICON.ear, 'Ear trainer', 'Hear a chord, name its type'],
+  ['deskChanges', ICON.target, 'Chord changes', 'Switch between two chords for a minute']]
+  .map(([a, icon, t, s]) => `<button class="row glass" data-act="${a}"><span class="ico">${icon}</span><span class="txt"><b>${t}</b><small class="plain">${esc(s)}</small></span>${ICON.right}</button>`).join('')}</div>`;
+const benchHtml = () => `<h2>Care Bench</h2><p class="hint">Cleaning, strings, storage and your maintenance records, for each instrument.</p><div class="rows">${INSTRUMENTS.map(k => {
+  const n = room.care[k]?.changes.length || 0;
+  return `<button class="row glass${k === inst ? ' sel' : ''}" data-act="careFor" data-inst="${esc(k)}"><span class="txt"><b>${esc(fullName(k))}</b><small class="plain">${n ? `Strings last changed ${esc(dayLabel(room.care[k].changes[0].date))}` : 'No records yet'}</small></span>${ICON.right}</button>`; }).join('')}</div>`;
+const menuHtml = () => `<h2>The Common Room</h2><div class="rows">${[
+  ['tuneNow', ICON.target, `Tune ${fullName(inst)}`], ['toWall', ICON.chords, 'Instrument wall'], ['openDesk', ICON.metro, 'Music desk'],
+  ['toGig', ICON.check, 'Gig station'], ['openBench', ICON.peg, 'Care bench'], ['toJournal', ICON.mail, 'Journal'], ['openOptions', ICON.gear, 'Options']]
+  .map(([a, icon, t]) => `<button class="row glass" data-act="${a}"><span class="ico">${icon}</span><span class="txt"><b>${esc(t)}</b></span>${ICON.right}</button>`).join('')}</div>`;
+Object.assign(ACTIONS, {
+  deskMetro: () => openSheet(metroHtml(), 'Metronome'),
+  deskPipe: () => openSheet(pipeHtml(), 'Pitch pipe'),
+  deskChords: () => { chordTab = 'Library'; openSheet(chordsHtml(), 'Chords'); },
+  deskEar: () => { chordTab = 'Ear trainer'; openSheet(chordsHtml(), 'Ear trainer'); },
+  deskChanges: () => { chordTab = 'Changes'; openSheet(chordsHtml(), 'Chord changes'); },
+  careFor: b => { selectInst(b.dataset.inst); go('hub'); requestAnimationFrame(() => $('hubCare').scrollIntoView({ block: 'start' })); },
+  tuneNow: () => go('tuner'), toWall: () => go('home'), toGig: () => go('gig'), toJournal: () => go('journal'),
+  openDesk: () => openSheet(deskHtml(), 'Music desk'), openBench: () => openSheet(benchHtml(), 'Care bench'), openOptions: () => openSheet(optionsHtml(), 'Options'),
+});
+
+// Room objects: instruments open their hub; furniture opens its station
+$('room').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.inst) { selectInst(b.dataset.inst); return go('hub'); }
+  ({ oWall: () => go('home'), oDesk: ACTIONS.openDesk, oCare: ACTIONS.openBench, oJournal: () => go('journal'), oGig: () => go('gig'),
+    quickTune: () => go('tuner'), roomMenu: () => openSheet(menuHtml(), 'The common room'), roomOptions: ACTIONS.openOptions })[b.id]?.();
+};
+$('hubTune').onclick = () => go('tuner');
+$('hubTuning').onclick = () => openSheet(presetsHtml(), 'Tuning preset');
+$('hubTools').onclick = e => {
+  const k = e.target.closest('[data-tool]')?.dataset.tool;
+  if (k === 'metronome') openSheet(metroHtml(), 'Metronome');
+  if (k === 'pipe') openSheet(pipeHtml(), 'Pitch pipe');
+  if (k === 'chords') ACTIONS.deskChords();
+};
+for (const b of document.querySelectorAll('[data-back]')) { b.innerHTML = ICON.back; b.onclick = back; }
+for (const e of document.querySelectorAll('#room [data-art]')) e.innerHTML = instrumentSvg(e.dataset.art);
+
+// The door: fades in from the dark, swings open on warm light, and steps through into the room. Played on first
+// entry only; a tap skips it, and it can never hold the app: it finishes itself if anything interrupts it.
+function openDoor() {
+  const door = $('door');
+  let done = false;
+  const finish = () => { if (done) return; done = true; door.hidden = true; room.intro = true; saveRoom(); };
+  const through = () => { if (door.classList.contains('through')) return; door.classList.add('through'); $('room').classList.add('arrive'); setTimeout(finish, 900); };
+  door.hidden = false;
+  door.onclick = through;
+  setTimeout(through, 2700);
+  setTimeout(finish, 6000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); }, { once: true });
+}
+function enterRoom() {
+  stack.length = 0; stack.push('room'); showScreen('room');
+  if (opensDoor(room, matchMedia('(prefers-reduced-motion: reduce)').matches)) openDoor();
+  else if (!room.intro) { room.intro = true; saveRoom(); }
+}
+
+setTuning();
+$('doorSkip').onclick = e => { e.stopPropagation(); $('door').click(); };
+if (onboarded) enterRoom(); else showScreen('welcome');
 </script>
 </body>
 </html>
