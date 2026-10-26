@@ -1,0 +1,149 @@
+// Common room: stored records, upgrades, checklists, care logs, the journal, the door and Back. Run: npm test
+// Runs the app's own code from tuner.html with only localStorage, toast and the screens stubbed.
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const src = readFileSync(new URL('../tuner.html', import.meta.url), 'utf8');
+const grab = re => { const m = src.match(re); assert(m, `code block not found: ${re}`); return m[0]; };
+const INSTRUMENTS = ['Guitar', '12-String', 'Bass', 'Ukulele', 'Violin', 'Cello'];
+const records = grab(/const ROOM_KEY = [\s\S]*?\/\/ Room records end/);
+
+function load(store = {}) {
+  const calls = { set: [], toast: [] };
+  const localStorage = { getItem: k => k in store ? store[k] : null, setItem: (k, v) => { calls.set.push(k); store[k] = String(v); } };
+  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, opensDoor, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY };`)(
+    INSTRUMENTS, localStorage, msg => calls.toast.push(msg));
+  return { m, store, calls };
+}
+
+// A fresh install: valid empty records, the three starter templates, the door still to play
+{
+  const { m } = load();
+  const r = m.room;
+  assert.equal(r.v, 1); assert.equal(r.intro, false);
+  assert.deepEqual([r.lists, r.journal, r.care, r.tuned].map(x => Object.keys(x).length), [0, 0, 0, 0]);
+  assert.deepEqual(r.templates.map(t => t.name), ['Acoustic gig', 'Band gig', 'Orchestra or rehearsal']);
+  assert(r.templates.every(t => t.items.length >= 9 && t.items.every(i => i.text && i.done === false)));
+}
+
+// Upgrading from 1.0.x: the tuner's own settings key is never read or written by the room
+{
+  const settings = JSON.stringify({ inst: 'Bass', tuning: 'Drop D', custom: { Guitar: 'D2 A2 D3 G3 B3 E4' }, onboarded: true, a4: 442 });
+  const { m, store, calls } = load({ tunerrific: settings });
+  m.room.intro = true; m.saveRoom();
+  assert.equal(store.tunerrific, settings, 'tuner settings changed');
+  assert.deepEqual(calls.set, ['tunerrific-room'], 'room wrote a key other than its own');
+}
+
+// Cleaning is idempotent, and user choices survive: deleted templates are not seeded again
+{
+  const { m } = load();
+  const once = m.cleanRoom({ intro: true, templates: [], lists: [{ id: 'a', name: 'Gig', items: [{ id: 'i', text: 'Cable', done: true }] }] });
+  assert.deepEqual(once.templates, []);
+  assert.deepEqual(m.cleanRoom(JSON.parse(JSON.stringify(once))), once, 'cleaning twice changed the data');
+}
+
+// Broken or hostile storage: unreadable JSON is kept aside, bad fields are dropped, sizes are capped
+{
+  const { m, store } = load({ 'tunerrific-room': '{"lists":[{' });
+  assert.equal(m.room.intro, false);
+  assert.equal(store['tunerrific-room-unreadable'], '{"lists":[{', 'unreadable data was not kept');
+  const r = m.cleanRoom({ intro: 'yes', lists: 'nope', journal: [{ text: '' }, { text: 'x'.repeat(9000), kind: 'rant', inst: 'Theremin', date: 'soon' }, 7],
+    care: { Guitar: { changes: [{ date: '2026-02-30x' }, { date: '2026-02-01', note: 'D’Addario 12s' }], checks: [1, 'Wiped'], notes: 5 }, Kazoo: { notes: 'hi' } },
+    tuned: { Guitar: '2026-01-02', Bass: 'today' }, templates: [{ name: '', items: [{ text: '  ' }, { text: 'Rosin' }] }] });
+  assert.equal(r.intro, false);
+  assert.deepEqual(r.lists, []);
+  assert.equal(r.journal.length, 1);
+  assert.deepEqual([r.journal[0].text.length, r.journal[0].kind, r.journal[0].inst], [4000, 'note', '']);
+  assert.deepEqual(Object.keys(r.care), ['Guitar']);
+  assert.deepEqual(r.care.Guitar.changes.map(c => c.date), ['2026-02-01']);
+  assert.deepEqual(r.care.Guitar.checks, ['Wiped']); assert.equal(r.care.Guitar.notes, '');
+  assert.deepEqual(r.tuned, { Guitar: '2026-01-02' });
+  assert.deepEqual([r.templates[0].name, r.templates[0].items.map(i => i.text)], ['Checklist', ['Rosin']]);
+  assert.equal(m.cleanRoom({ lists: Array.from({ length: 200 }, () => ({ name: 'L', items: [] })) }).lists.length, 60);
+}
+
+// Checklists: start from a template, add, tick, untick all, duplicate, save as a template, delete with undo
+{
+  const { m } = load();
+  const { R, room } = m, tpl = room.templates[0];
+  const l = R.addList(room, ' Friday at the Crown ', tpl);
+  assert.equal(l.name, 'Friday at the Crown');
+  assert.equal(l.items.length, tpl.items.length);
+  assert(l.items.every((i, k) => i.text === tpl.items[k].text && i.id !== tpl.items[k].id && !i.done), 'template items not copied fresh');
+  assert.equal(R.addItem(l, '   '), null);
+  const cap = R.addItem(l, ' Capo ');
+  assert.equal(cap.text, 'Capo');
+  l.items[0].done = cap.done = true;
+  R.reset(l); assert(l.items.every(i => !i.done));
+  const copy = R.addList(room, `${l.name} (copy)`, l);
+  copy.items[0].text = 'changed'; assert.notEqual(l.items[0].text, 'changed', 'duplicate shares items with the original');
+  const t2 = R.asTemplate(room, l);
+  assert.equal(room.templates[0], t2); assert(R.isTemplate(room, t2)); assert(!R.isTemplate(room, l));
+  const before = l.items.map(i => i.id), gone = R.remove(l.items, l.items[2].id);
+  assert.equal(l.items.length, before.length - 1);
+  R.restore(l.items, gone); assert.deepEqual(l.items.map(i => i.id), before, 'undo did not restore the item in place');
+  assert.equal(R.remove(l.items, 'missing'), null);
+  assert.equal(R.find(room, l.id), l); assert.equal(R.find(room, t2.id), t2);
+}
+
+// Care records stay with their instrument, newest first; bad dates and unknown instruments are refused
+{
+  const { m } = load();
+  const { R, room } = m;
+  R.addChange(room, 'Violin', '2026-03-01', 'Dominants');
+  R.addChange(room, 'Violin', '2026-05-09', '');
+  R.addChange(room, 'Guitar', '2026-04-04', '10s');
+  assert.deepEqual(room.care.Violin.changes.map(c => c.date), ['2026-05-09', '2026-03-01']);
+  assert.deepEqual(room.care.Guitar.changes.map(c => c.note), ['10s']);
+  assert.equal(R.addChange(room, 'Violin', '9 May', 'x'), null);
+  assert.equal(R.addChange(room, 'Kazoo', '2026-05-09', 'x'), null);
+  assert.equal(room.care.Violin.changes.length, 2);
+}
+
+// Journal: entries are trimmed, newest first, and survive a save and reload
+{
+  const { m, store } = load();
+  const { R, room } = m;
+  assert.equal(R.addEntry(room, 'goal', 'Guitar', '   '), null);
+  R.addEntry(room, 'goal', 'Guitar', ' Clean F barre chord ');
+  R.addEntry(room, 'practice', 'Nope', 'Scales 20 min');
+  assert.deepEqual(room.journal.map(e => [e.kind, e.inst, e.text]), [['practice', '', 'Scales 20 min'], ['goal', 'Guitar', 'Clean F barre chord']]);
+  room.journal[1].done = true; m.saveRoom();
+  const again = load(store).m.room;
+  assert.deepEqual(again.journal.map(e => [e.text, e.done]), [['Scales 20 min', false], ['Clean F barre chord', true]]);
+}
+
+// Storage full: the save fails loudly instead of losing changes silently
+{
+  const { m, calls } = (() => { const x = load(); return x; })();
+  const full = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = cleanRoom(null);\nreturn () => saveRoom();`)(
+    INSTRUMENTS, { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } }, msg => calls.toast.push(msg));
+  assert.equal(full(), false); assert.match(calls.toast[0], /storage/i);
+}
+
+// The door: first entry only, never with reduced motion
+{
+  const { m } = load();
+  assert.equal(m.opensDoor({ intro: false }, false), true);
+  assert.equal(m.opensDoor({ intro: true }, false), false);
+  assert.equal(m.opensDoor({ intro: false }, true), false);
+}
+
+// Back walks the screens in order; a double tap doesn't stack a screen twice; leaving the tuner stops the mic
+{
+  const els = {}, log = [];
+  const $ = id => els[id] ||= { hidden: true };
+  const nav = new Function('$', 'closeSheet', 'stopMic', 'startMic', 'idle', 'scrollTo', 'renderRoom', 'renderHub', 'renderGig', 'renderChecklist', 'renderJournal', 'renderHome', 'centerOn', 'requestAnimationFrame', 'inst', 'stream',
+    `${grab(/const SCREENS = [\s\S]*?\/\/ Navigation end/)}\nreturn { go, back, stack, showScreen };`)(
+    $, () => log.push('closeSheet'), () => log.push('stopMic'), () => log.push('startMic'), () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, 'Guitar', null);
+  const visible = () => ['welcome', 'room', 'home', 'hub', 'tuner', 'gig', 'checklist', 'journal'].filter(s => !$(s).hidden);
+  nav.stack.push('room'); nav.showScreen('room');
+  nav.go('hub'); nav.go('hub'); nav.go('tuner');
+  assert.deepEqual(nav.stack, ['room', 'hub', 'tuner']); assert.deepEqual(visible(), ['tuner']);
+  assert(log.includes('startMic'));
+  assert.equal(nav.back(), true); assert.deepEqual(visible(), ['hub']); assert(log.includes('stopMic'), 'mic left running after leaving the tuner');
+  assert.equal(nav.back(), true); assert.deepEqual(visible(), ['room']);
+  assert.equal(nav.back(), false, 'Back at the room should let Android leave the app');
+}
+console.log('common room records, upgrades, checklists, care, journal, door and Back pass');
