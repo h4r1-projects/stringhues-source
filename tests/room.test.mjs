@@ -35,6 +35,33 @@ function load(store = {}) {
   assert.deepEqual(calls.set, ['tunerrific-room'], 'room wrote a key other than its own');
 }
 
+// Upgrading from the first room build (no theme, journal entries without titles): nothing is lost, the look defaults to the Common Room
+{
+  const old = { v: 1, intro: true, templates: [], lists: [{ id: 'g1', name: 'Friday', items: [{ id: 'i1', text: 'Capo', done: true }] }],
+    journal: [{ id: 'j1', date: '2026-09-01', kind: 'goal', inst: 'Violin', text: 'Vibrato', done: true }, { id: 'j2', date: '2026-09-02', kind: 'practice', inst: '', text: 'Scales' }],
+    care: { Violin: { changes: [{ id: 'c1', date: '2026-08-30', note: 'Dominants' }], checks: ['Wiped'], notes: 'Bridge leans' } }, tuned: { Violin: '2026-09-02' } };
+  const { m, store } = load({ 'tunerrific-room': JSON.stringify(old) });
+  const r = m.room;
+  assert.equal(r.theme, 'room'); assert.equal(r.intro, true, 'the door would play again after an upgrade');
+  assert.deepEqual(r.journal.map(e => [e.id, e.kind, e.inst, e.text, e.title, e.done]), [['j1', 'goal', 'Violin', 'Vibrato', '', true], ['j2', 'practice', '', 'Scales', '', false]]);
+  assert.deepEqual(r.lists, old.lists); assert.deepEqual(r.care, old.care); assert.deepEqual(r.tuned, old.tuned); assert.deepEqual(r.templates, []);
+  m.saveRoom(); assert.deepEqual(load(store).m.room, r, 'save and reload changed the upgraded record');
+}
+
+// Upgrading from 1.0.2, which had no room yet: the room starts fresh and the door plays once, then never again
+{
+  const { m, store } = load({ tunerrific: JSON.stringify({ inst: 'Cello', onboarded: true }) });
+  assert.equal(m.opensDoor(m.room, false), true);
+  m.room.intro = true; m.saveRoom();
+  assert.equal(load(store).m.opensDoor(load(store).m.room, false), false);
+}
+
+// A record written by a newer build: fields this build knows are kept, unknown ones don't break loading
+{
+  const { m } = load({ 'tunerrific-room': JSON.stringify({ v: 2, intro: true, theme: 'zen', future: { x: 1 }, journal: [{ text: 'Hi', kind: 'setlist', mood: 'good' }] }) });
+  assert.deepEqual([m.room.v, m.room.intro, m.room.theme, m.room.journal[0].kind, m.room.journal[0].text], [1, true, 'zen', 'setlist', 'Hi']);
+}
+
 // Cleaning is idempotent, and user choices survive: deleted templates are not seeded again
 {
   const { m } = load();
@@ -135,7 +162,7 @@ function load(store = {}) {
 // Back walks the screens in order; a double tap doesn't stack a screen twice; leaving the tuner stops the mic
 {
   const els = {}, log = [];
-  const $ = id => els[id] ||= { hidden: true, children: [] };
+  const $ = id => els[id] ||= { hidden: true, children: [], querySelector: () => null };
   const document = { body: { classList: { toggle() {} } } };
   const nav = new Function('document', '$', 'closeSheet', 'stopMic', 'startMic', 'idle', 'scrollTo', 'renderRoom', 'renderGallery', 'renderHub', 'renderTunings', 'renderCare', 'renderGig', 'renderChecklist', 'renderJournal', 'renderSettings', 'requestAnimationFrame', 'inst', 'stream',
     `${grab(/const SCREENS = [\s\S]*?\/\/ Navigation end/)}\nreturn { go, back, tab, stack, showScreen };`)(
