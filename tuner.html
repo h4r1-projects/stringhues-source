@@ -67,6 +67,14 @@
   .songs .x svg { transform: rotate(-90deg); } .songs li .x:last-child svg { transform: none; }
   .ptimer { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; margin: 14px 0 4px; } .ptimer .txt b { font: 500 22px/1.1 var(--serif); }
   .logo-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+  body:has(#practice:not([hidden])) .bg, body:has(#journal:not([hidden])) .bg, body:has(#gig:not([hidden])) .bg, body:has(#checklist:not([hidden])) .bg,
+  body:has(#care:not([hidden])) .bg, body:has(#tunings:not([hidden])) .bg, body:has(#settings:not([hidden])) .bg { background: url(art/room.jpg) no-repeat var(--corner, 50% 50%) / 300% auto; filter: blur(3px) saturate(.9); }
+  body:has(#practice:not([hidden])) { --corner: 92% 72%; } body:has(#journal:not([hidden])) { --corner: 50% 55%; }
+  body:has(#gig:not([hidden])), body:has(#checklist:not([hidden])) { --corner: 92% 48%; } body:has(#care:not([hidden])) { --corner: 4% 56%; }
+  body:has(#tunings:not([hidden])) { --corner: 2% 28%; } body:has(#settings:not([hidden])) { --corner: 50% 40%; }
+  body:has(#practice:not([hidden])) .bg::after, body:has(#journal:not([hidden])) .bg::after, body:has(#gig:not([hidden])) .bg::after, body:has(#checklist:not([hidden])) .bg::after,
+  body:has(#care:not([hidden])) .bg::after, body:has(#tunings:not([hidden])) .bg::after, body:has(#settings:not([hidden])) .bg::after {
+    content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 4, 3, .78), rgba(6, 4, 3, .66) 40%, rgba(6, 4, 3, .84)); }
   .wallscreen .ggrid { grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
   .wallscreen .gcard { background: none; border: 0; min-height: 0; padding: 0 0 6px; }
   .wallscreen .gcard b { font: 500 12.5px/1.15 var(--font); color: #f1e6cc; background: rgba(14, 10, 7, .78); border: 1px solid rgba(212, 180, 110, .45); padding: 4px 6px; border-radius: 8px; margin-top: 2px; }
@@ -84,7 +92,8 @@
   .gcard b { font: 500 13px/1.2 var(--font); text-align: center; color: var(--text); }
   .gcard.on { border-color: var(--card-edge-on); box-shadow: 0 0 0 1px var(--card-edge-on), 0 0 22px var(--card-glow); }
   /* Hub: the instrument on the left, its actions on the right, quick tools below */
-  .hub-top { display: grid; grid-template-columns: 42% 1fr; gap: 12px; align-items: center; margin-top: 14px; }
+  .hub-top { display: grid; grid-template-columns: 38% 1fr; gap: 10px; align-items: center; margin-top: 14px; }
+  .hub-acts .arow { white-space: nowrap; font-size: 15px; padding: 0 10px; } .hub-acts .arow span { overflow: hidden; text-overflow: ellipsis; }
   .hub-art { width: 100%; aspect-ratio: 100 / 154; margin: 0; }
   .hub-art .art { width: 100%; height: 100%; }
   .hub-acts { display: flex; flex-direction: column; gap: 8px; }
@@ -217,6 +226,7 @@
   .empty { color: var(--muted); text-align: center; padding: 14px 8px; margin: 0; }
   .chip { padding: 10px 14px; border-radius: 999px; background: var(--chip); color: var(--text); font-weight: 500; font-size: 14px; min-height: 40px; }
   .chip.danger { color: var(--sharp); }
+  .chip svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
   .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
   .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .meter { display: block; height: 6px; border-radius: 3px; background: var(--chip); overflow: hidden; margin-top: 8px; }
@@ -1798,7 +1808,7 @@ function cleanRoom(raw) {
   const setlist = l => obj(l) ? { id: clip(l.id, 40) || newId(), name: clip(l.name, 80).trim() || 'Setlist', songs: arr(l.songs, 80, song) } : null;
   const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: DAY_RE.test(e.date) ? e.date : isoDay(),
     kind: JOURNAL_KINDS.includes(e.kind) ? e.kind : 'note', title: clip(e.title, 80), inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
-  return { v: ROOM_V, intro: r.intro === true, sound: r.sound !== false, setlists: arr(r.setlists, 40, setlist), practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
+  return { v: ROOM_V, intro: r.intro === true, explored: r.explored === true, sound: r.sound !== false, setlists: arr(r.setlists, 40, setlist), practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
     fretBest: Number.isInteger(r.fretBest) && r.fretBest > 0 ? Math.min(r.fretBest, 9999) : 0, lists: arr(r.lists, 60, list), journal: arr(r.journal, 1000, entry), care, tuned,
     // starter templates are seeded once; a user who deletes them all keeps an empty list
     templates: Array.isArray(r.templates) ? arr(r.templates, 60, list) : starterTemplates() };
@@ -1820,7 +1830,7 @@ const R = {
   addChange(room, k, date, note) {
     if (!DAY_RE.test(date) || !INSTRUMENTS.includes(k)) return null;
     const c = { id: newId(), date, note: clip(note, 200).trim() }, log = R.careOf(room, k).changes;
-    log.push(c); log.sort((a, b) => b.date.localeCompare(a.date)); log.splice(200); return c;
+    log.unshift(c); log.sort((a, b) => b.date.localeCompare(a.date)); log.splice(200); return c;   // newest first, also within a day
   },
   addEntry(room, kind, k, text, title = '') {
     const t = clip(text, 4000).trim(); if (!t) return null;
@@ -2215,7 +2225,7 @@ $('jBody').onclick = e => {
 
 // Settings: the tuner options as a screen, plus the look, data and about
 function renderSettings() {
-  $('setBody').innerHTML = optionsHtml().replace(/^<h2>Options<\/h2>/, '') + `<h3>More</h3><div class="rows">${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About Emberluth', 'Version, privacy, feedback')}</div>`;
+  $('setBody').innerHTML = optionsHtml().replace(/^<h2>Options<\/h2>/, '') + `<h3>More</h3><div class="rows">${row('replayIntro', ICON.wave, 'Replay the opening', 'Step into the room again')}${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About Emberluth', 'Version, privacy, feedback')}</div>`;
 }
 function refreshOptions() { if (!$('settings').hidden) renderSettings(); else $('sheetBody').innerHTML = optionsHtml(); }
 const dataHtml = () => `<h2>Data and storage</h2><p class="hint">Everything stays on this phone. Nothing is sent anywhere, and Android backup is switched off for this app, so uninstalling it removes your data.</p>
@@ -2245,6 +2255,7 @@ Object.assign(ACTIONS, {
   tuneNow: () => go('tuner'), toGallery: () => tab('gallery'), toPractice: () => tab('practice'), toGig: () => go('gig'), toJournal: () => tab('journal'), toSettings: () => tab('settings'),
   toTunings: () => go('tunings'), toCare: () => { careTab = 'guide'; go('care'); }, toNotes: () => { careTab = 'maintenance'; go('care'); requestAnimationFrame(() => $('careNotes')?.focus()); },
   openBench: () => openSheet(benchHtml(), 'Instrument care'), openOptions: () => tab('settings'),
+  replayIntro: () => { tab('room'); if (stillRoom()) return toast('The opening is off while Reduce motion is on'); room.intro = false; openIntro(); },
   dataInfo: () => openSheet(dataHtml(), 'Data and storage'), about: () => openSheet(aboutHtml(), 'About'),
 });
 for (const id of ['hubActs', 'hubQuick', 'tunList', 'practiceBody']) $(id).onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
@@ -2410,6 +2421,7 @@ const scene = { gl: null, place: 0, pos: 0, vel: 0, target: 0, lean: [0, 0], til
 
 function sceneLine(id) {
   const t = isoDay(), ago = d => d ? Math.round((Date.parse(t) - Date.parse(d)) / 864e5) : null;
+  if (id === 'room' && !room.explored) return 'Swipe across the room, or tap the arrows, to visit each place.';
   if (id === 'room') { const n = activeStreak(room, t); return n > 1 ? `${n} days playing in a row. The fire is roaring.` : n ? 'You played today. The fire is warm.' : 'The fire is low. Tune up and it will catch.'; }
   if (id === 'wall') { const dusty = INSTRUMENTS.filter(k => room.tuned[k] && ago(room.tuned[k]) > 14).length; return `${INSTRUMENTS.length} instruments. ${fullName(inst)} hangs at the front${dusty ? `; ${dusty} gathering dust` : ''}.`; }
   if (id === 'care') { const c = room.care[inst]?.changes[0]; return c ? `${fullName(inst)} strings changed ${ago(c.date)} days ago.` : `No string changes logged for the ${fullName(inst).toLowerCase()} yet.`; }
@@ -2425,7 +2437,7 @@ function renderPlace() {
   $('placePrev').disabled = scene.place === 0; $('placeNext').disabled = scene.place === PLACES.length - 1;
   $('placeDots').innerHTML = PLACES.map((_, i) => `<i class="${i === scene.place ? 'on' : ''}"></i>`).join('');
 }
-function movePlace(i) { scene.target = Math.max(0, Math.min(PLACES.length - 1, i)); if (scene.place !== scene.target) { scene.place = scene.target; renderPlace(); tick(); } wakeScene(); }
+function movePlace(i) { scene.target = Math.max(0, Math.min(PLACES.length - 1, i)); if (scene.place !== scene.target) { scene.place = scene.target; if (!room.explored) { room.explored = true; saveRoom(); } renderPlace(); tick(); } wakeScene(); }
 
 // The camera between two places dollies back a little in the middle, so moving across the room reads as walking
 function camAt(pos, vw, vh) {
@@ -2598,7 +2610,8 @@ function frame(now) {
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   gl.viewport(0, 0, W, H);
   const month = new Date().getMonth(), season = month === 11 || month === 0 ? 1 : month === 9 || month === 10 ? 2 : 0;
-  const fireNow = scene.fire * (1 + (t > (scene.flare ?? -9) ? .8 * Math.exp(-(t - scene.flare) / 1.8) : 0)), tod = $('room').dataset.tod, day = { morning: .7, day: 1, dusk: .45, night: 0 }[tod] ?? 0;
+  // no flare until a string is tuned; a missing time must give 0, never NaN, or the whole painting renders black
+  const flareK = scene.flare != null && t > scene.flare ? .8 * Math.exp(-(t - scene.flare) / 1.8) : 0, fireNow = scene.fire * (1 + flareK), tod = $('room').dataset.tod, day = { morning: .7, day: 1, dusk: .45, night: 0 }[tod] ?? 0;
   const grade = { morning: [1.04, 1, .96], day: [1.03, 1.03, 1.04], dusk: [1.06, .96, .9], night: [1, 1, 1] }[tod] || [1, 1, 1];
   const P = scene.paint; gl.useProgram(P.p); gl.disable(gl.BLEND);
   [[scene.img, 'uImg'], [scene.depth, 'uDepth'], [scene.light, 'uLight']].forEach(([tex, name], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(P.u[name], i); });

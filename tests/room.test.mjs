@@ -127,6 +127,8 @@ function load(store = {}) {
   R.addChange(room, 'Guitar', '2026-04-04', '10s');
   assert.deepEqual(room.care.Violin.changes.map(c => c.date), ['2026-05-09', '2026-03-01']);
   assert.deepEqual(room.care.Guitar.changes.map(c => c.note), ['10s']);
+  R.addChange(room, 'Violin', '2026-05-09', 'Evening restring'); assert.equal(room.care.Violin.changes[0].note, 'Evening restring', 'a same-day record goes first');
+  room.care.Violin.changes.shift();
   assert.equal(R.addChange(room, 'Violin', '9 May', 'x'), null);
   assert.equal(R.addChange(room, 'Kazoo', '2026-05-09', 'x'), null);
   assert.equal(room.care.Violin.changes.length, 2);
@@ -171,7 +173,8 @@ function load(store = {}) {
   assert.equal(m.fireLevel(m.cleanRoom(null), '2026-10-27'), .6, 'a new room starts with a low fire');
   const days = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10)), wet = days.filter(m.rainyDay).length;
   assert(wet > 60 && wet < 160, `rainy days per year: ${wet}`); assert.equal(m.rainyDay('2026-10-27'), m.rainyDay('2026-10-27'));
-  assert.equal(m.cleanRoom(null).sound, true, 'fire and rain sounds are on until turned off'); assert.equal(m.cleanRoom({ sound: false }).sound, false);
+  assert.equal(m.cleanRoom(null).sound, true, 'fire and rain sounds are on until turned off');
+  assert.equal(m.cleanRoom(null).explored, false); assert.equal(m.cleanRoom({ explored: true }).explored, true); assert.equal(m.cleanRoom({ sound: false }).sound, false);
 }
 
 // Music helpers: transposing keeps the chord quality and bass note; capo keys; scale positions land on the right frets
