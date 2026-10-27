@@ -11,7 +11,7 @@ const records = grab(/const ROOM_KEY = [\s\S]*?\/\/ Room records end/);
 function load(store = {}) {
   const calls = { set: [], toast: [] };
   const localStorage = { getItem: k => k in store ? store[k] : null, setItem: (k, v) => { calls.set.push(k); store[k] = String(v); } };
-  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, opensDoor, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY };`)(
+  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, opensDoor, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY, dayPart };`)(
     INSTRUMENTS, localStorage, msg => calls.toast.push(msg));
   return { m, store, calls };
 }
@@ -152,6 +152,13 @@ function load(store = {}) {
   const full = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = cleanRoom(null);\nreturn () => saveRoom();`)(
     INSTRUMENTS, { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } }, msg => calls.toast.push(msg));
   assert.equal(full(), false); assert.match(calls.toast[0], /storage/i);
+}
+
+// The window follows the clock: boundaries fall where the light changes
+{
+  const { m } = load();
+  assert.deepEqual([0, 5, 6, 10, 11, 16, 17, 19, 20, 23].map(h => m.dayPart(h)), ['night', 'night', 'morning', 'morning', 'day', 'day', 'dusk', 'dusk', 'night', 'night']);
+  assert(['morning', 'day', 'dusk', 'night'].includes(m.dayPart()));
 }
 
 // The door: first entry only, never with reduced motion

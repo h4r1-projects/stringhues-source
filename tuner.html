@@ -227,7 +227,38 @@
   @keyframes chand { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
   .rod { transform-box: view-box; transform-origin: 90px 80px; animation: tick 2s ease-in-out infinite; }
   @keyframes tick { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
-  @media (prefers-reduced-motion: reduce) { .flame, .candle, .glow, .embers i, #room .stage, .twinkle circle, .shoot, .chand, .rod { animation: none; } }
+  /* Time of day: the window sky and the light through it follow the phone's clock */
+  #room { --sky-a: #0c1824; --sky-b: #1d3344; --cloud: rgba(60, 80, 104, .55); --day: 0; --day-tint: rgba(255, 214, 160, .5); }
+  #room[data-tod="morning"] { --sky-a: #9cc3d8; --sky-b: #f2c9a0; --cloud: rgba(255, 246, 236, .85); --day: .5; }
+  #room[data-tod="day"] { --sky-a: #5f9fd2; --sky-b: #bfe0f0; --cloud: rgba(255, 255, 255, .9); --day: .45; --day-tint: rgba(220, 236, 255, .5); }
+  #room[data-tod="dusk"] { --sky-a: #3a2a52; --sky-b: #e0884a; --cloud: rgba(120, 70, 90, .7); --day: .4; --day-tint: rgba(255, 150, 90, .55); }
+  #room:not([data-tod="night"]):not([data-tod="dusk"]) .moon, #room:not([data-tod="night"]) .twinkle, #room:not([data-tod="night"]) .shoot { display: none; }
+  .daylight { inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: var(--day); background: radial-gradient(34% 26% at 81% 26%, var(--day-tint), transparent 75%), linear-gradient(200deg, var(--day-tint), transparent 45%); }
+  .clouds { animation: drift 46s linear infinite; } @keyframes drift { from { transform: translateX(-34px); } to { transform: translateX(40px); } }
+  /* Firelight on the walls and instruments, each side out of step with the other */
+  .wash { inset: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(26% 30% at 16% 40%, rgba(255, 150, 70, .16), transparent 70%), radial-gradient(24% 26% at 84% 44%, rgba(255, 160, 80, .12), transparent 70%); animation: flicker 1.7s ease-in-out -.6s infinite alternate; }
+  .smoke { left: 44%; top: 33%; width: 12%; height: 12%; pointer-events: none; }
+  .smoke i { position: absolute; left: 30%; bottom: 0; width: 40%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(190, 180, 170, .2), transparent); opacity: 0; animation: smoke 6s ease-out infinite; }
+  .smoke i:nth-child(2) { animation-delay: -2s; left: 20%; } .smoke i:nth-child(3) { animation-delay: -4s; left: 42%; }
+  @keyframes smoke { 0% { opacity: 0; transform: translateY(0) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -60px) scale(1.8); } }
+  .dust { inset: 0; pointer-events: none; }
+  .dust i { position: absolute; left: var(--x); top: var(--y); width: 2px; height: 2px; border-radius: 50%; background: #f6dfae; opacity: 0; animation: mote var(--t) ease-in-out var(--d) infinite; }
+  .dust i:nth-child(1) { --x: 30%; --y: 40%; --t: 14s; --d: -2s; } .dust i:nth-child(2) { --x: 62%; --y: 34%; --t: 18s; --d: -9s; } .dust i:nth-child(3) { --x: 45%; --y: 58%; --t: 16s; --d: -5s; }
+  .dust i:nth-child(4) { --x: 72%; --y: 52%; --t: 20s; --d: -13s; } .dust i:nth-child(5) { --x: 24%; --y: 62%; --t: 15s; --d: -7s; } .dust i:nth-child(6) { --x: 55%; --y: 26%; --t: 19s; --d: -3s; }
+  .dust i:nth-child(7) { --x: 80%; --y: 30%; --t: 17s; --d: -11s; } .dust i:nth-child(8) { --x: 38%; --y: 70%; --t: 21s; --d: -15s; }
+  @keyframes mote { 0%, 100% { opacity: 0; transform: translate(0, 0); } 30% { opacity: .55; } 50% { transform: translate(14px, -22px); } 70% { opacity: .35; } 85% { transform: translate(-6px, -34px); } }
+  .page { transform-box: fill-box; transform-origin: 0 100%; animation: page 9s ease-in-out infinite; }
+  @keyframes page { 0%, 84%, 100% { transform: none; } 88% { transform: skewY(-7deg) scaleX(.86); } 92% { transform: skewY(-3deg) scaleX(.95); } }
+  .quill { transform-box: fill-box; transform-origin: 0 100%; animation: quill 6s ease-in-out infinite; }
+  @keyframes quill { 0%, 70%, 100% { transform: none; } 76% { transform: rotate(-6deg); } 82% { transform: rotate(3deg); } }
+  /* A tapped object answers before the room hands over: instruments ring, the metronome hurries, everything else stirs */
+  .obj.react { animation: stir .5s ease-out; } .obj.react .rod { animation-duration: .5s; }
+  @keyframes stir { 30% { transform: rotate(-2deg) scale(1.04); } 65% { transform: rotate(1.4deg) scale(1.02); } }
+  .fire { cursor: pointer; }
+  .sparks { left: 40%; top: 44%; width: 20%; height: 8%; pointer-events: none; }
+  .sparks i { position: absolute; left: 50%; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: #ffe2a0; box-shadow: 0 0 6px 2px rgba(255, 140, 40, .8); animation: spark .9s ease-out forwards; }
+  @keyframes spark { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
+  @media (prefers-reduced-motion: reduce) { .flame, .candle, .glow, .wash, .embers i, .smoke i, .dust i, #room .stage, .twinkle circle, .shoot, .chand, .rod, .clouds, .page, .quill, .obj.react, .door-frame::after { animation: none; } }
   /* Objects: each one is a real button holding its own art, with a small brass plaque */
   .obj { position: absolute; padding: 0; border-radius: 14px; transition: transform .2s, filter .2s; }
   .obj > svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
@@ -262,12 +293,17 @@
   .lastbar .open { flex: none; color: #f1e6cc; background: linear-gradient(180deg, #24513f, #183a2d); font-weight: 500; font-size: 15px; }
   .lastbar svg { width: 18px; height: 18px; flex: none; color: #e8c67e; }
   /* The door: shown on first entry only, over the room; it fades in, opens on firelight and steps through */
-  #door { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #050302; transition: opacity .9s ease; }
+  #door { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #050302; transition: opacity .7s ease .45s; animation: unveil .01s linear 2.6s forwards; }
+  @keyframes unveil { to { background-color: transparent; } }
   #door.through { opacity: 0; pointer-events: none; }
+  .door-frame::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -3px; height: 8px; border-radius: 50%; background: radial-gradient(closest-side, #ffcf80, rgba(255, 150, 60, .4) 60%, transparent); animation: leak 1.1s ease-in-out 1.5s infinite alternate; }
+  @keyframes leak { from { opacity: .45; } to { opacity: 1; } }
+  #room.pre .stage { transform: scale(1.2); filter: brightness(.55); }
   .door-frame { position: relative; width: min(66vw, 270px); aspect-ratio: 200 / 290; perspective: 1100px; animation: door-in 1s ease-out 1.5s both; }
-  #door.through .door-frame { transform: scale(2.6); transition: transform .9s ease-in; }
+  #door.through .door-frame { transform: scale(6); transition: transform 1.1s cubic-bezier(.55, 0, .7, .4); }
+  .door-frame { box-shadow: 0 0 0 200vmax #050302; }
   .door-light { position: absolute; left: 7%; right: 7%; top: 6%; bottom: 0; border-radius: 50% 50% 0 0 / 32% 32% 0 0;
-    background: radial-gradient(70% 60% at 50% 75%, #ffd99a, #e98a3a 50%, #5a2410); opacity: .15; animation: light-up 1.5s ease-in 2.6s forwards; }
+    background: radial-gradient(70% 60% at 50% 75%, #ffd99a, #e98a3a 50%, #5a2410); opacity: .15; animation: light-up 2.4s ease-in-out 2.6s forwards; }
   .door-arch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .leaf { position: absolute; top: 6%; bottom: 0; width: 43%; }
   .leaf svg { width: 100%; height: 100%; display: block; }
@@ -276,11 +312,11 @@
   .leaf.r svg { transform: scaleX(-1); }
   .door-skip { position: absolute; right: 18px; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); padding: 10px 18px; border-radius: 999px; color: #cfc6b6; border: 1px solid rgba(215, 188, 133, .4); font-size: 14px; }
   @keyframes door-in { from { opacity: 0; transform: scale(.94); } }
-  @keyframes light-up { to { opacity: 1; } }
+  @keyframes light-up { 40% { opacity: 1; } 100% { opacity: 0; } } /* firelight floods the doorway, then clears to show the room */
   @keyframes swing-l { to { transform: rotateY(-102deg); } }
   @keyframes swing-r { to { transform: rotateY(102deg); } }
   #room.arrive .stage { animation: arrive 1.3s cubic-bezier(.2, .7, .2, 1) both, breathe 24s ease-in-out 1.3s infinite alternate; }
-  @keyframes arrive { from { transform: scale(1.1); filter: brightness(1.7); } }
+  @keyframes arrive { from { transform: scale(1.2); filter: brightness(.55); } }
   @media (prefers-reduced-motion: reduce) { #room.arrive .stage { animation: none; } }
   .plaque.up { top: -10px; bottom: auto; }
 
@@ -546,6 +582,7 @@
       <circle cx="86" cy="170" r="9" fill="none" stroke="#b8935a" stroke-width="3"/><circle cx="86" cy="161" r="3.5" fill="#8a6a3c"/>
       <path d="M100 0V290" stroke="#1c0f07" stroke-width="3"/></svg></div>
     <svg class="door-arch" viewBox="0 0 200 290" aria-hidden="true">
+      <path d="M-2 -2H202V298H-2ZM14 298V104A86 94 0 0 1 186 104V298Z" fill="#050302" fill-rule="evenodd"/>
       <path d="M14 296V104A86 94 0 0 1 186 104V296" fill="none" stroke="#4d4640" stroke-width="18"/>
       <path d="M14 296V104A86 94 0 0 1 186 104V296" fill="none" stroke="#2a2420" stroke-width="18" stroke-dasharray="3 23" opacity=".9"/>
       <path d="M2 296V102A98 106 0 0 1 198 102V296" fill="none" stroke="#1a1512" stroke-width="2"/></svg>
@@ -568,7 +605,8 @@
   <linearGradient id="rFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a10"/><stop offset=".5" stop-color="#3d2716"/><stop offset="1" stop-color="#4a3019"/></linearGradient>
   <linearGradient id="rMantel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4426"/><stop offset=".6" stop-color="#4a2e18"/><stop offset="1" stop-color="#2c1a0d"/></linearGradient>
   <radialGradient id="rRug" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7a2a1e"/><stop offset=".65" stop-color="#5a1c14"/><stop offset="1" stop-color="#3a110c"/></radialGradient>
-  <linearGradient id="rSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1824"/><stop offset="1" stop-color="#1d3344"/></linearGradient>
+  <linearGradient id="rSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--sky-a)"/><stop offset="1" style="stop-color: var(--sky-b)"/></linearGradient>
+  <clipPath id="rWin"><path d="M5 156V46Q5 6 28 6Q51 6 51 46V156Z"/></clipPath>
   <radialGradient id="rFirebox" cx=".5" cy=".85" r=".7"><stop offset="0" stop-color="#5a2a0e"/><stop offset=".5" stop-color="#2a130a"/><stop offset="1" stop-color="#0b0605"/></radialGradient>
   <filter id="rGrain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9 .035" numOctaves="2" seed="4" result="n"/>
     <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 .7" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feBlend in="SourceGraphic" in2="gi" mode="multiply"/></filter>
@@ -590,7 +628,8 @@
 <g transform="translate(296 92)">
   <path d="M0 160V44Q0 0 28 0Q56 0 56 44V160Z" fill="#20140c"/>
   <path d="M5 156V46Q5 6 28 6Q51 6 51 46V156Z" fill="url(#rSky)"/>
-  <circle cx="38" cy="34" r="8" fill="#efe6cf" opacity=".9"/><circle cx="41" cy="31" r="7" fill="#16283a"/>
+  <g class="moon"><circle cx="38" cy="34" r="8" fill="#efe6cf" opacity=".9"/><circle cx="41" cy="31" r="7" style="fill: var(--sky-a)"/></g>
+  <g clip-path="url(#rWin)"><g class="clouds" style="fill: var(--cloud)"><ellipse cx="10" cy="52" rx="16" ry="5"/><ellipse cx="20" cy="49" rx="9" ry="5"/><ellipse cx="40" cy="118" rx="14" ry="4"/><ellipse cx="48" cy="115" rx="8" ry="4"/></g></g>
   <path class="shoot" d="M10 18L24 26" stroke="#fff6dc" stroke-width="1.2" stroke-linecap="round"/>
   <g class="twinkle" fill="#e9e2cf"><circle cx="14" cy="30" r="0.9" opacity="0.8"/><circle cx="22" cy="60" r="0.7" opacity="0.6"/><circle cx="40" cy="74" r="0.8" opacity="0.7"/><circle cx="12" cy="96" r="0.6" opacity="0.5"/><circle cx="34" cy="112" r="0.9" opacity="0.8"/><circle cx="46" cy="132" r="0.6" opacity="0.5"/><circle cx="18" cy="140" r="0.7" opacity="0.6"/><circle cx="28" cy="20" r="0.6" opacity="0.7"/></g>
   <g stroke="#20140c" stroke-width="3"><path d="M28 6V156"/><path d="M5 82H51"/></g>
@@ -793,6 +832,8 @@
   <ellipse cx="44" cy="92" rx="34" ry="4" fill="#ff9a3c" opacity=".6"/>
 </svg>
 <div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="smoke" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="sparks" id="sparks" aria-hidden="true"></div>
 
 <!-- Instrument wall: a pegged board with two instruments hanging; opens the full gallery -->
 <button class="obj" id="oWall" style="left:10.5%;top:11.5%;width:22%;height:24%" aria-label="Instruments: all instruments">
@@ -827,9 +868,10 @@
     <path d="M6 86L114 86L120 100L0 100Z" fill="url(#oDeskTop)"/><rect x="0" y="100" width="120" height="16" fill="#3a2414"/><rect x="40" y="104" width="40" height="7" rx="2" fill="#2a1a0e"/><circle cx="60" cy="107.5" r="1.6" fill="url(#oBrass)"/>
     <path d="M30 86L34 30L72 26L74 84Z" fill="#efe6d2"/><path d="M30 86L34 30L72 26L74 84Z" fill="none" stroke="#b8aa8c" stroke-width="1"/>
     <g stroke="#6d6250" stroke-width=".7" opacity=".8"><path d="M35.0 38.0L71.0 35.0"/><path d="M35.1 41.2L71.0 38.2"/><path d="M35.2 44.4L70.9 41.4"/><path d="M35.2 47.6L70.9 44.6"/><path d="M35.3 50.8L70.8 47.8"/><path d="M35.0 52.0L71.0 49.0"/><path d="M35.1 55.2L71.0 52.2"/><path d="M35.2 58.4L70.9 55.4"/><path d="M35.2 61.6L70.9 58.6"/><path d="M35.3 64.8L70.8 61.8"/><path d="M35.0 66.0L71.0 63.0"/><path d="M35.1 69.2L71.0 66.2"/><path d="M35.2 72.4L70.9 69.4"/><path d="M35.2 75.6L70.9 72.6"/><path d="M35.3 78.8L70.8 75.8"/></g>
+    <path class="page" d="M53 85L55 28L72 26L74 84Z" fill="#f6efdf" stroke="#b8aa8c" stroke-width=".8"/>
     <path d="M78 86L90 46L102 86Z" fill="#5a3a22" stroke="#2a1a0e" stroke-width="1.2"/><path class="rod" d="M90 50L90 80" stroke="url(#oBrass)" stroke-width="1.6"/><path d="M84 84H96" stroke="url(#oBrass)" stroke-width="2"/>
     <g transform="translate(14 60)"><rect x="0" y="6" width="9" height="20" rx="1.5" fill="#efe2c4"/><path class="candle" d="M4.5 -2C2 2 2.5 5 4.5 6C6.5 5 7 2 4.5 -2Z" fill="#ffcf6b"/></g>
-    <path d="M100 84C106 72 112 60 114 52" stroke="#efe6d2" stroke-width="1.4" fill="none"/>
+    <path class="quill" d="M100 84C106 72 112 60 114 52" stroke="#efe6d2" stroke-width="1.4" fill="none"/>
   </svg>
   <span class="spot" style="--sy:22%"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></i><b>Music Desk</b></span>
 </button>
@@ -873,6 +915,9 @@
   <span class="spot" style="--sy:30%"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 12.5l2 2 4.5-4.5"/></svg></i><b>Gig Checklist</b></span>
 </button>
 
+<div class="wash" aria-hidden="true"></div>
+<div class="daylight" aria-hidden="true"></div>
+<div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="glow" aria-hidden="true"></div>
 <div class="vignette" aria-hidden="true"></div>
 
@@ -2245,6 +2290,7 @@ function saveRoom() {
   try { localStorage.setItem(ROOM_KEY, JSON.stringify(room)); return true; }
   catch { toast("Couldn't save. Your phone's storage may be full."); return false; }
 }
+const dayPart = (h = new Date().getHours()) => h >= 6 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
 // Room records end
 
 // Care guidance by instrument family. General, conservative advice: finishes and builds differ, and anything
@@ -2355,6 +2401,7 @@ function removeWithUndo(a, id, what, redraw) {
 }
 
 function renderRoom() {
+  $('room').dataset.tod = dayPart();
   $('lastUsed').innerHTML = `${ICON.target}<span>Last used: ${esc(fullName(inst))} (${esc(tuning)})</span>`;
   for (const b of document.querySelectorAll('#room [data-inst]')) b.classList.toggle('picked', b.dataset.inst === inst);
 }
@@ -2558,11 +2605,24 @@ Object.assign(ACTIONS, {
 for (const id of ['hubActs', 'hubQuick', 'tunList', 'practiceBody']) $(id).onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
 
 // Room objects: instruments open their hub; furniture opens its place
-$('room').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
+const stillRoom = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sparkFire() {
+  if (stillRoom()) return;
+  $('sparks').innerHTML = Array.from({ length: 9 }, () => `<i style="--dx:${Math.round(Math.random() * 60 - 30)}px;--dy:${-Math.round(30 + Math.random() * 60)}px"></i>`).join('');
+}
+function openObject(b) {
   if (b.dataset.inst) { selectInst(b.dataset.inst); return go('hub'); }
   ({ oWall: () => tab('gallery'), oDesk: () => tab('practice'), oCare: ACTIONS.openBench, oJournal: () => tab('journal'), oGig: () => go('gig'),
     quickTune: () => go('tuner'), lastUsed: () => go('hub'), roomMenu: () => openSheet(menuHtml(), 'The common room'), roomOptions: () => tab('settings') })[b.id]?.();
+}
+$('room').onclick = e => {
+  if (e.target.closest('.fire')) return sparkFire();
+  const b = e.target.closest('button'); if (!b) return;
+  if (!b.classList.contains('obj') || stillRoom()) return openObject(b);
+  // the object answers first (an instrument rings its open strings), then the room hands over
+  b.classList.remove('react'); void b.offsetWidth; b.classList.add('react');
+  if (b.dataset.inst) { const open = TUNINGS[b.dataset.inst][firstTuning(b.dataset.inst)].split(' ').map(midiOf); strum({ open, frets: open.map(() => 0), voice: VOICE_OF[b.dataset.inst] || 'steel' }); }
+  setTimeout(() => { b.classList.remove('react'); openObject(b); }, 380);
 };
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b && !b.matches('[aria-current="page"]')) tab(b.dataset.tab); };
 for (const b of document.querySelectorAll('[data-back]')) { b.innerHTML = ICON.back; b.onclick = back; }
@@ -2574,9 +2634,9 @@ for (const e of document.querySelectorAll('#room [data-art]')) e.innerHTML = ins
 function openDoor() {
   const door = $('door');
   let done = false;
-  const finish = () => { if (done) return; done = true; door.hidden = true; room.intro = true; saveRoom(); };
-  const through = () => { if (door.classList.contains('through')) return; door.classList.add('through'); $('room').classList.add('arrive'); setTimeout(finish, 900); };
-  door.hidden = false;
+  const finish = () => { if (done) return; done = true; door.hidden = true; $('room').classList.remove('pre'); room.intro = true; saveRoom(); };
+  const through = () => { if (door.classList.contains('through')) return; door.classList.add('through'); $('room').classList.replace('pre', 'arrive'); setTimeout(finish, 1200); };
+  door.hidden = false; $('room').classList.add('pre');
   door.onclick = through;
   setTimeout(through, 4200);
   setTimeout(finish, 8000);
