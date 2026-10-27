@@ -58,8 +58,11 @@ function load(store = {}) {
 
 // A record written by a newer build: fields this build knows are kept, unknown ones don't break loading
 {
-  const { m } = load({ 'tunerrific-room': JSON.stringify({ v: 2, intro: true, theme: 'zen', future: { x: 1 }, journal: [{ text: 'Hi', kind: 'setlist', mood: 'good' }] }) });
+  const newer = JSON.stringify({ v: 2, intro: true, theme: 'zen', future: { x: 1 }, journal: [{ text: 'Hi', kind: 'setlist', mood: 'good' }] });
+  const { m, store } = load({ 'tunerrific-room': newer });
   assert.deepEqual([m.room.v, m.room.intro, m.room.theme, m.room.journal[0].kind, m.room.journal[0].text], [1, true, 'zen', 'setlist', 'Hi']);
+  assert.equal(store['tunerrific-room-newer'], newer, 'the newer record was not kept whole');
+  assert.equal(load({ 'tunerrific-room': JSON.stringify({ v: 1 }) }).store['tunerrific-room-newer'], undefined);
 }
 
 // Cleaning is idempotent, and user choices survive: deleted templates are not seeded again

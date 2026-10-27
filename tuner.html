@@ -107,7 +107,7 @@
   /* Tabs: the five main places, always one tap away */
   :root { --tabs-h: calc(62px + env(safe-area-inset-bottom, 0px)); }
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; height: var(--tabs-h); padding-bottom: env(safe-area-inset-bottom, 0px); display: flex;
-    background: linear-gradient(180deg, rgba(14, 24, 20, .97), rgba(7, 12, 10, .99)); border-top: 1px solid var(--edge); }
+    background: linear-gradient(180deg, var(--sheet-1), var(--sheet-2)); border-top: 1px solid var(--edge); }
   .tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 11.5px; letter-spacing: .02em; min-height: 48px; }
   .tabs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .tabs button[aria-current="page"] { color: var(--accent); }
@@ -138,6 +138,8 @@
   .pcard { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-height: 150px; padding: 14px 8px; border-radius: 18px; text-align: center;
     background: radial-gradient(80% 60% at 50% 35%, rgba(232, 160, 80, .32), transparent 70%), linear-gradient(180deg, #2a1d12, #120d09); border: 1px solid var(--edge); color: #f1e6cc; }
   .pcard .pic { flex: 1; display: grid; place-items: center; } .pcard .pic svg { width: 46px; height: 46px; color: #e8c67e; filter: drop-shadow(0 0 10px rgba(232, 180, 90, .6)); }
+  :root.zen .pcard { background: var(--glass); color: var(--text); } :root.zen .pcard small { color: var(--muted); } :root.zen .pcard .pic svg { color: var(--accent); filter: none; }
+  @media (prefers-color-scheme: light) { :root.zen .chip.danger { color: #8a4a1f; } }
   .pcard b { font: 500 16px/1.2 var(--serif); font-size: 19px; } .pcard small { color: rgba(241, 230, 204, .72); font-size: 12px; }
   .ptrain { margin-top: 10px; } .ptrain > span:last-child svg { width: 18px; height: 18px; color: var(--muted); }
   /* Care, journal, settings */
@@ -206,7 +208,26 @@
   @keyframes flicker { 0% { opacity: .85; } 35% { opacity: 1; } 60% { opacity: .9; } 100% { opacity: .97; } }
   .vignette { inset: 0; pointer-events: none; background: radial-gradient(90% 70% at 50% 52%, transparent 55%, rgba(5, 3, 2, .65)); }
   .candle { transform-box: fill-box; transform-origin: 50% 100%; animation: lick .9s ease-in-out infinite alternate; }
-  @media (prefers-reduced-motion: reduce) { .flame, .candle, .glow { animation: none; } }
+  /* The room's own life: embers, a breathing camera, stars, the chandelier and the desk metronome. Transform and opacity only */
+  .embers { left: 40%; top: 40%; width: 20%; height: 16%; pointer-events: none; }
+  .embers i { position: absolute; bottom: 8%; left: var(--x); width: 3px; height: 3px; border-radius: 50%; background: #ffd987; box-shadow: 0 0 6px 2px rgba(255, 150, 45, .7); opacity: 0; animation: ember var(--t) ease-out var(--d) infinite; }
+  .embers i:nth-child(1) { --x: 20%; --t: 3.1s; --d: -.4s; --dx: -9px; } .embers i:nth-child(2) { --x: 34%; --t: 3.8s; --d: -2.1s; --dx: 7px; }
+  .embers i:nth-child(3) { --x: 47%; --t: 2.9s; --d: -1.2s; --dx: -4px; } .embers i:nth-child(4) { --x: 58%; --t: 4.2s; --d: -3.3s; --dx: 10px; }
+  .embers i:nth-child(5) { --x: 70%; --t: 3.4s; --d: -.9s; --dx: -7px; } .embers i:nth-child(6) { --x: 40%; --t: 4.6s; --d: -2.7s; --dx: 3px; }
+  .embers i:nth-child(7) { --x: 62%; --t: 3.6s; --d: -1.7s; --dx: -11px; }
+  @keyframes ember { 0% { opacity: 0; transform: translate(0, 0) scale(.7); } 12% { opacity: .9; } 85% { opacity: .5; } 100% { opacity: 0; transform: translate(var(--dx), -110px) scale(.2); } }
+  /* the camera breathes: individual scale and translate, so the door's arrival transform still applies on top */
+  #room .stage { animation: breathe 24s ease-in-out infinite alternate; }
+  @keyframes breathe { from { scale: 1; translate: 0 0; } to { scale: 1.025; translate: -1% -.6%; } }
+  .twinkle circle { animation: twinkle 2.6s ease-in-out infinite alternate; } .twinkle circle:nth-child(2n) { animation-duration: 3.7s; animation-delay: -1.3s; } .twinkle circle:nth-child(3n) { animation-duration: 1.9s; animation-delay: -.6s; }
+  @keyframes twinkle { to { opacity: .15; } }
+  .shoot { opacity: 0; animation: shoot 13s linear 4s infinite; }
+  @keyframes shoot { 0% { opacity: 0; transform: translate(0, 0); } 1% { opacity: 1; } 5% { opacity: 0; transform: translate(26px, 15px); } 100% { opacity: 0; } }
+  .chand { transform-box: view-box; transform-origin: 200px 0; animation: chand 7s ease-in-out infinite alternate; }
+  @keyframes chand { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
+  .rod { transform-box: view-box; transform-origin: 90px 80px; animation: tick 2s ease-in-out infinite; }
+  @keyframes tick { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+  @media (prefers-reduced-motion: reduce) { .flame, .candle, .glow, .embers i, #room .stage, .twinkle circle, .shoot, .chand, .rod { animation: none; } }
   /* Objects: each one is a real button holding its own art, with a small brass plaque */
   .obj { position: absolute; padding: 0; border-radius: 14px; transition: transform .2s, filter .2s; }
   .obj > svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
@@ -258,7 +279,7 @@
   @keyframes light-up { to { opacity: 1; } }
   @keyframes swing-l { to { transform: rotateY(-102deg); } }
   @keyframes swing-r { to { transform: rotateY(102deg); } }
-  #room.arrive .stage { animation: arrive 1.3s cubic-bezier(.2, .7, .2, 1) both; }
+  #room.arrive .stage { animation: arrive 1.3s cubic-bezier(.2, .7, .2, 1) both, breathe 24s ease-in-out 1.3s infinite alternate; }
   @keyframes arrive { from { transform: scale(1.1); filter: brightness(1.7); } }
   @media (prefers-reduced-motion: reduce) { #room.arrive .stage { animation: none; } }
   .plaque.up { top: -10px; bottom: auto; }
@@ -345,7 +366,7 @@
   #tuner { --state: var(--idle); position: relative; z-index: 0; }
   .bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin-top: 8px; }
   .title { display: flex; flex-direction: column; align-items: center; font-size: 18px; font-weight: 500; }
-  .title:focus:not(:focus-visible), h1:focus:not(:focus-visible) { outline: none; }
+  .title:focus, h1:focus { outline: none; } /* focus lands here only so screen readers start at the title */
   .title span { display: inline-flex; align-items: center; gap: 4px; font: 500 22px/1.1 var(--serif); }
   .title span svg { width: 16px; height: 16px; color: var(--muted); }
   .title small { font-size: 12px; color: var(--muted); letter-spacing: .08em; margin-top: 5px; font-weight: 500; }
@@ -570,7 +591,8 @@
   <path d="M0 160V44Q0 0 28 0Q56 0 56 44V160Z" fill="#20140c"/>
   <path d="M5 156V46Q5 6 28 6Q51 6 51 46V156Z" fill="url(#rSky)"/>
   <circle cx="38" cy="34" r="8" fill="#efe6cf" opacity=".9"/><circle cx="41" cy="31" r="7" fill="#16283a"/>
-  <g fill="#e9e2cf"><circle cx="14" cy="30" r="0.9" opacity="0.8"/><circle cx="22" cy="60" r="0.7" opacity="0.6"/><circle cx="40" cy="74" r="0.8" opacity="0.7"/><circle cx="12" cy="96" r="0.6" opacity="0.5"/><circle cx="34" cy="112" r="0.9" opacity="0.8"/><circle cx="46" cy="132" r="0.6" opacity="0.5"/><circle cx="18" cy="140" r="0.7" opacity="0.6"/><circle cx="28" cy="20" r="0.6" opacity="0.7"/></g>
+  <path class="shoot" d="M10 18L24 26" stroke="#fff6dc" stroke-width="1.2" stroke-linecap="round"/>
+  <g class="twinkle" fill="#e9e2cf"><circle cx="14" cy="30" r="0.9" opacity="0.8"/><circle cx="22" cy="60" r="0.7" opacity="0.6"/><circle cx="40" cy="74" r="0.8" opacity="0.7"/><circle cx="12" cy="96" r="0.6" opacity="0.5"/><circle cx="34" cy="112" r="0.9" opacity="0.8"/><circle cx="46" cy="132" r="0.6" opacity="0.5"/><circle cx="18" cy="140" r="0.7" opacity="0.6"/><circle cx="28" cy="20" r="0.6" opacity="0.7"/></g>
   <g stroke="#20140c" stroke-width="3"><path d="M28 6V156"/><path d="M5 82H51"/></g>
   <rect x="-4" y="156" width="64" height="8" rx="2" fill="#3d2717"/>
 </g>
@@ -657,7 +679,7 @@
 <ellipse cx="200" cy="580" rx="96" ry="40" fill="none" stroke="#d7bc85" stroke-width="1.6" opacity=".5"/>
 <path d="M200 552L222 580L200 608L178 580Z" fill="none" stroke="#d7bc85" stroke-width="1.6" opacity=".6"/>
 <!-- candlelight: a chandelier over the room and sconces either side of the chimney -->
-<g><path d="M200 0V26" stroke="#2a1d12" stroke-width="2"/><ellipse cx="200" cy="32" rx="46" ry="7" fill="none" stroke="#6a4a26" stroke-width="3"/>
+<g class="chand"><path d="M200 0V26" stroke="#2a1d12" stroke-width="2"/><ellipse cx="200" cy="32" rx="46" ry="7" fill="none" stroke="#6a4a26" stroke-width="3"/>
   <g fill="#efe2c4"><rect x="156" y="20" width="4" height="10" rx="1"/><rect x="174" y="20" width="4" height="10" rx="1"/><rect x="198" y="20" width="4" height="10" rx="1"/><rect x="222" y="20" width="4" height="10" rx="1"/><rect x="240" y="20" width="4" height="10" rx="1"/></g>
   <g fill="#ffcf6b" class="candle"><path d="M158 13C156 16 156.4 19 158 20C159.6 19 160 16 158 13Z"/><path d="M176 13C174 16 174.4 19 176 20C177.6 19 178 16 176 13Z"/><path d="M200 13C198 16 198.4 19 200 20C201.6 19 202 16 200 13Z"/><path d="M224 13C222 16 222.4 19 224 20C225.6 19 226 16 224 13Z"/><path d="M242 13C240 16 240.4 19 242 20C243.6 19 244 16 242 13Z"/></g></g>
 <g><rect x="111" y="150" width="10" height="4" fill="#6a4a26"/><rect x="114" y="136" width="4" height="14" rx="1" fill="#efe2c4"/><path class="candle" d="M116 128C114 131 114.4 134 116 135C117.6 134 118 131 116 128Z" fill="#ffcf6b"/><rect x="279" y="150" width="10" height="4" fill="#6a4a26"/><rect x="282" y="136" width="4" height="14" rx="1" fill="#efe2c4"/><path class="candle" d="M284 128C282 131 282.4 134 284 135C285.6 134 286 131 284 128Z" fill="#ffcf6b"/></g>
@@ -770,6 +792,7 @@
   <path class="flame f3" d="M38 92C34 84 38 76 44 68C46 76 52 82 50 92Z" fill="url(#fCore)"/>
   <ellipse cx="44" cy="92" rx="34" ry="4" fill="#ff9a3c" opacity=".6"/>
 </svg>
+<div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <!-- Instrument wall: a pegged board with two instruments hanging; opens the full gallery -->
 <button class="obj" id="oWall" style="left:10.5%;top:11.5%;width:22%;height:24%" aria-label="Instruments: all instruments">
@@ -804,7 +827,7 @@
     <path d="M6 86L114 86L120 100L0 100Z" fill="url(#oDeskTop)"/><rect x="0" y="100" width="120" height="16" fill="#3a2414"/><rect x="40" y="104" width="40" height="7" rx="2" fill="#2a1a0e"/><circle cx="60" cy="107.5" r="1.6" fill="url(#oBrass)"/>
     <path d="M30 86L34 30L72 26L74 84Z" fill="#efe6d2"/><path d="M30 86L34 30L72 26L74 84Z" fill="none" stroke="#b8aa8c" stroke-width="1"/>
     <g stroke="#6d6250" stroke-width=".7" opacity=".8"><path d="M35.0 38.0L71.0 35.0"/><path d="M35.1 41.2L71.0 38.2"/><path d="M35.2 44.4L70.9 41.4"/><path d="M35.2 47.6L70.9 44.6"/><path d="M35.3 50.8L70.8 47.8"/><path d="M35.0 52.0L71.0 49.0"/><path d="M35.1 55.2L71.0 52.2"/><path d="M35.2 58.4L70.9 55.4"/><path d="M35.2 61.6L70.9 58.6"/><path d="M35.3 64.8L70.8 61.8"/><path d="M35.0 66.0L71.0 63.0"/><path d="M35.1 69.2L71.0 66.2"/><path d="M35.2 72.4L70.9 69.4"/><path d="M35.2 75.6L70.9 72.6"/><path d="M35.3 78.8L70.8 75.8"/></g>
-    <path d="M78 86L90 46L102 86Z" fill="#5a3a22" stroke="#2a1a0e" stroke-width="1.2"/><path d="M90 50L90 80" stroke="url(#oBrass)" stroke-width="1.6"/><path d="M84 84H96" stroke="url(#oBrass)" stroke-width="2"/>
+    <path d="M78 86L90 46L102 86Z" fill="#5a3a22" stroke="#2a1a0e" stroke-width="1.2"/><path class="rod" d="M90 50L90 80" stroke="url(#oBrass)" stroke-width="1.6"/><path d="M84 84H96" stroke="url(#oBrass)" stroke-width="2"/>
     <g transform="translate(14 60)"><rect x="0" y="6" width="9" height="20" rx="1.5" fill="#efe2c4"/><path class="candle" d="M4.5 -2C2 2 2.5 5 4.5 6C6.5 5 7 2 4.5 -2Z" fill="#ffcf6b"/></g>
     <path d="M100 84C106 72 112 60 114 52" stroke="#efe6d2" stroke-width="1.4" fill="none"/>
   </svg>
@@ -2209,7 +2232,11 @@ function loadRoom() {
   let raw = null;
   try { raw = localStorage.getItem(ROOM_KEY); } catch {}
   if (raw == null) return cleanRoom(null);
-  try { return cleanRoom(JSON.parse(raw)); } catch {
+  try {
+    const r = JSON.parse(raw);
+    if (r?.v > ROOM_V) try { localStorage.setItem(ROOM_KEY + '-newer', raw); } catch {} // a newer build wrote this: keep it whole before cleaning drops fields
+    return cleanRoom(r);
+  } catch {
     try { localStorage.setItem(ROOM_KEY + '-unreadable', raw); } catch {} // keep a copy rather than overwrite it
     return cleanRoom(null);
   }
