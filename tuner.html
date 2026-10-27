@@ -1808,7 +1808,7 @@ function cleanRoom(raw) {
   const setlist = l => obj(l) ? { id: clip(l.id, 40) || newId(), name: clip(l.name, 80).trim() || 'Setlist', songs: arr(l.songs, 80, song) } : null;
   const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: DAY_RE.test(e.date) ? e.date : isoDay(),
     kind: JOURNAL_KINDS.includes(e.kind) ? e.kind : 'note', title: clip(e.title, 80), inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
-  return { v: ROOM_V, intro: r.intro === true, explored: r.explored === true, sound: r.sound !== false, setlists: arr(r.setlists, 40, setlist), practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
+  return { v: ROOM_V, intro: r.intro === true, explored: r.explored === true, backedUp: DAY_RE.test(r.backedUp) ? r.backedUp : '', sound: r.sound !== false, setlists: arr(r.setlists, 40, setlist), practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
     fretBest: Number.isInteger(r.fretBest) && r.fretBest > 0 ? Math.min(r.fretBest, 9999) : 0, lists: arr(r.lists, 60, list), journal: arr(r.journal, 1000, entry), care, tuned,
     // starter templates are seeded once; a user who deletes them all keeps an empty list
     templates: Array.isArray(r.templates) ? arr(r.templates, 60, list) : starterTemplates() };
@@ -1893,6 +1893,16 @@ const SCALES = { 'Major': [0, 2, 4, 5, 7, 9, 11], 'Natural minor': [0, 2, 3, 5, 
 // every place a scale's notes fall: open is the open strings' MIDI notes, low string first
 const scaleMarks = (open, root, ivs, frets = 12) => open.flatMap((o, s) => Array.from({ length: frets + 1 }, (_, f) => f)
   .filter(f => ivs.includes(((o + f - root) % 12 + 12) % 12)).map(f => ({ s, f, root: (o + f - root) % 12 === 0 })));
+// Backup file: the tuner's settings and the room's records together. Reading one checks everything before anything is replaced.
+const BACKUP_V = 1;
+const makeBackup = (settings, room) => JSON.stringify({ app: 'Emberluth', v: BACKUP_V, saved: new Date().toISOString(), settings, room }, null, 1);
+function readBackup(text) {
+  let b; try { b = JSON.parse(text); } catch { throw Error('That file isn’t an Emberluth backup.'); }
+  if (!b || b.app !== 'Emberluth' || typeof b.v !== 'number') throw Error('That file isn’t an Emberluth backup.');
+  if (b.v > BACKUP_V) throw Error('This backup was made by a newer Emberluth. Update the app, then restore it.');
+  const settings = b.settings && typeof b.settings === 'object' && !Array.isArray(b.settings) ? b.settings : null;
+  return { settings, room: cleanRoom(b.room), saved: typeof b.saved === 'string' ? b.saved.slice(0, 10) : '' };
+}
 // Room records end
 
 // Care guidance by instrument family. General, conservative advice: finishes and builds differ, and anything
@@ -2225,10 +2235,10 @@ $('jBody').onclick = e => {
 
 // Settings: the tuner options as a screen, plus the look, data and about
 function renderSettings() {
-  $('setBody').innerHTML = optionsHtml().replace(/^<h2>Options<\/h2>/, '') + `<h3>More</h3><div class="rows">${row('replayIntro', ICON.wave, 'Replay the opening', 'Step into the room again')}${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About Emberluth', 'Version, privacy, feedback')}</div>`;
+  $('setBody').innerHTML = optionsHtml().replace(/^<h2>Options<\/h2>/, '') + `<h3>More</h3><div class="rows">${row('backup', ICON.check, 'Back up and restore', 'Keep your journal, lists and settings safe')}${row('replayIntro', ICON.wave, 'Replay the opening', 'Step into the room again')}${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About Emberluth', 'Version, privacy, feedback')}</div>`;
 }
 function refreshOptions() { if (!$('settings').hidden) renderSettings(); else $('sheetBody').innerHTML = optionsHtml(); }
-const dataHtml = () => `<h2>Data and storage</h2><p class="hint">Everything stays on this phone. Nothing is sent anywhere, and Android backup is switched off for this app, so uninstalling it removes your data.</p>
+const dataHtml = () => `<h2>Data and storage</h2><p class="hint">Everything stays on this phone and is never sent to us. Android backs it up to your own Google account if backup is on in your phone’s settings, and you can save a backup file any time from Settings › Back up and restore.</p>
   <div class="rows"><div class="row glass"><span class="txt"><b>${room.setlists.length} setlists, ${room.lists.length} checklists, ${room.templates.length} templates</b><small class="plain">Gig corner</small></span></div>
   <div class="row glass"><span class="txt"><b>${room.journal.length} journal entries</b><small class="plain">Journal and practice sessions</small></span></div>
   <div class="row glass"><span class="txt"><b>${Object.values(room.care).reduce((n, c) => n + c.changes.length, 0)} string-change records</b><small class="plain">Instrument care, ${Object.keys(room.care).length} instruments</small></span></div></div>`;
@@ -2255,6 +2265,34 @@ Object.assign(ACTIONS, {
   tuneNow: () => go('tuner'), toGallery: () => tab('gallery'), toPractice: () => tab('practice'), toGig: () => go('gig'), toJournal: () => tab('journal'), toSettings: () => tab('settings'),
   toTunings: () => go('tunings'), toCare: () => { careTab = 'guide'; go('care'); }, toNotes: () => { careTab = 'maintenance'; go('care'); requestAnimationFrame(() => $('careNotes')?.focus()); },
   openBench: () => openSheet(benchHtml(), 'Instrument care'), openOptions: () => tab('settings'),
+  backup: () => openSheet(`<h2>Back up and restore</h2>
+    <p class="hint">Your journal, setlists, gig lists, string records and settings live only on this phone. Android also backs them up to your Google account if backup is on in your phone’s settings.</p>
+    <div class="rows">${row('backupSave', ICON.check, 'Save a backup file', 'Keep it in Drive, email or a chat')}${row('backupLoad', ICON.wave, 'Restore from a backup file', 'Replaces what is on this phone')}</div>
+    <input type="file" id="backupFile" accept="application/json,.json" hidden>`, 'Back up and restore'),
+  backupSave: async () => {
+    let settings = {}; try { settings = JSON.parse(localStorage.getItem(STORE)) || {}; } catch {}
+    const text = makeBackup(settings, room), name = `emberluth-backup-${isoDay()}.json`;
+    try {
+      if (cap?.isPluginAvailable?.('Look')) await cap.nativePromise('Look', 'share', { name, text });
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; a.click(); }
+      room.backedUp = isoDay(); saveRoom();
+    } catch { toast('Couldn’t create the backup file'); }
+  },
+  backupLoad: () => {
+    const input = $('backupFile');
+    input.onchange = async () => {
+      const f = input.files?.[0]; if (!f) return;
+      try {
+        const b = readBackup(await f.text());
+        if (!confirm(`Restore the backup${b.saved ? ` from ${b.saved}` : ''}? It replaces the journal, lists, records and settings on this phone.`)) return;
+        try { localStorage.setItem(ROOM_KEY + '-before-restore', JSON.stringify(room)); } catch {}   // one step back if the wrong file was chosen
+        if (b.settings) localStorage.setItem(STORE, JSON.stringify(b.settings));
+        localStorage.setItem(ROOM_KEY, JSON.stringify(b.room));
+        location.reload();
+      } catch (e) { toast(e.message); }
+    };
+    input.click();
+  },
   replayIntro: () => { tab('room'); if (stillRoom()) return toast('The opening is off while Reduce motion is on'); room.intro = false; openIntro(); },
   dataInfo: () => openSheet(dataHtml(), 'Data and storage'), about: () => openSheet(aboutHtml(), 'About'),
 });

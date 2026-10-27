@@ -11,7 +11,7 @@ const records = grab(/const ROOM_KEY = [\s\S]*?\/\/ Room records end/);
 function load(store = {}) {
   const calls = { set: [], toast: [] };
   const localStorage = { getItem: k => k in store ? store[k] : null, setItem: (k, v) => { calls.set.push(k); store[k] = String(v); } };
-  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, opensDoor, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY, dayPart, activeStreak, fireLevel, rainyDay, transposeChord, transposeLine, capoSounds, SCALES, scaleMarks };`)(
+  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, opensDoor, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY, dayPart, activeStreak, fireLevel, rainyDay, transposeChord, transposeLine, capoSounds, SCALES, scaleMarks, makeBackup, readBackup };`)(
     INSTRUMENTS, localStorage, msg => calls.toast.push(msg));
   return { m, store, calls };
 }
@@ -201,6 +201,24 @@ function load(store = {}) {
   const back = m.cleanRoom(JSON.parse(JSON.stringify({ ...room, setlists: [...room.setlists, { name: 'Bad', songs: [{ title: 'x', capo: -3, key: 7 }, 'nope'] }] })));
   assert.deepEqual(back.setlists[1].songs.map(x => [x.key, x.capo]), [['', 0]]);
   assert.equal(m.cleanRoom({ practiceStart: 'soon' }).practiceStart, 0); assert.equal(m.cleanRoom({ fretBest: 12 }).fretBest, 12);
+}
+
+// Backup file: a round trip keeps everything; foreign, newer or tampered files are refused or cleaned before anything is replaced
+{
+  const { m } = load();
+  const { R, room } = m;
+  R.addEntry(room, 'goal', 'Violin', 'Vibrato on the A string', 'Vibrato'); const sl = R.addSetlist(room, 'Friday'); R.addSong(sl, 'Jolene', 'C#', 4);
+  R.addChange(room, 'Violin', '2026-10-01', 'Dominants');
+  const settings = { inst: 'Violin', tuning: 'Standard', a4: 442, onboarded: true }, file = m.makeBackup(settings, room);
+  const back = m.readBackup(file);
+  assert.deepEqual(back.settings, settings);
+  assert.deepEqual(back.room, m.cleanRoom(JSON.parse(JSON.stringify(room))), 'the room did not survive the round trip');
+  assert.equal(back.saved, new Date().toISOString().slice(0, 10));
+  for (const bad of ['not json', '{"app":"Other","v":1}', '[]', 'null']) assert.throws(() => m.readBackup(bad), /isn’t an Emberluth backup/);
+  assert.throws(() => m.readBackup(JSON.stringify({ app: 'Emberluth', v: 99 })), /newer Emberluth/);
+  const evil = m.readBackup(JSON.stringify({ app: 'Emberluth', v: 1, settings: [1], room: { journal: [{ text: 'x'.repeat(9000), kind: '<script>' }], lists: 'nope' } }));
+  assert.equal(evil.settings, null, 'settings must be an object');
+  assert.deepEqual([evil.room.journal[0].text.length, evil.room.journal[0].kind, evil.room.lists.length], [4000, 'note', 0]);
 }
 
 // The door: first entry only, never with reduced motion

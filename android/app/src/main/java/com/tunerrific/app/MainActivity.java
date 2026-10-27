@@ -14,6 +14,10 @@ import android.view.WindowManager;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
@@ -103,6 +107,25 @@ public class MainActivity extends BridgeActivity {
             MainActivity activity = (MainActivity) getActivity();
             activity.runOnUiThread(() -> activity.paintBehindSystemBars(activity.getResources().getConfiguration()));
             call.resolve();
+        }
+
+        // Hands a backup file to the share sheet, so the user can keep it in Drive, email or a chat
+        @PluginMethod
+        public void share(PluginCall call) {
+            String name = call.getString("name", "emberluth-backup.json"), text = call.getString("text", "");
+            try {
+                File dir = new File(getContext().getCacheDir(), "backups");
+                dir.mkdirs();
+                File file = new File(dir, name.replaceAll("[^A-Za-z0-9._-]", "_"));
+                try (FileOutputStream out = new FileOutputStream(file)) { out.write(text.getBytes(StandardCharsets.UTF_8)); }
+                Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
+                Intent send = new Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, uri)
+                    .putExtra(Intent.EXTRA_SUBJECT, name).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                getActivity().startActivity(Intent.createChooser(send, "Save your Emberluth backup"));
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("Could not create the backup file", e);
+            }
         }
     }
 
