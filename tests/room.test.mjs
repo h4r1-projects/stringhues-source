@@ -35,14 +35,14 @@ function load(store = {}) {
   assert.deepEqual(calls.set, ['tunerrific-room'], 'room wrote a key other than its own');
 }
 
-// Upgrading from the first room build (no theme, journal entries without titles): nothing is lost, the look defaults to the Common Room
+// Upgrading from the first room build (journal entries without titles): nothing is lost
 {
   const old = { v: 1, intro: true, templates: [], lists: [{ id: 'g1', name: 'Friday', items: [{ id: 'i1', text: 'Capo', done: true }] }],
     journal: [{ id: 'j1', date: '2026-09-01', kind: 'goal', inst: 'Violin', text: 'Vibrato', done: true }, { id: 'j2', date: '2026-09-02', kind: 'practice', inst: '', text: 'Scales' }],
     care: { Violin: { changes: [{ id: 'c1', date: '2026-08-30', note: 'Dominants' }], checks: ['Wiped'], notes: 'Bridge leans' } }, tuned: { Violin: '2026-09-02' } };
   const { m, store } = load({ 'tunerrific-room': JSON.stringify(old) });
   const r = m.room;
-  assert.equal(r.theme, 'room'); assert.equal(r.intro, true, 'the door would play again after an upgrade');
+  assert.equal(r.intro, true, 'the door would play again after an upgrade');
   assert.deepEqual(r.journal.map(e => [e.id, e.kind, e.inst, e.text, e.title, e.done]), [['j1', 'goal', 'Violin', 'Vibrato', '', true], ['j2', 'practice', '', 'Scales', '', false]]);
   assert.deepEqual(r.lists, old.lists); assert.deepEqual(r.care, old.care); assert.deepEqual(r.tuned, old.tuned); assert.deepEqual(r.templates, []);
   m.saveRoom(); assert.deepEqual(load(store).m.room, r, 'save and reload changed the upgraded record');
@@ -60,7 +60,8 @@ function load(store = {}) {
 {
   const newer = JSON.stringify({ v: 2, intro: true, theme: 'zen', future: { x: 1 }, journal: [{ text: 'Hi', kind: 'setlist', mood: 'good' }] });
   const { m, store } = load({ 'tunerrific-room': newer });
-  assert.deepEqual([m.room.v, m.room.intro, m.room.theme, m.room.journal[0].kind, m.room.journal[0].text], [1, true, 'zen', 'setlist', 'Hi']);
+  assert.deepEqual([m.room.v, m.room.intro, m.room.journal[0].kind, m.room.journal[0].text], [1, true, 'setlist', 'Hi']);
+  assert.equal('theme' in m.room, false, 'the retired Zen theme setting is dropped');
   assert.equal(store['tunerrific-room-newer'], newer, 'the newer record was not kept whole');
   assert.equal(load({ 'tunerrific-room': JSON.stringify({ v: 1 }) }).store['tunerrific-room-newer'], undefined);
 }
@@ -142,8 +143,6 @@ function load(store = {}) {
   room.journal[1].done = true; m.saveRoom();
   const again = load(store).m.room;
   assert.deepEqual(again.journal.map(e => [e.text, e.done]), [['Wonderwall, Hallelujah', false], ['Clean F barre chord', true]]);
-  assert.equal(again.theme, 'room', 'the default look should be the Common Room');
-  assert.equal(m.cleanRoom({ theme: 'zen' }).theme, 'zen'); assert.equal(m.cleanRoom({ theme: '<x>' }).theme, 'room');
 }
 
 // Storage full: the save fails loudly instead of losing changes silently
