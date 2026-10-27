@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#070b16" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#eef1f8" media="(prefers-color-scheme: light)">
 <title>Emberluth</title>
@@ -68,7 +68,7 @@
   .ptimer { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; margin: 14px 0 4px; } .ptimer .txt b { font: 500 22px/1.1 var(--serif); }
   .logo-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
   body:has(#practice:not([hidden])) .bg, body:has(#journal:not([hidden])) .bg, body:has(#gig:not([hidden])) .bg, body:has(#checklist:not([hidden])) .bg,
-  body:has(#care:not([hidden])) .bg, body:has(#tunings:not([hidden])) .bg, body:has(#settings:not([hidden])) .bg { background: url(art/room.jpg) no-repeat var(--corner, 50% 50%) / 300% auto; filter: blur(3px) saturate(.9); }
+  body:has(#care:not([hidden])) .bg, body:has(#tunings:not([hidden])) .bg, body:has(#settings:not([hidden])) .bg { background: url(art/room.jpg) no-repeat var(--corner, 50% 50%) / 300% auto; }
   body:has(#practice:not([hidden])) { --corner: 92% 72%; } body:has(#journal:not([hidden])) { --corner: 50% 55%; }
   body:has(#gig:not([hidden])), body:has(#checklist:not([hidden])) { --corner: 92% 48%; } body:has(#care:not([hidden])) { --corner: 4% 56%; }
   body:has(#tunings:not([hidden])) { --corner: 2% 28%; } body:has(#settings:not([hidden])) { --corner: 50% 40%; }
@@ -2437,12 +2437,27 @@ function renderPlace() {
   $('placePrev').disabled = scene.place === 0; $('placeNext').disabled = scene.place === PLACES.length - 1;
   $('placeDots').innerHTML = PLACES.map((_, i) => `<i class="${i === scene.place ? 'on' : ''}"></i>`).join('');
 }
-function movePlace(i) { scene.target = Math.max(0, Math.min(PLACES.length - 1, i)); if (scene.place !== scene.target) { scene.place = scene.target; if (!room.explored) { room.explored = true; saveRoom(); } renderPlace(); tick(); } wakeScene(); }
+function movePlace(i) {
+  i = Math.max(0, Math.min(PLACES.length - 1, i));
+  if (!stillRoom() && i !== scene.pos) { const from = scene.raw || camRaw(scene.pos), to = camRaw(i), far = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    scene.glide = { from, to, t0: performance.now(), dur: 650 + 900 * Math.min(1, far) }; }
+  scene.zoomTo = 1;   // a new place is seen close again
+  scene.target = i; if (scene.place !== scene.target) { scene.place = scene.target; if (!room.explored) { room.explored = true; saveRoom(); } renderPlace(); tick(); } wakeScene(); }
 
 // The camera between two places dollies back a little in the middle, so moving across the room reads as walking
-function camAt(pos, vw, vh) {
+// where the camera is for a position along the places (dragging follows this path between neighbours)
+function camRaw(pos) {
   const a = PLACES[Math.floor(pos)], b = PLACES[Math.min(PLACES.length - 1, Math.ceil(pos))], t = pos - Math.floor(pos), e = t * t * (3 - 2 * t);
-  let u = a.u + (b.u - a.u) * e, v = a.v + (b.v - a.v) * e, z = a.z + (b.z - a.z) * e + Math.sin(Math.PI * t) * .22 * Math.hypot(b.u - a.u, b.v - a.v);
+  return [a.u + (b.u - a.u) * e, a.v + (b.v - a.v) * e, a.z + (b.z - a.z) * e + Math.sin(Math.PI * t) * .22 * Math.hypot(b.u - a.u, b.v - a.v)];
+}
+// A tap or an arrow glides straight to the place (never through the ones between), easing in and out and stepping back a little mid-way
+function glideCam(now) {
+  const g = scene.glide, k = Math.min(1, (now - g.t0) / g.dur), e = k * k * k * (k * (k * 6 - 15) + 10);
+  if (k >= 1) { scene.glide = null; scene.pos = scene.target; }
+  return [g.from[0] + (g.to[0] - g.from[0]) * e, g.from[1] + (g.to[1] - g.from[1]) * e, g.from[2] + (g.to[2] - g.from[2]) * e + Math.sin(Math.PI * e) * .3 * Math.hypot(g.to[0] - g.from[0], g.to[1] - g.from[1])];
+}
+function camAt(pos, vw, vh, raw = camRaw(pos)) {
+  let [u, v, z] = raw; z *= scene.zoom || 1;
   if (scene.introT >= 0) { const k = Math.min(1, scene.introT / 3.6), s = 1 - (1 - k) ** 3; u = FIRE[0] + (u - FIRE[0]) * s; v = FIRE[1] + (v - FIRE[1]) * s; z = .16 + (z - .16) * s; }
   const aspect = vw / vh / IMG_ASPECT; z = Math.min(z, 1, 1 / aspect);
   const hw = z * aspect / 2, hh = z / 2;
@@ -2464,7 +2479,7 @@ vec2 rot(vec2 p, vec2 c, float a) { p -= c; return c + mat2(cos(a), -sin(a), sin
 void main() {
   vec2 uv = uCam + (vSt - .5) * 2. * uHalf;
   float d = texture(uDepth, uv).r;
-  uv += uLean * (d - .42) * .03;                                   // parallax: near things slide further than the far wall
+  uv += uLean * (d - .42) * .022;                                   // parallax: near things slide further than the far wall
   float t = uT;
   uv = mix(uv, rot(uv, vec2(.56, -.02), .006 * sin(t * .8)), box(uv, vec4(.42, 0., .7, .17), .03));   // chandelier sways on its chain
   uv = mix(uv, rot(uv, vec2(.814, .697), .32 * sin(t * uBpm / 60. * 3.14159)), box(uv, vec4(.802, .625, .826, .69), .004)); // metronome
@@ -2578,7 +2593,7 @@ function initScene() {
   Promise.all([load('art/room.jpg'), load('art/room-depth.png')]).then(([img, depth]) => {
     scene.img = glTexture(gl, img, true); scene.depth = glTexture(gl, depth, false); scene.light = glTexture(gl, lightMap(img), false);
     scene.ready = true; scene.res = img.naturalHeight; wakeScene();
-    if (sharp.length) sharp.slice(1).reduce((p, src) => p.catch(() => load(src)), load(sharp[0])).then(big => { if (scene.gl !== gl) return; gl.deleteTexture(scene.img); scene.img = glTexture(gl, big, true); scene.res = big.naturalHeight; wakeScene(); }).catch(() => {});
+    if (sharp.length) sharp.slice(1).reduce((p, src) => p.catch(() => load(src)), load(sharp[0])).then(big => { if (scene.gl === gl) { scene.bigImg = big; wakeScene(); } }).catch(() => {});
   }).catch(() => stillScene());
   if (!scene.listening) {   // once: a lost context is rebuilt from scratch
     scene.listening = true;
@@ -2594,18 +2609,22 @@ function frame(now) {
   const dt = Math.min(.05, (now - (scene.last || now)) / 1000); scene.last = now;
   const t = (now - scene.t0) / 1000, still = stillRoom();
   // spring the camera to the target place unless a finger holds it
-  if (!scene.drag) { const k = still ? 1 : 1 - Math.exp(-dt * 6); scene.pos += (scene.target - scene.pos) * k; if (Math.abs(scene.target - scene.pos) < .001) scene.pos = scene.target; }
+  if (!scene.drag && !scene.glide) scene.pos = scene.target;
+  scene.raw = scene.glide && !scene.drag ? glideCam(now) : camRaw(scene.pos);
+  if (!scene.pinch) scene.zoom = (scene.zoom || 1) + ((scene.zoomTo || 1) - (scene.zoom || 1)) * Math.min(1, dt * 8);
   if (scene.introT >= 0) { scene.introT += dt; scene.reveal = Math.min(1, scene.introT / 3.2); if (scene.introT > 3.8) endIntro(); }
   scene.lean[0] += ((scene.drag ? -scene.vel * 2 : 0) + scene.tilt[0] + (still ? 0 : .25 * Math.sin(t * .21)) - scene.lean[0]) * Math.min(1, dt * 4);
   scene.lean[1] += (scene.tilt[1] + (still ? 0 : .2 * Math.cos(t * .17)) - scene.lean[1]) * Math.min(1, dt * 4);
-  const cv = $('scene'), vw = cv.clientWidth, vh = cv.clientHeight, [u, v, hw, hh] = camAt(scene.pos, vw, vh);
+  scene.lean = scene.lean.map(x => Math.max(-.7, Math.min(.7, x)));
+  const cv = $('scene'), vw = cv.clientWidth, vh = cv.clientHeight, [u, v, hw, hh] = scene.view = camAt(scene.pos, vw, vh, scene.raw);
   if (scene.still) {   // no WebGL: the still painting, sized and moved so the same camera frames it
     const img = $('sceneStill'), H = vh / (2 * hh), W = H * IMG_ASPECT;
     Object.assign(img.style, { width: `${W}px`, height: `${H}px`, objectFit: 'fill', transform: `translate(${vw / 2 - u * W}px, ${vh / 2 - v * H}px)` });
-    if (scene.drag || scene.pos !== scene.target) wakeScene();
+    if (scene.drag || scene.glide || scene.pinch) wakeScene();
     return;
   }
   const gl = scene.gl; if (!gl || !scene.ready) return wakeScene();
+  if (scene.bigImg && !scene.drag && !scene.glide && !scene.pinch && scene.introT < 0) { gl.deleteTexture(scene.img); scene.img = glTexture(gl, scene.bigImg, true); scene.res = scene.bigImg.naturalHeight; scene.bigImg = null; }
   const px = Math.min(devicePixelRatio || 1, 3) * scene.scale, W = Math.round(vw * px), H = Math.round(vh * px);
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   gl.viewport(0, 0, W, H);
@@ -2628,28 +2647,37 @@ function frame(now) {
   }
   // keep frames smooth: if the phone falls behind, draw at a lower resolution
   scene.frames++; if (dt > .024) scene.slow++; if (scene.frames === 90) { if (scene.slow > 30 && scene.scale > .6) scene.scale -= .2; scene.frames = scene.slow = 0; }
-  if (!still || scene.drag || scene.pos !== scene.target || scene.introT >= 0) wakeScene();
+  if (!still || scene.drag || scene.glide || scene.pinch || Math.abs((scene.zoom || 1) - (scene.zoomTo || 1)) > .001 || scene.introT >= 0) wakeScene();
 }
 function wakeScene() { if (!scene.raf && !$('room').hidden && !document.hidden) scene.raf = requestAnimationFrame(frame); }
 
 // Swipe across the room; a tap on a place goes there, a tap on the place you're at opens it, a tap on the fire throws sparks
 function roomPointer() {
   const cv = $('room');
-  let x0 = 0, y0 = 0, p0 = 0, tStart = 0, lastX = 0, lastT = 0;
+  let x0 = 0, y0 = 0, p0 = 0, tStart = 0, lastX = 0, lastT = 0, d0 = 0, z0 = 1;
+  const fingers = new Map(), spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
   cv.addEventListener('pointerdown', e => {
     if (e.target.closest('button, .place-card, .room-top')) return;
-    scene.drag = true; x0 = lastX = e.clientX; y0 = e.clientY; p0 = scene.pos; tStart = lastT = performance.now(); scene.vel = 0; wakeScene(); startAmbience();
+    fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.size === 2) { scene.drag = false; scene.pinch = true; d0 = spread(); z0 = scene.zoom || 1; scene.pos = p0; return wakeScene(); }
+    if (fingers.size > 2) return;
+    scene.glide = null; scene.drag = true; x0 = lastX = e.clientX; y0 = e.clientY; p0 = scene.pos; tStart = lastT = performance.now(); scene.vel = 0; wakeScene(); startAmbience();
   });
   cv.addEventListener('pointermove', e => {
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (scene.pinch && fingers.size === 2) { scene.zoom = scene.zoomTo = Math.max(1, Math.min(3, z0 * d0 / Math.max(20, spread()))); return; }
     if (!scene.drag) return;
     const w = $('scene').clientWidth, now = performance.now();
     scene.pos = Math.max(0, Math.min(PLACES.length - 1, p0 - (e.clientX - x0) / (w * .9)));
     scene.vel = (lastX - e.clientX) / Math.max(1, now - lastT) / 4; lastX = e.clientX; lastT = now;
   });
   const up = e => {
+    fingers.delete(e.pointerId);
+    if (scene.pinch) { if (!fingers.size) scene.pinch = false; return; }
     if (!scene.drag) return; scene.drag = false;
     const moved = Math.hypot(e.clientX - x0, e.clientY - y0), quick = performance.now() - tStart < 400;
     if (moved < 10 && quick) { scene.pos = p0; return roomTap(e.clientX, e.clientY); }
+    scene.raw = camRaw(scene.pos);   // the glide starts from where the finger left the camera
     // a swipe turns one place; a long or fast one may turn two
     const d = scene.pos - p0 + Math.max(-.5, Math.min(.5, scene.vel));
     movePlace(Math.abs(d) < .12 ? p0 : p0 + Math.sign(d) * Math.min(2, Math.max(1, Math.round(Math.abs(d)))));
@@ -2657,7 +2685,7 @@ function roomPointer() {
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 }
 function roomTap(x, y) {
-  const r = $('scene').getBoundingClientRect(), [u, v, hw, hh] = camAt(scene.pos, r.width, r.height);
+  const r = $('scene').getBoundingClientRect(), [u, v, hw, hh] = scene.view || camAt(scene.pos, r.width, r.height);
   const pu = u + ((x - r.left) / r.width - .5) * 2 * hw, pv = v + ((y - r.top) / r.height - .5) * 2 * hh;
   if (Math.abs(pu - FIRE[0]) < .08 && Math.abs(pv - FIRE[1]) < .06) { scene.spark = (performance.now() - scene.t0) / 1000; tick('MEDIUM'); return wakeScene(); }
   const i = PLACES.findIndex(p => p.hit && pu >= p.hit[0] && pu <= p.hit[2] && pv >= p.hit[1] && pv <= p.hit[3]);
