@@ -11,7 +11,7 @@ const records = grab(/const ROOM_KEY = [\s\S]*?\/\/ Room records end/);
 function load(store = {}) {
   const calls = { set: [], toast: [] };
   const localStorage = { getItem: k => k in store ? store[k] : null, setItem: (k, v) => { calls.set.push(k); store[k] = String(v); } };
-  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, opensDoor, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY, dayPart, activeStreak, fireLevel, rainyDay };`)(
+  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, opensDoor, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY, dayPart, activeStreak, fireLevel, rainyDay, transposeChord, transposeLine, capoSounds, SCALES, scaleMarks };`)(
     INSTRUMENTS, localStorage, msg => calls.toast.push(msg));
   return { m, store, calls };
 }
@@ -175,6 +175,32 @@ function load(store = {}) {
   assert.equal(m.cleanRoom(null).sound, true, 'fire and rain sounds are on until turned off'); assert.equal(m.cleanRoom({ sound: false }).sound, false);
 }
 
+// Music helpers: transposing keeps the chord quality and bass note; capo keys; scale positions land on the right frets
+{
+  const { m } = load();
+  assert.deepEqual(['C', 'Am7', 'F#m7b5', 'Cmaj7/G', 'Bb', 'E/G#', 'N.C.', 'Hello'].map(c => m.transposeChord(c, 2)), ['D', 'Bm7', 'G#m7b5', 'Dmaj7/A', 'C', 'F#/A#', 'N.C.', 'Hello']);
+  assert.equal(m.transposeChord('A', -3, true), 'Gb'); assert.equal(m.transposeChord('G', 12), 'G');
+  assert.equal(m.transposeLine('G  D/F#   Em C', 5), 'C  G/B   Am F', 'spacing between chords is kept');
+  assert.deepEqual([m.capoSounds('G', 2), m.capoSounds('C', 3), m.capoSounds('Bb', 1), m.capoSounds('E', 0)], ['A', 'D#', 'B', 'E']);
+  const marks = m.scaleMarks([40, 45, 50, 55, 59, 64], 43, m.SCALES['Major pentatonic'], 12);   // G major pentatonic on a guitar
+  assert(marks.every(({ s, f }) => [0, 2, 4, 7, 9].includes(((([40, 45, 50, 55, 59, 64][s] + f) - 43) % 12 + 12) % 12)), 'a mark off the scale');
+  assert.deepEqual(marks.filter(x => x.s === 0).map(x => x.f), [0, 3, 5, 7, 10, 12], 'low E string, G major pentatonic');
+  assert.deepEqual(marks.filter(x => x.root).map(x => [x.s, x.f]).slice(0, 3), [[0, 3], [1, 10], [2, 5]]);
+}
+
+// Setlists: songs keep a known key and a capo between 0 and 11; junk is dropped
+{
+  const { m } = load();
+  const { R, room } = m, l = R.addSetlist(room, ' Friday at the Crown ');
+  assert.equal(l.name, 'Friday at the Crown');
+  assert.equal(R.addSong(l, '  '), null);
+  R.addSong(l, 'Wonderwall', 'F#', 2, 'Standard'); R.addSong(l, 'Jolene', 'H', 40);
+  assert.deepEqual(l.songs.map(x => [x.title, x.key, x.capo, x.tuning]), [['Wonderwall', 'F#', 2, 'Standard'], ['Jolene', '', 11, '']]);
+  const back = m.cleanRoom(JSON.parse(JSON.stringify({ ...room, setlists: [...room.setlists, { name: 'Bad', songs: [{ title: 'x', capo: -3, key: 7 }, 'nope'] }] })));
+  assert.deepEqual(back.setlists[1].songs.map(x => [x.key, x.capo]), [['', 0]]);
+  assert.equal(m.cleanRoom({ practiceStart: 'soon' }).practiceStart, 0); assert.equal(m.cleanRoom({ fretBest: 12 }).fretBest, 12);
+}
+
 // The door: first entry only, never with reduced motion
 {
   const { m } = load();
@@ -188,9 +214,9 @@ function load(store = {}) {
   const els = {}, log = [];
   const $ = id => els[id] ||= { hidden: true, children: [], querySelector: () => null };
   const document = { body: { classList: { toggle() {} } } };
-  const nav = new Function('document', '$', 'closeSheet', 'stopMic', 'startMic', 'idle', 'scrollTo', 'renderRoom', 'renderGallery', 'renderHub', 'renderTunings', 'renderCare', 'renderGig', 'renderChecklist', 'renderJournal', 'renderSettings', 'requestAnimationFrame', 'inst', 'stream',
+  const nav = new Function('document', '$', 'closeSheet', 'stopMic', 'startMic', 'idle', 'scrollTo', 'renderRoom', 'renderGallery', 'renderHub', 'renderTunings', 'renderCare', 'renderGig', 'renderChecklist', 'renderJournal', 'renderSettings', 'renderPractice', 'requestAnimationFrame', 'inst', 'stream',
     `${grab(/const SCREENS = [\s\S]*?\/\/ Navigation end/)}\nreturn { go, back, tab, stack, showScreen };`)(
-    document, $, () => log.push('closeSheet'), () => log.push('stopMic'), () => log.push('startMic'), () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, 'Guitar', null);
+    document, $, () => log.push('closeSheet'), () => log.push('stopMic'), () => log.push('startMic'), () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, 'Guitar', null);
   const visible = () => ['welcome', 'room', 'gallery', 'hub', 'tunings', 'tuner', 'practice', 'care', 'gig', 'checklist', 'journal', 'settings'].filter(s => !$(s).hidden);
   nav.stack.push('room'); nav.showScreen('room');
   nav.go('hub'); nav.go('hub'); nav.go('tuner');

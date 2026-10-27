@@ -117,6 +117,22 @@
   /* The instrument wall: the painted wall behind, each instrument hanging in its own light */
   body:has(#gallery:not([hidden])) .bg, body:has(#hub:not([hidden])) .bg { background: center / cover url(art/wall.jpg); }
   body:has(#gallery:not([hidden])) .bg::after, body:has(#hub:not([hidden])) .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 4, 3, .55), rgba(6, 4, 3, .25) 30%, rgba(6, 4, 3, .6)); }
+  /* Music desk extras */
+  .fwrap { overflow-x: auto; margin: 10px -4px 6px; } .fboard { width: 100%; min-width: 320px; height: auto; display: block; }
+  .fboard .str { stroke: #c9b48a; } .fboard .fret { stroke: rgba(230, 220, 200, .55); stroke-width: 1.5; } .fboard .pos { stroke: rgba(230, 220, 200, .25); stroke-dasharray: 3 4; }
+  .fboard .nut { fill: #efe6d2; } .fboard .inlay { fill: rgba(240, 230, 210, .18); } .fboard .fnum { fill: var(--muted); font: 10px var(--font); text-anchor: middle; }
+  .fboard .mark circle { fill: #2b4a3d; stroke: #a9c6b5; stroke-width: 1; } .fboard .mark.root circle { fill: #d4b46e; stroke: #f3dfa6; }
+  .fboard .mark text { fill: #f1e6cc; font: 600 9px var(--font); text-anchor: middle; } .fboard .mark.root text { fill: #1a1209; } .fboard .mark.q circle { fill: #e48b5a; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; margin: 8px 0; } .pair label { display: grid; gap: 4px; color: var(--muted); font-size: 13px; }
+  .reading { text-align: center; color: var(--text); font-size: 15px; margin: 8px 0 12px; } .reading b { color: var(--accent); font-size: 20px; }
+  .notegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; } .notegrid .chip { padding: 10px 4px; }
+  .by { align-self: center; min-width: 110px; text-align: center; color: var(--text); }
+  .out { white-space: pre-wrap; font: 500 16px/1.5 var(--font); margin-top: 8px; min-height: 52px; }
+  .songs { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .songs li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--edge); } .songs .n { width: 22px; text-align: right; color: var(--muted); }
+  .songs .x svg { transform: rotate(-90deg); } .songs li .x:last-child svg { transform: none; }
+  .ptimer { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; margin: 14px 0 4px; } .ptimer .txt b { font: 500 22px/1.1 var(--serif); }
+  .logo-img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
   .wallscreen .ggrid { grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
   .wallscreen .gcard { background: none; border: 0; min-height: 0; padding: 0 0 6px; }
   .wallscreen .gcard b { font: 500 12.5px/1.15 var(--font); color: #f1e6cc; background: rgba(14, 10, 7, .78); border: 1px solid rgba(212, 180, 110, .45); padding: 4px 6px; border-radius: 8px; margin-top: 2px; }
@@ -518,7 +534,7 @@
 </nav>
 <div class="app">
   <section id="welcome" class="screen welcome" hidden>
-    <div class="logo glass"><svg viewBox="230 300 560 430" aria-hidden="true"><path d="M250 560C330 560 350 330 430 330C520 330 500 700 600 700C690 700 700 520 774 520" fill="none" stroke="var(--accent)" stroke-width="64" stroke-linecap="round" style="filter: drop-shadow(0 0 28px var(--accent))"/></svg></div>
+    <div class="logo glass"><img src="art/icon.jpg" alt="" class="logo-img"></div>
     <h1>Emberluth</h1>
     <p class="tag">Tune any string</p>
     <ul class="perks" id="perks"></ul>
@@ -548,6 +564,7 @@
   <section id="practice" class="screen" hidden>
     <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Practice tools</span><small>The music desk</small></div><span></span></header>
     <div id="practiceBody">
+      <div id="ptimer"></div>
       <div class="pgrid">
         <button class="pcard" data-act="deskMetro"><span class="pic" data-ico="metro"></span><b>Metronome</b><small>2/4 to 6/8, 30–240 BPM</small></button>
         <button class="pcard" data-act="deskPipe"><span class="pic" data-ico="pipe"></span><b>Pitch pipe</b><small>Hear each open string</small></button>
@@ -555,6 +572,9 @@
         <button class="pcard" data-act="deskEar"><span class="pic" data-ico="ear"></span><b>Ear trainer</b><small>Name the chord you hear</small></button>
       </div>
       <button class="row glass ptrain" data-act="deskChanges"><span class="ico" data-ico="target"></span><span class="txt"><b>Chord change trainer</b><small class="plain">Switch between two chords for a minute and beat your best</small></span><span data-ico="right"></span></button>
+      <button class="row glass ptrain" data-act="deskScales"><span class="ico" data-ico="bars"></span><span class="txt"><b>Scales &amp; arpeggios</b><small class="plain">Every shape on your instrument’s neck</small></span><span data-ico="right"></span></button>
+      <button class="row glass ptrain" data-act="deskTrainer"><span class="ico" data-ico="target"></span><span class="txt"><b>Fretboard trainer</b><small class="plain">Name the note, build a streak</small></span><span data-ico="right"></span></button>
+      <button class="row glass ptrain" data-act="deskCapo"><span class="ico" data-ico="peg"></span><span class="txt"><b>Capo &amp; transposer</b><small class="plain">Find the key, move the chords</small></span><span data-ico="right"></span></button>
     </div>
   </section>
 
@@ -1751,6 +1771,7 @@ $('chromaBtn').innerHTML = ICON.wave;
 
 
 $('sheetBody').oninput = e => {
+  if (e.target.id === 'cpText') { cp.text = e.target.value; $('cpOut').textContent = cpOut(); }
   if (e.target.id === 'bpmRange') { metro.bpm = +e.target.value; $('bpmVal').textContent = metro.bpm; save(); }
 };
 
@@ -1821,13 +1842,20 @@ function cleanRoom(raw) {
       checks: arr(c.checks, 40, x => typeof x === 'string' ? clip(x, 120) : null), notes: clip(c.notes, 4000) };
     if (DAY_RE.test(r.tuned?.[k])) tuned[k] = r.tuned[k];
   }
+  const song = x => obj(x) && clip(x.title, 120).trim() ? { id: clip(x.id, 40) || newId(), title: clip(x.title, 120), key: KEYS.includes(x.key) ? x.key : '',
+    capo: Number.isInteger(x.capo) && x.capo >= 0 && x.capo <= 11 ? x.capo : 0, tuning: clip(x.tuning, 40) } : null;
+  const setlist = l => obj(l) ? { id: clip(l.id, 40) || newId(), name: clip(l.name, 80).trim() || 'Setlist', songs: arr(l.songs, 80, song) } : null;
   const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: DAY_RE.test(e.date) ? e.date : isoDay(),
     kind: JOURNAL_KINDS.includes(e.kind) ? e.kind : 'note', title: clip(e.title, 80), inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
-  return { v: ROOM_V, intro: r.intro === true, theme: r.theme === 'zen' ? 'zen' : 'room', sound: r.sound !== false, lists: arr(r.lists, 60, list), journal: arr(r.journal, 1000, entry), care, tuned,
+  return { v: ROOM_V, intro: r.intro === true, theme: r.theme === 'zen' ? 'zen' : 'room', sound: r.sound !== false, setlists: arr(r.setlists, 40, setlist), practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
+    fretBest: Number.isInteger(r.fretBest) && r.fretBest > 0 ? Math.min(r.fretBest, 9999) : 0, lists: arr(r.lists, 60, list), journal: arr(r.journal, 1000, entry), care, tuned,
     // starter templates are seeded once; a user who deletes them all keeps an empty list
     templates: Array.isArray(r.templates) ? arr(r.templates, 60, list) : starterTemplates() };
 }
 const R = {
+  addSetlist(room, name) { const l = { id: newId(), name: clip(name, 80).trim() || 'New setlist', songs: [] }; room.setlists.unshift(l); room.setlists.splice(40); return l; },
+  addSong(l, title, key = '', capo = 0, tuning = '') { const t = clip(title, 120).trim(); if (!t || l.songs.length >= 80) return null;
+    const x = { id: newId(), title: t, key: KEYS.includes(key) ? key : '', capo: Math.max(0, Math.min(11, Math.round(+capo) || 0)), tuning: clip(tuning, 40).trim() }; l.songs.push(x); return x; },
   find: (room, id) => room.lists.find(l => l.id === id) || room.templates.find(l => l.id === id),
   isTemplate: (room, l) => room.templates.includes(l),
   addList(room, name, from) { const l = { id: newId(), name: clip(name, 80).trim() || 'New checklist', items: copyItems(from?.items || []) }; room.lists.unshift(l); room.lists.splice(60); return l; },
@@ -1885,6 +1913,25 @@ function fireLevel(room, today) {
 // About three days in ten are rainy, the same for everyone on a given date; nothing is looked up online
 const rainyDay = d => [...d].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) % 10 < 3;
 const dayPart = (h = new Date().getHours()) => h >= 6 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
+// Music helpers: names in both spellings, transposing chord symbols, capo keys and scale positions on any fretboard
+const KEYS = ['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B'];
+const SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const pcOf = n => SHARP.includes(n) ? SHARP.indexOf(n) : FLAT.indexOf(n);
+const spell = (pc, flats) => (flats ? FLAT : SHARP)[((pc % 12) + 12) % 12];
+// "Cmaj7/G" up 2 is "Dmaj7/A"; anything that is not a chord symbol is left alone
+function transposeChord(ch, n, flats = false) {
+  const m = /^([A-G][#b]?)([^/\s]*)(?:\/([A-G][#b]?))?$/.exec(ch);
+  if (!m || pcOf(m[1]) < 0 || (m[3] && pcOf(m[3]) < 0)) return ch;
+  return spell(pcOf(m[1]) + n, flats) + m[2] + (m[3] ? '/' + spell(pcOf(m[3]) + n, flats) : '');
+}
+const transposeLine = (line, n, flats) => line.split(/(\s+)/).map(w => /\S/.test(w) ? transposeChord(w, n, flats) : w).join('');
+const capoSounds = (shape, capo) => spell(pcOf(shape) + capo, FLAT.includes(shape) && !SHARP.includes(shape));
+const SCALES = { 'Major': [0, 2, 4, 5, 7, 9, 11], 'Natural minor': [0, 2, 3, 5, 7, 8, 10], 'Major pentatonic': [0, 2, 4, 7, 9], 'Minor pentatonic': [0, 3, 5, 7, 10],
+  'Blues': [0, 3, 5, 6, 7, 10], 'Dorian': [0, 2, 3, 5, 7, 9, 10], 'Mixolydian': [0, 2, 4, 5, 7, 9, 10], 'Harmonic minor': [0, 2, 3, 5, 7, 8, 11],
+  'Major arpeggio': [0, 4, 7], 'Minor arpeggio': [0, 3, 7], 'Dominant 7th arpeggio': [0, 4, 7, 10] };
+// every place a scale's notes fall: open is the open strings' MIDI notes, low string first
+const scaleMarks = (open, root, ivs, frets = 12) => open.flatMap((o, s) => Array.from({ length: frets + 1 }, (_, f) => f)
+  .filter(f => ivs.includes(((o + f - root) % 12 + 12) % 12)).map(f => ({ s, f, root: (o + f - root) % 12 === 0 })));
 // Room records end
 
 // Care guidance by instrument family. General, conservative advice: finishes and builds differ, and anything
@@ -1935,7 +1982,7 @@ const SCREENS = ['welcome', 'room', 'gallery', 'hub', 'tunings', 'tuner', 'pract
 const TABS = ['room', 'gallery', 'practice', 'journal', 'settings'];
 const stack = [];
 const RENDER = { room: () => renderRoom(), gallery: () => renderGallery(), hub: () => renderHub(), tunings: () => renderTunings(), care: () => renderCare(),
-  gig: () => renderGig(), checklist: () => renderChecklist(), journal: () => renderJournal(), settings: () => renderSettings() };
+  gig: () => renderGig(), checklist: () => renderChecklist(), journal: () => renderJournal(), settings: () => renderSettings(), practice: () => renderPractice() };
 function showScreen(id) {
   const from = SCREENS.find(s => !$(s).hidden);
   if (from === 'tuner' && id !== 'tuner') stopMic();
@@ -2123,8 +2170,9 @@ function progress(l) { const done = l.items.filter(i => i.done).length; return {
 function renderGig() {
   const card = l => { const p = progress(l); return `<button class="row glass list" data-gig="open" data-id="${esc(l.id)}"><span class="txt"><b>${esc(l.name)}</b>
     <small class="plain">${p.all ? `${p.done} of ${p.all} packed` : 'No items yet'}</small><span class="meter"><i style="width:${p.all ? Math.round(100 * p.done / p.all) : 0}%"></i></span></span>${ICON.right}</button>`; };
-  $('gigBody').innerHTML = `<button class="cta" data-gig="new">${ICON.plus} New checklist</button>
-    <h3>Your checklists</h3>
+  $('gigBody').innerHTML = `<h3>Setlists</h3>${room.setlists.length ? `<div class="rows">${room.setlists.map(l => `<button class="row glass list" data-gig="setOpen" data-id="${esc(l.id)}"><span class="txt"><b>${esc(l.name)}</b><small class="plain">${l.songs.length} song${l.songs.length === 1 ? '' : 's'}${l.songs[0] ? ` · opens with ${esc(l.songs[0].title)}` : ''}</small></span>${ICON.right}</button>`).join('')}</div>` : '<p class="empty">No setlists yet.</p>'}
+    <button class="chip" data-gig="setNew">${ICON.plus} New setlist</button>
+    <h3>Checklists</h3><button class="cta" data-gig="new">${ICON.plus} New checklist</button>
     ${room.lists.length ? `<div class="rows">${room.lists.map(card).join('')}</div>` : '<p class="empty">No checklists yet. Start one from a template below, or a blank one above.</p>'}
     <h3>Templates</h3><p class="hint">Reusable lists. Start a gig from one, or open it to edit.</p>
     ${room.templates.length ? `<div class="rows">${room.templates.map(t => `<div class="row glass tpl"><span class="txt"><b>${esc(t.name)}</b><small class="plain">${t.items.length} items</small></span>
@@ -2133,6 +2181,8 @@ function renderGig() {
 $('gigBody').onclick = e => {
   const b = e.target.closest('[data-gig]'); if (!b) return;
   const act = b.dataset.gig;
+  if (act === 'setNew') return ACTIONS.setNew();
+  if (act === 'setOpen') return ACTIONS.setOpen(b);
   if (act === 'new') { const l = R.addList(room, 'New checklist'); saveRoom(); gigOpen = l.id; go('checklist'); }
   if (act === 'use') { const t = R.find(room, b.dataset.id); if (!t) return; const l = R.addList(room, t.name, t); saveRoom(); gigOpen = l.id; go('checklist'); }
   if (act === 'open') { gigOpen = b.dataset.id; go('checklist'); }
@@ -2232,7 +2282,7 @@ const benchHtml = () => `<h2>Instrument care</h2><p class="hint">Cleaning, strin
   const n = room.care[k]?.changes.length || 0;
   return `<button class="row glass${k === inst ? ' sel' : ''}" data-act="careFor" data-inst="${esc(k)}"><span class="txt"><b>${esc(fullName(k))}</b><small class="plain">${n ? `Strings last changed ${esc(dayLabel(room.care[k].changes[0].date).toLowerCase())}` : 'No records yet'}</small></span>${ICON.right}</button>`; }).join('')}</div>`;
 const menuHtml = () => `<h2>The Common Room</h2><div class="rows">${[
-  ['toGallery', ICON.chords, 'Instrument wall'], ['toPractice', ICON.metro, 'Practice tools'],
+  ['toGallery', ICON.chords, 'Instrument wall'], ['openLibrary', ICON.bars, 'The library'], ['toPractice', ICON.metro, 'Practice tools'],
   ['toGig', ICON.check, 'Gig checklist'], ['openBench', ICON.peg, 'Instrument care'], ['toJournal', ICON.mail, 'Journal'], ['toSettings', ICON.gear, 'Settings']]
   .map(([a, icon, t]) => row(a, icon, t)).join('')}</div>`;
 Object.assign(ACTIONS, {
@@ -2251,6 +2301,142 @@ Object.assign(ACTIONS, {
 });
 for (const id of ['hubActs', 'hubQuick', 'tunList', 'practiceBody']) $(id).onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
 
+// Music desk extras: scales and arpeggios on the fretboard, a fretboard note trainer, capo and transposer,
+// a practice timer that feeds the journal (and so the fire), and setlists for the gig corner.
+const openMidis = () => (TUNINGS[inst][tuning] || TUNINGS[inst][firstTuning(inst)]).split(' ').map(midiOf);
+const fretted = () => !['Violin', 'Viola', 'Cello', 'Double Bass'].includes(inst);
+// A fretboard drawn like tab: the highest string on top, the nut on the left; bowed instruments get position lines, not frets
+function fretboardSvg(open, marks, frets = 12) {
+  const n = open.length, gap = 22, top = 16, x0 = 30, W = 384, fw = (W - x0 - 10) / frets, H = top * 2 + gap * (n - 1) + 14;
+  const xf = f => f === 0 ? x0 - 14 : x0 + (f - .5) * fw, ys = s => top + (n - 1 - s) * gap, mid = top + gap * (n - 1) / 2;
+  const fr = fretted();
+  return `<svg class="fboard" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fretboard, ${marks.length} notes marked">
+    ${[3, 5, 7, 9].map(f => `<circle cx="${xf(f)}" cy="${mid}" r="4" class="inlay"/>`).join('')}<circle cx="${xf(12)}" cy="${mid - gap / 2}" r="4" class="inlay"/><circle cx="${xf(12)}" cy="${mid + gap / 2}" r="4" class="inlay"/>
+    <rect x="${x0 - 3}" y="${top - 6}" width="5" height="${gap * (n - 1) + 12}" class="nut"/>
+    ${Array.from({ length: frets }, (_, i) => `<line x1="${x0 + (i + 1) * fw}" x2="${x0 + (i + 1) * fw}" y1="${top - 6}" y2="${top + gap * (n - 1) + 6}" class="${fr ? 'fret' : 'pos'}"/>`).join('')}
+    ${open.map((_, s) => `<line x1="${x0 - 20}" x2="${W - 4}" y1="${ys(s)}" y2="${ys(s)}" class="str" stroke-width="${1 + (n - 1 - s) * .25}"/>`).join('')}
+    ${[3, 5, 7, 9, 12].map(f => `<text x="${xf(f)}" y="${H - 2}" class="fnum">${f}</text>`).join('')}
+    ${marks.map(m => `<g class="mark${m.root ? ' root' : ''}${m.q ? ' q' : ''}"><circle cx="${xf(m.f)}" cy="${ys(m.s)}" r="9"/><text x="${xf(m.f)}" y="${ys(m.s) + 3.5}">${m.q ? '?' : spell(open[m.s] + m.f, m.flat)}</text></g>`).join('')}
+  </svg>`;
+}
+const options = (list, cur) => list.map(v => `<option${v === cur ? ' selected' : ''}>${v}</option>`).join('');
+const KEY_NAMES = ['C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+// Scales and arpeggios
+const sc = { root: 'G', kind: 'Major pentatonic' };
+function scalesHtml() {
+  const open = openMidis(), flat = FLAT.includes(sc.root) && !SHARP.includes(sc.root), marks = scaleMarks(open, pcOf(sc.root), SCALES[sc.kind]).map(m => ({ ...m, flat }));
+  return `<h2>Scales &amp; Arpeggios</h2><p class="hint">${esc(fullName(inst))}, ${esc(tuning)} tuning. Brass marks the root.</p>
+    <div class="pair"><label>Root<select class="field" id="scRoot">${options(KEY_NAMES, sc.root)}</select></label>
+      <label>Scale<select class="field" id="scKind">${options(Object.keys(SCALES), sc.kind)}</select></label></div>
+    <div class="fwrap">${fretboardSvg(open, marks)}</div>
+    <p class="reading">${SCALES[sc.kind].map(i => spell(pcOf(sc.root) + i, flat)).join(' · ')}</p>
+    <button class="cta" data-act="scalePlay">${ICON.wave} Play it</button>`;
+}
+function playScale() {
+  const ivs = SCALES[sc.kind], low = Math.min(...openMidis()), start = low + ((pcOf(sc.root) - low) % 12 + 12) % 12;
+  [...ivs, 12].forEach((iv, i) => pluck(start + iv, i * .3));
+}
+
+// Fretboard note trainer: a mark appears, you name the note
+const ft = { s: 0, f: 0, streak: 0, said: '' };
+function ftNext() { const n = openMidis().length; ft.s = Math.floor(Math.random() * n); ft.f = Math.floor(Math.random() * 13); ft.said = ''; }
+function trainerHtml() {
+  const open = openMidis(), answer = spell(open[ft.s] + ft.f);
+  const mark = { s: ft.s, f: ft.f, q: !ft.said, root: ft.said === answer };
+  return `<h2>Fretboard Trainer</h2><p class="hint">Name the marked note on your ${esc(fullName(inst).toLowerCase())}. Streak ${ft.streak} · best ${room.fretBest}</p>
+    <div class="fwrap">${fretboardSvg(open, [mark])}</div>
+    <p class="reading" aria-live="polite">${ft.said ? (ft.said === answer ? `Yes, ${answer}.` : `That one is ${answer}.`) : 'Which note is it?'}</p>
+    <div class="notegrid">${SHARP.map((n, i) => `<button class="chip" data-act="ftSay" data-n="${n}">${n === FLAT[i] ? n : `${n}/${FLAT[i]}`}</button>`).join('')}</div>
+    ${ft.said ? `<button class="cta" data-act="ftGo">Next note</button>` : ''}`;
+}
+
+// Capo and transposer
+const cp = { shape: 'G', capo: 2, want: 'A', text: 'G  D/F#  Em  C', by: 2, flats: false };
+function capoHtml() {
+  const need = ((pcOf(cp.want) - pcOf(cp.shape)) % 12 + 12) % 12;
+  return `<h2>Capo &amp; Transposer</h2>
+    <h3>Capo</h3><div class="pair"><label>Chord shapes in<select class="field" id="cpShape">${options(KEY_NAMES, cp.shape)}</select></label>
+      <label>Capo on fret<select class="field" id="cpCapo">${options([...Array(12).keys()].map(String), String(cp.capo))}</select></label></div>
+    <p class="reading">Sounds in <b>${capoSounds(cp.shape, cp.capo)}</b></p>
+    <div class="pair"><label>To sound in<select class="field" id="cpWant">${options(KEY_NAMES, cp.want)}</select></label><span class="hint">${need ? `put the capo on fret ${need} and play ${esc(cp.shape)} shapes` : `play ${esc(cp.shape)} shapes, no capo`}</span></div>
+    <h3>Transpose chords</h3><textarea class="field" id="cpText" rows="3" aria-label="Chords to transpose">${esc(cp.text)}</textarea>
+    <div class="acts"><button class="chip" data-act="cpBy" data-d="-1" aria-label="Down a semitone">− 1</button><span class="by">${cp.by > 0 ? '+' : ''}${cp.by} semitones</span><button class="chip" data-act="cpBy" data-d="1" aria-label="Up a semitone">+ 1</button>
+      <button class="chip" data-act="cpFlats" aria-pressed="${cp.flats}">Flats</button></div>
+    <pre class="field out" id="cpOut">${esc(cpOut())}</pre>`;
+}
+const cpOut = () => cp.text.split('\n').map(l => transposeLine(l, cp.by, cp.flats)).join('\n');
+
+// The library: the reference shelf
+const libraryHtml = () => `<h2>The Library</h2><div class="rows">${row('deskChords', ICON.chords, 'Chord library', '156 guitar chords and more')}${row('deskScales', ICON.bars, 'Scales & arpeggios', `${Object.keys(SCALES).length} shapes on any instrument`)}
+  ${row('deskCapo', ICON.peg, 'Capo & transposer', 'Find the key, move the chords')}${row('deskTrainer', ICON.target, 'Fretboard trainer', 'Learn every note on the neck')}${row('toTunings', ICON.wave, 'Alternate tunings', `${Object.keys(TUNINGS[inst]).length} for the ${fullName(inst).toLowerCase()}`)}</div>`;
+
+// Practice timer: start, play, stop; the session goes into the journal, so the streak and the fire follow it
+let timerTick = 0;
+function renderPractice() {
+  const on = room.practiceStart > 0, secs = on ? Math.max(0, Math.round((Date.now() - room.practiceStart) / 1000)) : 0, streak = activeStreak(room, isoDay());
+  const clock = `${Math.floor(secs / 3600)}:${String(Math.floor(secs / 60) % 60).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  $('ptimer').innerHTML = `<div class="ptimer glass"><div class="txt"><b>${on ? clock : 'Practice session'}</b><small class="plain">${on ? `Playing the ${esc(fullName(inst).toLowerCase())}` : streak ? `${streak} day${streak > 1 ? 's' : ''} in a row. Keep the fire going.` : 'Time a session; it goes in your journal.'}</small></div>
+    <button class="${on ? 'chip danger' : 'add'}" data-act="${on ? 'practiceStop' : 'practiceStart'}">${on ? 'Stop' : 'Start'}</button></div>`;
+  clearInterval(timerTick); if (on && !$('practice').hidden) timerTick = setInterval(() => $('practice').hidden || document.hidden ? clearInterval(timerTick) : renderPractice(), 1000);
+}
+
+// Setlists: songs with key, capo and tuning, in the gig corner
+let setOpen = '';
+function setlistHtml() {
+  const l = room.setlists.find(x => x.id === setOpen); if (!l) return '<h2>Setlist</h2><p class="empty">This setlist was deleted.</p>';
+  return `<h2>Setlist</h2><input class="field name" id="slName" maxlength="80" value="${esc(l.name)}" aria-label="Setlist name">
+    <ol class="songs">${l.songs.map((x, i) => `<li data-id="${esc(x.id)}"><span class="n">${i + 1}</span><span class="txt"><b>${esc(x.title)}</b><small class="plain">${[x.key && `Key ${x.key}`, x.capo && `capo ${x.capo}`, x.tuning].filter(Boolean).map(esc).join(' · ') || 'No key set'}</small></span>
+      ${i ? `<button class="x" data-act="songUp" aria-label="Move ${esc(x.title)} up">${ICON.arrow}</button>` : ''}<button class="x" data-act="songDel" aria-label="Delete ${esc(x.title)}">${ICON.close}</button></li>`).join('')}</ol>
+    ${l.songs.length ? '' : '<p class="empty">No songs yet. Add the first one below.</p>'}
+    <div class="panel compose"><input class="field" id="sgTitle" maxlength="120" placeholder="Song title" aria-label="Song title">
+      <div class="pair"><label>Key<select class="field" id="sgKey"><option value="">None</option>${options(KEY_NAMES)}</select></label>
+        <label>Capo<select class="field" id="sgCapo">${options([...Array(12).keys()].map(String), '0')}</select></label></div>
+      <input class="field" id="sgTuning" maxlength="40" value="${esc(tuning)}" aria-label="Tuning"><button class="add" data-act="songAdd">${ICON.plus} Add song</button></div>
+    <div class="acts"><button class="chip danger" data-act="setDel">Delete setlist</button></div>`;
+}
+
+Object.assign(ACTIONS, {
+  deskScales: () => openSheet(scalesHtml(), 'Scales and arpeggios'),
+  deskTrainer: () => { ftNext(); openSheet(trainerHtml(), 'Fretboard trainer'); },
+  deskCapo: () => openSheet(capoHtml(), 'Capo and transposer'),
+  openLibrary: () => openSheet(libraryHtml(), 'The library'),
+  scalePlay: playScale,
+  ftSay: b => {
+    if (ft.said) return; ft.said = b.dataset.n; const right = ft.said === spell(openMidis()[ft.s] + ft.f);
+    ft.streak = right ? ft.streak + 1 : 0; if (ft.streak > room.fretBest) { room.fretBest = ft.streak; saveRoom(); }
+    $('sheetBody').innerHTML = trainerHtml();
+  },
+  ftGo: () => { ftNext(); $('sheetBody').innerHTML = trainerHtml(); },
+  cpBy: b => { cp.by = Math.max(-11, Math.min(11, cp.by + +b.dataset.d)); $('sheetBody').innerHTML = capoHtml(); },
+  cpFlats: () => { cp.flats = !cp.flats; $('sheetBody').innerHTML = capoHtml(); },
+  practiceStart: () => { room.practiceStart = Date.now(); saveRoom(); renderPractice(); },
+  practiceStop: () => {
+    if (!room.practiceStart) return;   // a second tap after stopping logs nothing
+    const mins = Math.round((Date.now() - room.practiceStart) / 60000); room.practiceStart = 0;
+    if (mins >= 1) { R.addEntry(room, 'practice', inst, `Practised for ${mins} minute${mins > 1 ? 's' : ''} on the ${fullName(inst).toLowerCase()}.`, 'Practice session'); toast(`Logged ${mins} min of practice`); }
+    else toast('Under a minute, so nothing was logged');
+    saveRoom(); renderPractice();
+  },
+  setNew: () => { const l = R.addSetlist(room, 'New setlist'); saveRoom(); setOpen = l.id; renderGig(); openSheet(setlistHtml(), 'Setlist'); },
+  setOpen: b => { setOpen = b.dataset.id; openSheet(setlistHtml(), 'Setlist'); },
+  songAdd: () => {
+    const l = room.setlists.find(x => x.id === setOpen); if (!l) return;
+    if (!R.addSong(l, $('sgTitle').value, $('sgKey').value, +$('sgCapo').value, $('sgTuning').value)) return $('sgTitle').focus();
+    saveRoom(); $('sheetBody').innerHTML = setlistHtml(); renderGig(); $('sgTitle').focus();
+  },
+  songUp: b => { const l = room.setlists.find(x => x.id === setOpen), i = l?.songs.findIndex(x => x.id === b.closest('li').dataset.id); if (!(i > 0)) return; l.songs.splice(i - 1, 0, ...l.songs.splice(i, 1)); saveRoom(); $('sheetBody').innerHTML = setlistHtml(); },
+  songDel: b => { const l = room.setlists.find(x => x.id === setOpen); if (l) removeWithUndo(l.songs, b.closest('li').dataset.id, 'Song', () => { if (!$('sheet').hidden) $('sheetBody').innerHTML = setlistHtml(); renderGig(); }); },
+  setDel: () => { closeSheet(); removeWithUndo(room.setlists, setOpen, 'Setlist', renderGig); },
+});
+// form fields in the sheets redraw what depends on them
+$('sheetBody').onchange = e => {
+  const id = e.target.id, v = e.target.value;
+  if (id === 'scRoot' || id === 'scKind') { sc[id === 'scRoot' ? 'root' : 'kind'] = v; $('sheetBody').innerHTML = scalesHtml(); }
+  if (id === 'cpShape' || id === 'cpCapo' || id === 'cpWant') { cp[{ cpShape: 'shape', cpCapo: 'capo', cpWant: 'want' }[id]] = id === 'cpCapo' ? +v : v; $('sheetBody').innerHTML = capoHtml(); }
+  if (id === 'slName') { const l = room.setlists.find(x => x.id === setOpen); if (l) { l.name = clip(v, 80).trim() || l.name; saveRoom(); renderGig(); } }
+};
+
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b && !b.matches('[aria-current="page"]')) tab(b.dataset.tab); };
 for (const b of document.querySelectorAll('[data-back]')) { b.innerHTML = ICON.back; b.onclick = back; }
 for (const e of document.querySelectorAll('[data-ico]')) e.innerHTML = ICON[e.dataset.ico];
@@ -2266,7 +2452,7 @@ const PLACES = [
   { id: 'wall', name: 'Instrument wall', u: .12, v: .31, z: .36, hit: [0, .14, .25, .43], open: 'Choose an instrument', go: () => tab('gallery') },
   { id: 'care', name: 'Care bench', u: .15, v: .57, z: .36, hit: [0, .43, .29, .7], open: 'Look after an instrument', go: () => ACTIONS.openBench() },
   { id: 'hearth', name: 'The hearth', u: .5, v: .54, z: .44, hit: [.27, .36, .7, .69], open: 'Open the journal', go: () => tab('journal') },
-  { id: 'library', name: 'The library', u: .92, v: .28, z: .36, hit: [.84, .06, 1, .4], open: 'Open the chord library', go: () => ACTIONS.deskChords() },
+  { id: 'library', name: 'The library', u: .92, v: .28, z: .36, hit: [.84, .06, 1, .4], open: 'Browse the library', go: () => ACTIONS.openLibrary() },
   { id: 'gig', name: 'Gig corner', u: .87, v: .5, z: .36, hit: [.76, .32, 1, .6], open: 'Pack for a gig', go: () => go('gig') },
   { id: 'stand', name: 'Music stand', u: .84, v: .7, z: .34, hit: [.68, .58, 1, .8], open: 'Practise', go: () => tab('practice') },
 ];
@@ -2279,8 +2465,8 @@ function sceneLine(id) {
   if (id === 'wall') { const dusty = INSTRUMENTS.filter(k => room.tuned[k] && ago(room.tuned[k]) > 14).length; return `${INSTRUMENTS.length} instruments. ${fullName(inst)} hangs at the front${dusty ? `; ${dusty} gathering dust` : ''}.`; }
   if (id === 'care') { const c = room.care[inst]?.changes[0]; return c ? `${fullName(inst)} strings changed ${ago(c.date)} days ago.` : `No string changes logged for the ${fullName(inst).toLowerCase()} yet.`; }
   if (id === 'hearth') { const g = room.journal.find(e => e.kind === 'goal' && !e.done); return g ? `Today’s goal: ${g.title || g.text}` : 'Sit by the fire and write today’s notes.'; }
-  if (id === 'library') return `156 guitar chords, ${Object.values(TUNINGS).reduce((n, x) => n + Object.keys(x).length, 0)} tunings and the ear trainer.`;
-  if (id === 'gig') { const l = room.lists[0]; if (!l) return 'No gig lists yet. Start one from a template.'; const d = l.items.filter(i => i.done).length; return `${l.name}: ${d} of ${l.items.length} packed.`; }
+  if (id === 'library') return `Chords, ${Object.keys(SCALES).length} scales, capo and transposer, ${Object.values(TUNINGS).reduce((n, x) => n + Object.keys(x).length, 0)} tunings.`;
+  if (id === 'gig') { const l = room.lists[0], sl = room.setlists[0]; if (!l && !sl) return 'No setlists or packing lists yet.'; return [sl && `${sl.name}: ${sl.songs.length} songs`, l && `${l.name}: ${l.items.filter(i => i.done).length} of ${l.items.length} packed`].filter(Boolean).join('. ') + '.'; }
   return `Metronome last at ${metro.bpm} BPM. Pitch pipe, chords and ear training too.`;
 }
 function renderPlace() {
