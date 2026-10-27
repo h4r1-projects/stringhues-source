@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070b16" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#eef1f8" media="(prefers-color-scheme: light)">
-<title>Tunerrific</title>
+<title>Emberluth</title>
 <style>
   /* Bundled fonts (SIL Open Font License), Latin only, so the app needs no network. Cormorant Garamond: wordmark,
      titles, instrument names and chord names. Jost: navigation, labels, note readings, BPM, controls and body */
@@ -591,7 +591,7 @@
   <div class="splash" aria-hidden="true">
     <svg viewBox="0 0 120 120"><g fill="none" stroke="#e8c67e" stroke-width="2" stroke-linecap="round"><path d="M18 96A46 46 0 0 1 102 96"/><path d="M60 20V74"/>
       <circle cx="60" cy="86" r="16"/><circle cx="60" cy="86" r="5"/><path d="M52 20h16M54 26h12"/></g><g fill="#e8c67e"><circle cx="30" cy="54" r="1.6"/><circle cx="90" cy="50" r="1.4"/><circle cx="42" cy="34" r="1.2"/><circle cx="80" cy="30" r="1.6"/></g></svg>
-    <h1>Tunerrific</h1><p>The Musician’s Common Room</p><small>Your music journey lives here.</small>
+    <h1>Emberluth</h1><p>The Musician’s Common Room</p><small>Your music journey lives here.</small>
   </div>
 </div>
 <section id="room" hidden aria-label="The common room">
@@ -923,9 +923,9 @@
 
     <div class="room-top">
       <button class="rbtn" id="roomMenu" aria-label="All places and tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <hgroup><h1>Tunerrific</h1><p>The Musician’s Common Room</p></hgroup>
+      <hgroup><h1>Emberluth</h1><p>The Musician’s Common Room</p></hgroup>
       <button class="rbtn" id="roomOptions" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
-    <div class="arrive-cap" aria-hidden="true"><b>Welcome to Tunerrific</b><small>TUNE · PRACTICE · PREPARE · CARE · GROW</small></div>
+    <div class="arrive-cap" aria-hidden="true"><b>Welcome to Emberluth</b><small>TUNE · PRACTICE · PREPARE · CARE · GROW</small></div>
   </div>
   <div class="lastbar"><button class="last" id="lastUsed"></button><button class="open" id="quickTune"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 18L14 8M13 5l6 6M16 3l5 5"/></svg>Open tuner</button></div>
 </section>
@@ -941,10 +941,10 @@
 <div class="app">
   <section id="welcome" class="screen welcome" hidden>
     <div class="logo glass"><svg viewBox="230 300 560 430" aria-hidden="true"><path d="M250 560C330 560 350 330 430 330C520 330 500 700 600 700C690 700 700 520 774 520" fill="none" stroke="var(--accent)" stroke-width="64" stroke-linecap="round" style="filter: drop-shadow(0 0 28px var(--accent))"/></svg></div>
-    <h1>Tunerrific</h1>
+    <h1>Emberluth</h1>
     <p class="tag">Tune any string</p>
     <ul class="perks" id="perks"></ul>
-    <div class="mic glass"><b>Tunerrific listens through your microphone</b><small>Sound is analysed on your phone as you play. Nothing is recorded, stored or sent anywhere.</small></div>
+    <div class="mic glass"><b>Emberluth listens through your microphone</b><small>Sound is analysed on your phone as you play. Nothing is recorded, stored or sent anywhere.</small></div>
     <button class="cta" id="allowMic">Allow microphone</button>
     <button class="link" id="skipMic">Not now</button>
   </section>
@@ -2142,8 +2142,8 @@ const ACTIONS = {
   pipe: b => { pipePlay(+b.dataset.m); $('sheetBody').innerHTML = pipeHtml(); },
   chords: () => openSheet(chordsHtml(), 'Chords'),
   feedback: () => { // shortcut: version typed here, keep it in step with versionName in android/app/build.gradle
-    const phone = navigator.userAgent.match(/Android ([\d.]+); ([^;)]+)/) || [], body = `\n\n\nTunerrific 1.1.0 · ${phone[2] || 'unknown phone'} · Android ${phone[1] || '?'} · ${inst}, ${tuning}`;
-    location.href = `mailto:stringhues@proton.me?subject=${encodeURIComponent('Tunerrific feedback')}&body=${encodeURIComponent(body)}`; },
+    const phone = navigator.userAgent.match(/Android ([\d.]+); ([^;)]+)/) || [], body = `\n\n\nEmberluth 1.0.0 · ${phone[2] || 'unknown phone'} · Android ${phone[1] || '?'} · ${inst}, ${tuning}`;
+    location.href = `mailto:stringhues@proton.me?subject=${encodeURIComponent('Emberluth feedback')}&body=${encodeURIComponent(body)}`; },
   chordTab: b => { changesStop(); chordTab = b.dataset.t; $('sheetBody').innerHTML = chordsHtml(); },
   root: b => { chordRoot = b.dataset.r; showChord(); strum(chordFor(chordRoot, chordKind)); },
   kind: b => { chordKind = b.dataset.k; showChord(); strum(chordFor(chordRoot, chordKind)); },
@@ -2569,14 +2569,14 @@ $('jBody').onclick = e => {
 function renderSettings() {
   $('setBody').innerHTML = optionsHtml().replace(/^<h2>Options<\/h2>/, '') + `<h3>Look</h3><div class="row glass col"><div class="row-head"><span class="ico">${ICON.wave}</span><span class="txt"><b>Theme</b><small class="plain">Common Room is always dark; Follow system uses the Zen palette, light or dark with your phone</small></span></div>
       <div class="seg glass">${[['room', 'Common Room'], ['zen', 'Follow system']].map(([v, n]) => `<button data-act="theme" data-v="${v}" aria-pressed="${room.theme === v}">${n}</button>`).join('')}</div></div>
-    <h3>More</h3><div class="rows">${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About Tunerrific', 'Version, privacy, feedback')}</div>`;
+    <h3>More</h3><div class="rows">${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About Emberluth', 'Version, privacy, feedback')}</div>`;
 }
 function refreshOptions() { if (!$('settings').hidden) renderSettings(); else $('sheetBody').innerHTML = optionsHtml(); }
 const dataHtml = () => `<h2>Data and storage</h2><p class="hint">Everything stays on this phone. Nothing is sent anywhere, and Android backup is switched off for this app, so uninstalling it removes your data.</p>
   <div class="rows"><div class="row glass"><span class="txt"><b>${room.lists.length} checklists, ${room.templates.length} templates</b><small class="plain">Gig station</small></span></div>
   <div class="row glass"><span class="txt"><b>${room.journal.length} journal entries</b><small class="plain">Journal</small></span></div>
   <div class="row glass"><span class="txt"><b>${Object.values(room.care).reduce((n, c) => n + c.changes.length, 0)} string-change records</b><small class="plain">Instrument care, ${Object.keys(room.care).length} instruments</small></span></div></div>`;
-const aboutHtml = () => `<h2>About Tunerrific</h2><p class="hint">Tunerrific 1.1.0 · a free, private tuner and musician’s companion. No ads, no accounts, no tracking.</p>
+const aboutHtml = () => `<h2>About Emberluth</h2><p class="hint">Emberluth 1.0.0 · a free, private tuner and musician’s companion. No ads, no accounts, no tracking.</p>
   <div class="rows">${row('feedback', ICON.mail, 'Send feedback', 'Opens an email to the developer')}<a class="row glass" href="https://h4r1-projects.github.io/tunerrific-privacy/"><span class="ico">${ICON.check}</span><span class="txt"><b>Privacy policy</b><small class="plain">Opens in your browser</small></span>${ICON.right}</a></div>`;
 $('setBody').onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
 

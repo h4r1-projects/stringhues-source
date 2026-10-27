@@ -1,6 +1,6 @@
 {
-  "appId": "com.tunerrific.app",
-  "appName": "Tunerrific",
+  "appId": "com.emberluth.app",
+  "appName": "Emberluth",
   "webDir": "www",
   "plugins": {
     "SystemBars": {

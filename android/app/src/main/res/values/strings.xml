@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Tunerrific</string>
-    <string name="title_activity_main">Tunerrific</string>
-    <string name="package_name">com.tunerrific.app</string>
-    <string name="custom_url_scheme">com.tunerrific.app</string>
+    <string name="app_name">Emberluth</string>
+    <string name="title_activity_main">Emberluth</string>
+    <string name="package_name">com.emberluth.app</string>
+    <string name="custom_url_scheme">com.emberluth.app</string>
 </resources>
