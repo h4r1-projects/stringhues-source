@@ -2233,7 +2233,7 @@ const dataHtml = () => `<h2>Data and storage</h2><p class="hint">Everything stay
   <div class="row glass"><span class="txt"><b>${room.journal.length} journal entries</b><small class="plain">Journal and practice sessions</small></span></div>
   <div class="row glass"><span class="txt"><b>${Object.values(room.care).reduce((n, c) => n + c.changes.length, 0)} string-change records</b><small class="plain">Instrument care, ${Object.keys(room.care).length} instruments</small></span></div></div>`;
 const aboutHtml = () => `<h2>About Emberluth</h2><p class="hint">Emberluth 1.0.0 · a free, private tuner and musician’s companion. No ads, no accounts, no tracking.</p>
-  <div class="rows">${row('feedback', ICON.mail, 'Send feedback', 'Opens an email to the developer')}</div><p class="hint">Privacy: the microphone is only used while the tuner is open, sound is analysed on this phone and never recorded, and everything you write stays on this phone.</p>`;
+  <div class="rows">${row('feedback', ICON.mail, 'Send feedback', 'Opens an email to the developer')}<a class="row glass" href="https://h4r1-projects.github.io/emberluth/privacy.html"><span class="ico">${ICON.check}</span><span class="txt"><b>Privacy policy</b><small class="plain">Opens in your browser</small></span>${ICON.right}</a></div><p class="hint">The microphone is only used while the tuner is open, sound is analysed on this phone and never recorded, and everything you write stays on this phone.</p>`;
 $('setBody').onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
 
 // Sheets reached from the room: the care bench's instrument list and the room menu
