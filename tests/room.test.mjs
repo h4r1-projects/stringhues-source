@@ -11,7 +11,7 @@ const records = grab(/const ROOM_KEY = [\s\S]*?\/\/ Room records end/);
 function load(store = {}) {
   const calls = { set: [], toast: [] };
   const localStorage = { getItem: k => k in store ? store[k] : null, setItem: (k, v) => { calls.set.push(k); store[k] = String(v); } };
-  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, opensDoor, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY, dayPart };`)(
+  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, opensDoor, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY, dayPart, activeStreak, fireLevel, rainyDay };`)(
     INSTRUMENTS, localStorage, msg => calls.toast.push(msg));
   return { m, store, calls };
 }
@@ -159,6 +159,20 @@ function load(store = {}) {
   const { m } = load();
   assert.deepEqual([0, 5, 6, 10, 11, 16, 17, 19, 20, 23].map(h => m.dayPart(h)), ['night', 'night', 'morning', 'morning', 'day', 'day', 'dusk', 'dusk', 'night', 'night']);
   assert(['morning', 'day', 'dusk', 'night'].includes(m.dayPart()));
+}
+
+// The fire burns by how recently you played; the streak counts days in a row; rain is the same for everyone on a date
+{
+  const { m } = load();
+  const r = m.cleanRoom({ tuned: { Guitar: '2026-10-27', Violin: '2026-10-26' }, journal: [{ kind: 'practice', text: 'Scales', date: '2026-10-25' }, { kind: 'idea', text: 'Riff', date: '2026-10-24' }] });
+  assert.equal(m.activeStreak(r, '2026-10-27'), 3, 'an idea is not practice; three days played');
+  assert.equal(m.activeStreak(r, '2026-10-28'), 3, 'yesterday still counts until today ends');
+  assert.equal(m.activeStreak(r, '2026-10-30'), 0);
+  assert.deepEqual(['2026-10-27', '2026-10-28', '2026-10-30', '2026-11-03', '2026-12-01'].map(d => m.fireLevel(r, d)), [1.2, 1, .8, .6, .45]);
+  assert.equal(m.fireLevel(m.cleanRoom(null), '2026-10-27'), .6, 'a new room starts with a low fire');
+  const days = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10)), wet = days.filter(m.rainyDay).length;
+  assert(wet > 60 && wet < 160, `rainy days per year: ${wet}`); assert.equal(m.rainyDay('2026-10-27'), m.rainyDay('2026-10-27'));
+  assert.equal(m.cleanRoom(null).sound, true, 'fire and rain sounds are on until turned off'); assert.equal(m.cleanRoom({ sound: false }).sound, false);
 }
 
 // The door: first entry only, never with reduced motion

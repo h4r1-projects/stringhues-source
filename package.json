@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "sync": "cp tuner.html www/index.html && npx cap sync",
+    "sync": "mkdir -p www && cp tuner.html www/index.html && rm -rf www/art && cp -R art www/art && npx cap sync",
     "apk": "npm run sync && cd android && ./gradlew assembleDebug",
     "test": "node tests/pitch.test.mjs && node tests/phone.test.mjs && node tests/chords.test.mjs && node tests/lifecycle.test.mjs && node tests/room.test.mjs"
   },

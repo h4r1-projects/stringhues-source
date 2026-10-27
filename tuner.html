@@ -114,6 +114,21 @@
   body.has-tabs .app { padding-bottom: calc(var(--tabs-h) + 20px); }
   /* Instrument gallery: a grid of the instruments, the current one ringed in brass */
   .ggrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  /* The instrument wall: the painted wall behind, each instrument hanging in its own light */
+  body:has(#gallery:not([hidden])) .bg, body:has(#hub:not([hidden])) .bg { background: center / cover url(art/wall.jpg); }
+  body:has(#gallery:not([hidden])) .bg::after, body:has(#hub:not([hidden])) .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 4, 3, .55), rgba(6, 4, 3, .25) 30%, rgba(6, 4, 3, .6)); }
+  .wallscreen .ggrid { grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
+  .wallscreen .gcard { background: none; border: 0; min-height: 0; padding: 0 0 6px; }
+  .wallscreen .gcard b { font: 500 12.5px/1.15 var(--font); color: #f1e6cc; background: rgba(14, 10, 7, .78); border: 1px solid rgba(212, 180, 110, .45); padding: 4px 6px; border-radius: 8px; margin-top: 2px; }
+  .wallscreen .gcard.on .pinst { filter: drop-shadow(0 0 10px rgba(255, 190, 100, .75)); }
+  .wallscreen .gcard.on { box-shadow: none; }
+  .wallscreen .gcard.dusty .pinst { filter: saturate(.55) brightness(.8) contrast(.9); }
+  .wallscreen .gcard.dusty .pinst::after { content: ""; position: absolute; inset: 15% 12% 5%; border-radius: 40%; background: radial-gradient(closest-side, rgba(200, 190, 170, .22), transparent); mix-blend-mode: screen; pointer-events: none; }
+  .pinst { position: relative; display: block; width: 100%; aspect-ratio: 1024 / 1536; }
+  .pinst img, .pinst svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .pinst path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .pinst .wound { stroke: #d9b779; stroke-width: 1.1; } .pinst .plain { stroke: #f4f1ea; stroke-width: .8; opacity: .9; }
+  .hub-art .pinst path { stroke-width: 1.5; } .hub-art .pinst .plain { stroke-width: 1.1; }
   .gcard { display: flex; flex-direction: column; align-items: center; padding: 6px 4px 10px; border-radius: 16px; background: linear-gradient(170deg, var(--card-top), var(--card-bottom)); border: 1px solid var(--card-edge); min-height: 140px; }
   .gcard .art { width: 92px; height: 116px; margin: -2px 0 -6px; pointer-events: none; }
   .gcard b { font: 500 13px/1.2 var(--font); text-align: center; color: var(--text); }
@@ -158,22 +173,7 @@
   #setBody h3 { font: 500 13px/1 var(--font); letter-spacing: .08em; color: var(--accent); margin: 22px 2px 10px; }
   #setBody > .row, #setBody .rows { margin-top: 0; }
   #setBody { padding-top: 6px; }
-  #room .arrive-cap { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); text-align: center; pointer-events: none; opacity: 0; width: max-content; max-width: 90%; padding: 14px 20px; border-radius: 18px; background: rgba(8, 12, 10, .74); border: 1px solid rgba(212, 180, 110, .35); }
   #journal .hint { margin: 12px 2px 0; }
-  #room.arrive .arrive-cap { animation: cap 3.2s ease .6s both; }
-  .arrive-cap b { display: block; font: 500 26px/1.1 var(--serif); color: #f1e6cc; text-shadow: 0 2px 14px #000; }
-  .arrive-cap small { display: block; margin-top: 6px; font-size: 13px; letter-spacing: .14em; color: #e8c67e; text-shadow: 0 1px 8px #000; }
-  @keyframes cap { 0% { opacity: 0; } 20%, 75% { opacity: 1; } 100% { opacity: 0; } }
-  /* Opening title card, before the door */
-  .splash { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px;
-    background: radial-gradient(60% 40% at 50% 40%, #16302a, #070d0b); animation: splash-out .7s ease 1.6s forwards; }
-  .splash svg { width: 120px; height: 120px; }
-  .splash h1 { margin: 6px 0 0; font: 600 34px/1 var(--serif); letter-spacing: .14em; color: #e8c67e; text-transform: uppercase; }
-  .splash p { margin: 0; font: 500 16px/1.3 var(--serif); color: #f1e6cc; }
-  .splash small { margin-top: 26px; color: rgba(241, 230, 204, .7); font-size: 14px; }
-  @keyframes splash-out { to { opacity: 0; visibility: hidden; } }
-  .door-cap { position: absolute; left: 0; right: 0; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); text-align: center; color: #f1e6cc; font: 500 18px/1.3 var(--serif); opacity: 0; animation: fade-cap .8s ease 2.2s forwards; }
-  @keyframes fade-cap { to { opacity: 1; } }
 
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -192,133 +192,53 @@
   .screen:not([hidden]) { animation: screen-in .5s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes screen-in { from { opacity: 0; transform: translateY(14px); } }
 
-  /* Common room: a fixed 400x760 scene scaled to fit the screen; every layer is placed in the same frame */
-  #room { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; background: #090706; overflow: hidden; z-index: 1; padding-bottom: calc(var(--tabs-h) + 64px); }
-  #room:not([hidden]) { animation: none; }
-  .stage { position: relative; width: min(100vw, calc((100dvh - var(--tabs-h) - 64px) * 400 / 760)); aspect-ratio: 400 / 760; margin: auto 0 0; }
-  .stage > * { position: absolute; }
-  .room-bg { inset: 0; width: 100%; height: 100%; }
-  .fire { left: 39%; top: 43.4%; width: 22%; height: 12.6%; overflow: visible; }
-  .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: lick 1.6s ease-in-out infinite alternate; }
-  .f2 { animation-duration: 1.1s; animation-delay: -.4s; } .f3 { animation-duration: .8s; animation-delay: -.2s; }
-  @keyframes lick { 0% { transform: scale(1, 1) skewX(0); } 50% { transform: scale(.96, 1.08) skewX(-3deg); } 100% { transform: scale(1.03, .94) skewX(2deg); } }
-  .glow { inset: 0; pointer-events: none; mix-blend-mode: screen;
-    background: radial-gradient(46% 30% at 50% 52%, rgba(255, 166, 77, .34), rgba(255, 140, 60, .12) 55%, transparent 80%), radial-gradient(60% 22% at 50% 76%, rgba(255, 170, 90, .14), transparent 70%);
-    animation: flicker 3.2s ease-in-out infinite alternate; }
-  @keyframes flicker { 0% { opacity: .85; } 35% { opacity: 1; } 60% { opacity: .9; } 100% { opacity: .97; } }
-  .vignette { inset: 0; pointer-events: none; background: radial-gradient(90% 70% at 50% 52%, transparent 55%, rgba(5, 3, 2, .65)); }
-  .candle { transform-box: fill-box; transform-origin: 50% 100%; animation: lick .9s ease-in-out infinite alternate; }
-  /* The room's own life: embers, a breathing camera, stars, the chandelier and the desk metronome. Transform and opacity only */
-  .embers { left: 40%; top: 40%; width: 20%; height: 16%; pointer-events: none; }
-  .embers i { position: absolute; bottom: 8%; left: var(--x); width: 3px; height: 3px; border-radius: 50%; background: #ffd987; box-shadow: 0 0 6px 2px rgba(255, 150, 45, .7); opacity: 0; animation: ember var(--t) ease-out var(--d) infinite; }
-  .embers i:nth-child(1) { --x: 20%; --t: 3.1s; --d: -.4s; --dx: -9px; } .embers i:nth-child(2) { --x: 34%; --t: 3.8s; --d: -2.1s; --dx: 7px; }
-  .embers i:nth-child(3) { --x: 47%; --t: 2.9s; --d: -1.2s; --dx: -4px; } .embers i:nth-child(4) { --x: 58%; --t: 4.2s; --d: -3.3s; --dx: 10px; }
-  .embers i:nth-child(5) { --x: 70%; --t: 3.4s; --d: -.9s; --dx: -7px; } .embers i:nth-child(6) { --x: 40%; --t: 4.6s; --d: -2.7s; --dx: 3px; }
-  .embers i:nth-child(7) { --x: 62%; --t: 3.6s; --d: -1.7s; --dx: -11px; }
-  @keyframes ember { 0% { opacity: 0; transform: translate(0, 0) scale(.7); } 12% { opacity: .9; } 85% { opacity: .5; } 100% { opacity: 0; transform: translate(var(--dx), -110px) scale(.2); } }
-  /* the camera breathes: individual scale and translate, so the door's arrival transform still applies on top */
-  #room .stage { animation: breathe 24s ease-in-out infinite alternate; }
-  @keyframes breathe { from { scale: 1; translate: 0 0; } to { scale: 1.025; translate: -1% -.6%; } }
-  .twinkle circle { animation: twinkle 2.6s ease-in-out infinite alternate; } .twinkle circle:nth-child(2n) { animation-duration: 3.7s; animation-delay: -1.3s; } .twinkle circle:nth-child(3n) { animation-duration: 1.9s; animation-delay: -.6s; }
-  @keyframes twinkle { to { opacity: .15; } }
-  .shoot { opacity: 0; animation: shoot 13s linear 4s infinite; }
-  @keyframes shoot { 0% { opacity: 0; transform: translate(0, 0); } 1% { opacity: 1; } 5% { opacity: 0; transform: translate(26px, 15px); } 100% { opacity: 0; } }
-  .chand { transform-box: view-box; transform-origin: 200px 0; animation: chand 7s ease-in-out infinite alternate; }
-  @keyframes chand { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
-  .rod { transform-box: view-box; transform-origin: 90px 80px; animation: tick 2s ease-in-out infinite; }
-  @keyframes tick { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
-  /* Time of day: the window sky and the light through it follow the phone's clock */
-  #room { --sky-a: #0c1824; --sky-b: #1d3344; --cloud: rgba(60, 80, 104, .55); --day: 0; --day-tint: rgba(255, 214, 160, .5); }
-  #room[data-tod="morning"] { --sky-a: #9cc3d8; --sky-b: #f2c9a0; --cloud: rgba(255, 246, 236, .85); --day: .5; }
-  #room[data-tod="day"] { --sky-a: #5f9fd2; --sky-b: #bfe0f0; --cloud: rgba(255, 255, 255, .9); --day: .45; --day-tint: rgba(220, 236, 255, .5); }
-  #room[data-tod="dusk"] { --sky-a: #3a2a52; --sky-b: #e0884a; --cloud: rgba(120, 70, 90, .7); --day: .4; --day-tint: rgba(255, 150, 90, .55); }
-  #room:not([data-tod="night"]):not([data-tod="dusk"]) .moon, #room:not([data-tod="night"]) .twinkle, #room:not([data-tod="night"]) .shoot { display: none; }
-  .daylight { inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: var(--day); background: radial-gradient(34% 26% at 81% 26%, var(--day-tint), transparent 75%), linear-gradient(200deg, var(--day-tint), transparent 45%); }
-  .clouds { animation: drift 46s linear infinite; } @keyframes drift { from { transform: translateX(-34px); } to { transform: translateX(40px); } }
-  /* Firelight on the walls and instruments, each side out of step with the other */
-  .wash { inset: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(26% 30% at 16% 40%, rgba(255, 150, 70, .16), transparent 70%), radial-gradient(24% 26% at 84% 44%, rgba(255, 160, 80, .12), transparent 70%); animation: flicker 1.7s ease-in-out -.6s infinite alternate; }
-  .smoke { left: 44%; top: 33%; width: 12%; height: 12%; pointer-events: none; }
-  .smoke i { position: absolute; left: 30%; bottom: 0; width: 40%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(190, 180, 170, .2), transparent); opacity: 0; animation: smoke 6s ease-out infinite; }
-  .smoke i:nth-child(2) { animation-delay: -2s; left: 20%; } .smoke i:nth-child(3) { animation-delay: -4s; left: 42%; }
-  @keyframes smoke { 0% { opacity: 0; transform: translateY(0) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -60px) scale(1.8); } }
-  .dust { inset: 0; pointer-events: none; }
-  .dust i { position: absolute; left: var(--x); top: var(--y); width: 2px; height: 2px; border-radius: 50%; background: #f6dfae; opacity: 0; animation: mote var(--t) ease-in-out var(--d) infinite; }
-  .dust i:nth-child(1) { --x: 30%; --y: 40%; --t: 14s; --d: -2s; } .dust i:nth-child(2) { --x: 62%; --y: 34%; --t: 18s; --d: -9s; } .dust i:nth-child(3) { --x: 45%; --y: 58%; --t: 16s; --d: -5s; }
-  .dust i:nth-child(4) { --x: 72%; --y: 52%; --t: 20s; --d: -13s; } .dust i:nth-child(5) { --x: 24%; --y: 62%; --t: 15s; --d: -7s; } .dust i:nth-child(6) { --x: 55%; --y: 26%; --t: 19s; --d: -3s; }
-  .dust i:nth-child(7) { --x: 80%; --y: 30%; --t: 17s; --d: -11s; } .dust i:nth-child(8) { --x: 38%; --y: 70%; --t: 21s; --d: -15s; }
-  @keyframes mote { 0%, 100% { opacity: 0; transform: translate(0, 0); } 30% { opacity: .55; } 50% { transform: translate(14px, -22px); } 70% { opacity: .35; } 85% { transform: translate(-6px, -34px); } }
-  .page { transform-box: fill-box; transform-origin: 0 100%; animation: page 9s ease-in-out infinite; }
-  @keyframes page { 0%, 84%, 100% { transform: none; } 88% { transform: skewY(-7deg) scaleX(.86); } 92% { transform: skewY(-3deg) scaleX(.95); } }
-  .quill { transform-box: fill-box; transform-origin: 0 100%; animation: quill 6s ease-in-out infinite; }
-  @keyframes quill { 0%, 70%, 100% { transform: none; } 76% { transform: rotate(-6deg); } 82% { transform: rotate(3deg); } }
-  /* A tapped object answers before the room hands over: instruments ring, the metronome hurries, everything else stirs */
-  .obj.react { animation: stir .5s ease-out; } .obj.react .rod { animation-duration: .5s; }
-  @keyframes stir { 30% { transform: rotate(-2deg) scale(1.04); } 65% { transform: rotate(1.4deg) scale(1.02); } }
-  .fire { cursor: pointer; }
-  .sparks { left: 40%; top: 44%; width: 20%; height: 8%; pointer-events: none; }
-  .sparks i { position: absolute; left: 50%; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: #ffe2a0; box-shadow: 0 0 6px 2px rgba(255, 140, 40, .8); animation: spark .9s ease-out forwards; }
-  @keyframes spark { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
-  @media (prefers-reduced-motion: reduce) { .flame, .candle, .glow, .wash, .embers i, .smoke i, .dust i, #room .stage, .twinkle circle, .shoot, .chand, .rod, .clouds, .page, .quill, .obj.react, .door-frame::after { animation: none; } }
-  /* Objects: each one is a real button holding its own art, with a small brass plaque */
-  .obj { position: absolute; padding: 0; border-radius: 14px; transition: transform .2s, filter .2s; }
-  .obj > svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
-  .obj:active { transform: scale(.97); }
-  .obj:focus-visible { outline: 2px solid var(--brass, #d7bc85); outline-offset: 4px; }
-  .obj.picked { filter: drop-shadow(0 0 12px rgba(255, 196, 110, .75)); }
-  .plaque { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); white-space: nowrap; font: 500 11.5px/1 Jost, sans-serif; letter-spacing: .04em;
-    color: #f2ebdd; padding: 5px 9px; border-radius: 999px; background: rgba(17, 12, 8, .72); border: 1px solid rgba(215, 188, 133, .55); pointer-events: none; }
-  .inst .art, .hang .art, .stand .art, .lie .art { width: 100%; height: auto; display: block; pointer-events: none; }
-  .hang, .stand, .lie { position: absolute; pointer-events: none; }
-  .hang .art { transform: rotate(-24deg); }
-  .stand { left: -45%; bottom: 2%; width: 190%; } .stand .art { transform: rotate(-24deg); filter: drop-shadow(4px 8px 6px rgba(0,0,0,.5)); }
-  .lie { left: 50%; top: 50%; width: 72%; transform: translate(-50%, -50%) rotate(-114deg); } .lie .art { filter: drop-shadow(2px 6px 4px rgba(0,0,0,.5)); }
-  .shadow { left: 12%; right: 12%; bottom: -1%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); pointer-events: none; }
-  /* Overlays: wordmark, menu and options at the top; quick tune at the bottom */
-  .room-top { left: 0; right: 0; top: 0; display: grid; grid-template-columns: 44px 1fr 44px; align-items: start; gap: 6px; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 0; }
-  .room-top hgroup { text-align: center; margin-top: 2px; }
-  .room-top h1 { font: 600 27px/1 var(--serif); letter-spacing: .12em; text-transform: uppercase; color: #e8c67e; margin: 0; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
-  .room-top p { margin: 4px 0 0; font: 500 13px/1.2 var(--serif); color: #f1e6cc; letter-spacing: .03em; text-shadow: 0 1px 8px rgba(0,0,0,.9); }
-  .rbtn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #e8c67e; background: rgba(12, 10, 7, .6); border: 1px solid rgba(212, 180, 110, .55); }
+  /* The common room: the painting fills the screen; WebGL gives it depth and life, a still image stands in without it */
+  #room { position: fixed; inset: 0; z-index: 1; background: #070504; overflow: hidden; touch-action: none; }
+  #scene, #sceneStill { position: absolute; inset: 0; width: 100%; height: calc(100% - var(--tabs-h)); display: block; }
+  #sceneStill { object-fit: cover; transform-origin: 0 0; }
+  .room-top { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: grid; grid-template-columns: 94px minmax(0, 1fr) 94px; align-items: start; gap: 4px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 28px; background: linear-gradient(180deg, rgba(5, 4, 3, .72), transparent); pointer-events: none; }
+  .room-top > * { pointer-events: auto; }
+  #roomMenu { justify-self: start; }
+  .room-top hgroup { text-align: center; margin-top: 2px; pointer-events: none; }
+  .room-top h1 { font: 600 22px/1 var(--serif); letter-spacing: .1em; text-transform: uppercase; color: #e8c67e; margin: 0; text-shadow: 0 2px 10px rgba(0, 0, 0, .8); }
+  .room-top p { margin: 5px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 500 13px/1.2 var(--serif); color: #f1e6cc; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
+  .rtools { display: flex; gap: 6px; justify-content: flex-end; }
+  .rbtn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #e8c67e; background: rgba(12, 10, 7, .62); border: 1px solid rgba(212, 180, 110, .45); }
   .rbtn svg { width: 20px; height: 20px; }
-  /* Hotspots: a brass ring with an icon, and the place's name beneath; the object itself is the button */
-  .spot { position: absolute; left: 50%; top: var(--sy, 40%); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; }
-  .spot i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #e8c67e; background: radial-gradient(circle, rgba(30, 22, 12, .92), rgba(12, 9, 6, .88));
-    border: 1.5px solid #d4b46e; box-shadow: 0 0 12px rgba(232, 180, 90, .45); }
-  .spot svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .spot b { font: 500 12px/1 var(--font); color: #f1e6cc; white-space: nowrap; padding: 5px 9px; border-radius: 999px; background: rgba(14, 10, 7, .8); border: 1px solid rgba(212, 180, 110, .5); }
-  .lastbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabs-h) + 8px); width: min(100% - 20px, 420px); display: flex; gap: 8px; z-index: 2; }
-  .lastbar button { min-height: 48px; border-radius: 14px; border: 1px solid rgba(212, 180, 110, .6); display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 14px; }
-  .lastbar .last { flex: 1; min-width: 0; color: #f1e6cc; background: rgba(14, 12, 9, .85); text-align: left; }
-  .lastbar .last span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lastbar .open { flex: none; color: #f1e6cc; background: linear-gradient(180deg, #24513f, #183a2d); font-weight: 500; font-size: 15px; }
-  .lastbar svg { width: 18px; height: 18px; flex: none; color: #e8c67e; }
-  /* The door: shown on first entry only, over the room; it fades in, opens on firelight and steps through */
-  #door { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #050302; transition: opacity .7s ease .45s; animation: unveil .01s linear 2.6s forwards; }
-  @keyframes unveil { to { background-color: transparent; } }
-  #door.through { opacity: 0; pointer-events: none; }
-  .door-frame::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -3px; height: 8px; border-radius: 50%; background: radial-gradient(closest-side, #ffcf80, rgba(255, 150, 60, .4) 60%, transparent); animation: leak 1.1s ease-in-out 1.5s infinite alternate; }
-  @keyframes leak { from { opacity: .45; } to { opacity: 1; } }
-  #room.pre .stage { transform: scale(1.2); filter: brightness(.55); }
-  .door-frame { position: relative; width: min(66vw, 270px); aspect-ratio: 200 / 290; perspective: 1100px; animation: door-in 1s ease-out 1.5s both; }
-  #door.through .door-frame { transform: scale(6); transition: transform 1.1s cubic-bezier(.55, 0, .7, .4); }
-  .door-frame { box-shadow: 0 0 0 200vmax #050302; }
-  .door-light { position: absolute; left: 7%; right: 7%; top: 6%; bottom: 0; border-radius: 50% 50% 0 0 / 32% 32% 0 0;
-    background: radial-gradient(70% 60% at 50% 75%, #ffd99a, #e98a3a 50%, #5a2410); opacity: .15; animation: light-up 2.4s ease-in-out 2.6s forwards; }
-  .door-arch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .leaf { position: absolute; top: 6%; bottom: 0; width: 43%; }
-  .leaf svg { width: 100%; height: 100%; display: block; }
-  .leaf.l { left: 7%; transform-origin: 0 50%; animation: swing-l 1.5s cubic-bezier(.5, .05, .3, 1) 2.6s forwards; }
-  .leaf.r { right: 7%; transform-origin: 100% 50%; animation: swing-r 1.5s cubic-bezier(.5, .05, .3, 1) 2.6s forwards; }
-  .leaf.r svg { transform: scaleX(-1); }
-  .door-skip { position: absolute; right: 18px; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); padding: 10px 18px; border-radius: 999px; color: #cfc6b6; border: 1px solid rgba(215, 188, 133, .4); font-size: 14px; }
-  @keyframes door-in { from { opacity: 0; transform: scale(.94); } }
-  @keyframes light-up { 40% { opacity: 1; } 100% { opacity: 0; } } /* firelight floods the doorway, then clears to show the room */
-  @keyframes swing-l { to { transform: rotateY(-102deg); } }
-  @keyframes swing-r { to { transform: rotateY(102deg); } }
-  #room.arrive .stage { animation: arrive 1.3s cubic-bezier(.2, .7, .2, 1) both, breathe 24s ease-in-out 1.3s infinite alternate; }
-  @keyframes arrive { from { transform: scale(1.2); filter: brightness(.55); } }
-  @media (prefers-reduced-motion: reduce) { #room.arrive .stage { animation: none; } }
-  .plaque.up { top: -10px; bottom: auto; }
+  #soundBtn[aria-pressed="true"] .mute, #soundBtn[aria-pressed="false"] .wave { display: none; }
+  /* The place card: where you are, what the room knows about it, and the way in */
+  .place-card { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabs-h) + 10px); width: min(100% - 20px, 440px);
+    display: grid; grid-template-columns: 44px 1fr 44px; grid-template-areas: "prev text next" "open open open" "dots dots dots"; align-items: center; gap: 8px 6px;
+    padding: 12px 10px 10px; border-radius: 20px; background: linear-gradient(180deg, rgba(20, 15, 10, .82), rgba(9, 7, 5, .9)); border: 1px solid rgba(212, 180, 110, .4);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+  .ptext { grid-area: text; text-align: center; min-width: 0; }
+  .ptext b { display: block; font: 500 22px/1.15 var(--serif); color: #f1e6cc; }
+  .ptext small { display: block; margin-top: 4px; color: rgba(241, 230, 204, .78); font-size: 13.5px; line-height: 1.35; }
+  .pnav { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #e8c67e; }
+  .pnav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pnav:disabled { opacity: .25; }
+  #placePrev { grid-area: prev; } #placeNext { grid-area: next; }
+  .popen { grid-area: open; min-height: 48px; border-radius: 14px; font-weight: 500; font-size: 16px; color: #f1e6cc; background: linear-gradient(180deg, #24513f, #183a2d); border: 1px solid rgba(212, 180, 110, .6); }
+  .pdots { grid-area: dots; display: flex; justify-content: center; gap: 7px; }
+  .pdots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(241, 230, 204, .3); transition: background .3s, transform .3s; }
+  .pdots i.on { background: #e8c67e; transform: scale(1.35); }
+  /* Opening: a title card over the dark room, then the fire catches and the camera draws back */
+  #intro { position: fixed; inset: 0; z-index: 20; pointer-events: auto; }
+  /* while the fire catches, only the room shows; the controls arrive once it is lit */
+  .room-top, .place-card, #tabs { transition: opacity .8s ease; }
+  body.introing .room-top, body.introing .place-card, body.introing #tabs { opacity: 0; pointer-events: none; }
+  .splash { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px;
+    background: radial-gradient(60% 40% at 50% 40%, #16302a, #070d0b); animation: splash-out .8s ease 1.4s forwards; }
+  .splash svg { width: 120px; height: 120px; }
+  .splash h1 { margin: 6px 0 0; font: 600 34px/1 var(--serif); letter-spacing: .14em; color: #e8c67e; text-transform: uppercase; }
+  .splash p { margin: 0; font: 500 16px/1.3 var(--serif); color: #f1e6cc; }
+  .splash small { margin-top: 26px; color: rgba(241, 230, 204, .7); font-size: 14px; }
+  @keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+  .intro-cap { position: absolute; left: 0; right: 0; top: 38%; margin: 0; text-align: center; color: #f1e6cc; font: 500 22px/1.3 var(--serif); text-shadow: 0 2px 14px #000; opacity: 0; animation: cap 3s ease 2s forwards; }
+  @keyframes cap { 20%, 70% { opacity: 1; } 100% { opacity: 0; } }
+  .intro-skip { position: absolute; right: 18px; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); padding: 10px 18px; min-height: 44px; border-radius: 999px; color: #cfc6b6; border: 1px solid rgba(215, 188, 133, .4); background: rgba(8, 6, 4, .5); font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { .splash, .intro-cap { animation: none; } .pdots i { transition: none; } }
 
   /* Hub, gig station, checklist and journal: plain, readable screens in the app's own theme */
   .panel { margin-top: 22px; padding: 18px 16px; border-radius: 22px; background: var(--glass); border: 1px solid var(--edge); }
@@ -559,375 +479,33 @@
 <div class="bg" aria-hidden="true">
   <i class="aura a1"></i><i class="aura a2"></i><i class="aura a3"></i>
 </div>
-<div id="door" hidden aria-label="Opening the door to the common room. Tap to skip.">
-  <div class="door-cap">Step into your musician’s common room.</div>
-  <div class="door-frame">
-    <div class="door-light"></div>
-    <div class="leaf l"><svg viewBox="0 0 100 290" preserveAspectRatio="none" aria-hidden="true"><defs>
-      <linearGradient id="dWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2c17"/><stop offset=".5" stop-color="#6a4224"/><stop offset="1" stop-color="#3d2312"/></linearGradient>
-      <clipPath id="dLeaf"><path d="M0 290V100A100 100 0 0 1 100 0V290Z"/></clipPath></defs>
-      <path d="M0 290V100A100 100 0 0 1 100 0V290Z" fill="url(#dWood)"/>
-      <g clip-path="url(#dLeaf)" stroke="#2a170b" stroke-width="2"><path d="M20 0V290M40 0V290M60 0V290M80 0V290"/></g>
-      <g clip-path="url(#dLeaf)"><rect y="104" width="100" height="12" fill="#26201c"/><rect y="222" width="100" height="12" fill="#26201c"/>
-        <g fill="#8c8278"><circle cx="12" cy="110" r="2.2"/><circle cx="36" cy="110" r="2.2"/><circle cx="60" cy="110" r="2.2"/><circle cx="84" cy="110" r="2.2"/>
-        <circle cx="12" cy="228" r="2.2"/><circle cx="36" cy="228" r="2.2"/><circle cx="60" cy="228" r="2.2"/><circle cx="84" cy="228" r="2.2"/></g></g>
-      <circle cx="86" cy="170" r="9" fill="none" stroke="#b8935a" stroke-width="3"/><circle cx="86" cy="161" r="3.5" fill="#8a6a3c"/>
-      <path d="M100 0V290" stroke="#1c0f07" stroke-width="3"/></svg></div>
-    <div class="leaf r"><svg viewBox="0 0 100 290" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 290V100A100 100 0 0 1 100 0V290Z" fill="url(#dWood)"/>
-      <g clip-path="url(#dLeaf)" stroke="#2a170b" stroke-width="2"><path d="M20 0V290M40 0V290M60 0V290M80 0V290"/></g>
-      <g clip-path="url(#dLeaf)"><rect y="104" width="100" height="12" fill="#26201c"/><rect y="222" width="100" height="12" fill="#26201c"/>
-        <g fill="#8c8278"><circle cx="12" cy="110" r="2.2"/><circle cx="36" cy="110" r="2.2"/><circle cx="60" cy="110" r="2.2"/><circle cx="84" cy="110" r="2.2"/>
-        <circle cx="12" cy="228" r="2.2"/><circle cx="36" cy="228" r="2.2"/><circle cx="60" cy="228" r="2.2"/><circle cx="84" cy="228" r="2.2"/></g></g>
-      <circle cx="86" cy="170" r="9" fill="none" stroke="#b8935a" stroke-width="3"/><circle cx="86" cy="161" r="3.5" fill="#8a6a3c"/>
-      <path d="M100 0V290" stroke="#1c0f07" stroke-width="3"/></svg></div>
-    <svg class="door-arch" viewBox="0 0 200 290" aria-hidden="true">
-      <path d="M-2 -2H202V298H-2ZM14 298V104A86 94 0 0 1 186 104V298Z" fill="#050302" fill-rule="evenodd"/>
-      <path d="M14 296V104A86 94 0 0 1 186 104V296" fill="none" stroke="#4d4640" stroke-width="18"/>
-      <path d="M14 296V104A86 94 0 0 1 186 104V296" fill="none" stroke="#2a2420" stroke-width="18" stroke-dasharray="3 23" opacity=".9"/>
-      <path d="M2 296V102A98 106 0 0 1 198 102V296" fill="none" stroke="#1a1512" stroke-width="2"/></svg>
-  </div>
-  <button class="door-skip" id="doorSkip">Skip</button>
+<div id="intro" hidden aria-label="Entering the common room. Tap to skip.">
   <div class="splash" aria-hidden="true">
     <svg viewBox="0 0 120 120"><g fill="none" stroke="#e8c67e" stroke-width="2" stroke-linecap="round"><path d="M18 96A46 46 0 0 1 102 96"/><path d="M60 20V74"/>
       <circle cx="60" cy="86" r="16"/><circle cx="60" cy="86" r="5"/><path d="M52 20h16M54 26h12"/></g><g fill="#e8c67e"><circle cx="30" cy="54" r="1.6"/><circle cx="90" cy="50" r="1.4"/><circle cx="42" cy="34" r="1.2"/><circle cx="80" cy="30" r="1.6"/></g></svg>
     <h1>Emberluth</h1><p>The Musician’s Common Room</p><small>Your music journey lives here.</small>
   </div>
+  <p class="intro-cap" aria-hidden="true">Step in by the fire.</p>
+  <button class="intro-skip" id="introSkip">Skip</button>
 </div>
 <section id="room" hidden aria-label="The common room">
-  <div class="stage">
-<svg class="room-bg" viewBox="0 0 400 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs>
-  <linearGradient id="rWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c130e"/><stop offset=".55" stop-color="#2b1d14"/><stop offset="1" stop-color="#22170f"/></linearGradient>
-  <linearGradient id="rSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e0a08"/><stop offset="1" stop-color="#1d140e"/></linearGradient>
-  <linearGradient id="rSideR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#0e0a08"/><stop offset="1" stop-color="#1d140e"/></linearGradient>
-  <linearGradient id="rBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2619"/><stop offset="1" stop-color="#1e130c"/></linearGradient>
-  <linearGradient id="rFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a10"/><stop offset=".5" stop-color="#3d2716"/><stop offset="1" stop-color="#4a3019"/></linearGradient>
-  <linearGradient id="rMantel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4426"/><stop offset=".6" stop-color="#4a2e18"/><stop offset="1" stop-color="#2c1a0d"/></linearGradient>
-  <radialGradient id="rRug" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7a2a1e"/><stop offset=".65" stop-color="#5a1c14"/><stop offset="1" stop-color="#3a110c"/></radialGradient>
-  <linearGradient id="rSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--sky-a)"/><stop offset="1" style="stop-color: var(--sky-b)"/></linearGradient>
-  <clipPath id="rWin"><path d="M5 156V46Q5 6 28 6Q51 6 51 46V156Z"/></clipPath>
-  <radialGradient id="rFirebox" cx=".5" cy=".85" r=".7"><stop offset="0" stop-color="#5a2a0e"/><stop offset=".5" stop-color="#2a130a"/><stop offset="1" stop-color="#0b0605"/></radialGradient>
-  <filter id="rGrain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9 .035" numOctaves="2" seed="4" result="n"/>
-    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 .7" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feBlend in="SourceGraphic" in2="gi" mode="multiply"/></filter>
-  <filter id="rStone" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".25" numOctaves="3" seed="9" result="n"/>
-    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.9 .6" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feBlend in="SourceGraphic" in2="gi" mode="multiply"/></filter>
-</defs>
-<!-- architecture: ceiling, back wall panels, side walls -->
-<path d="M0 0H400L360 40H40Z" fill="#120c08"/>
-<path d="M0 0L40 40V430L0 480Z" fill="url(#rSide)"/>
-<path d="M400 0L360 40V430L400 480Z" fill="url(#rSideR)"/>
-<rect x="40" y="40" width="320" height="390" fill="url(#rWall)" filter="url(#rGrain)"/>
-<g stroke="#120b07" stroke-width="1.4" opacity=".8"><path d="M64 56V430"/><path d="M88 56V430"/><path d="M112 56V430"/><path d="M136 56V430"/><path d="M160 56V430"/><path d="M184 56V430"/><path d="M208 56V430"/><path d="M232 56V430"/><path d="M256 56V430"/><path d="M280 56V430"/><path d="M304 56V430"/><path d="M328 56V430"/><path d="M352 56V430"/></g>
-<rect x="40" y="330" width="320" height="8" fill="#3b2617"/><rect x="40" y="337" width="320" height="2" fill="#0f0905"/>
-<g fill="none" stroke="#3e2818" stroke-width="2" opacity=".7"><rect x="50" y="350" width="64" height="66" rx="2"/><rect x="286" y="350" width="64" height="66" rx="2"/></g>
-<!-- ceiling beams -->
-<path d="M40 40H360V58H40Z" fill="url(#rBeam)"/><path d="M14 14H386L380 22H20Z" fill="#2a1a10"/>
-<path d="M0 0L40 40V58L0 30Z" fill="#170f09"/><path d="M400 0L360 40V58L400 30Z" fill="#170f09"/>
-<!-- night window -->
-<g transform="translate(296 92)">
-  <path d="M0 160V44Q0 0 28 0Q56 0 56 44V160Z" fill="#20140c"/>
-  <path d="M5 156V46Q5 6 28 6Q51 6 51 46V156Z" fill="url(#rSky)"/>
-  <g class="moon"><circle cx="38" cy="34" r="8" fill="#efe6cf" opacity=".9"/><circle cx="41" cy="31" r="7" style="fill: var(--sky-a)"/></g>
-  <g clip-path="url(#rWin)"><g class="clouds" style="fill: var(--cloud)"><ellipse cx="10" cy="52" rx="16" ry="5"/><ellipse cx="20" cy="49" rx="9" ry="5"/><ellipse cx="40" cy="118" rx="14" ry="4"/><ellipse cx="48" cy="115" rx="8" ry="4"/></g></g>
-  <path class="shoot" d="M10 18L24 26" stroke="#fff6dc" stroke-width="1.2" stroke-linecap="round"/>
-  <g class="twinkle" fill="#e9e2cf"><circle cx="14" cy="30" r="0.9" opacity="0.8"/><circle cx="22" cy="60" r="0.7" opacity="0.6"/><circle cx="40" cy="74" r="0.8" opacity="0.7"/><circle cx="12" cy="96" r="0.6" opacity="0.5"/><circle cx="34" cy="112" r="0.9" opacity="0.8"/><circle cx="46" cy="132" r="0.6" opacity="0.5"/><circle cx="18" cy="140" r="0.7" opacity="0.6"/><circle cx="28" cy="20" r="0.6" opacity="0.7"/></g>
-  <g stroke="#20140c" stroke-width="3"><path d="M28 6V156"/><path d="M5 82H51"/></g>
-  <rect x="-4" y="156" width="64" height="8" rx="2" fill="#3d2717"/>
-</g>
-<!-- floor with planks converging on the hearth, and the rug -->
-<path d="M40 430H360L400 480V760H0V480Z" fill="url(#rFloor)"/>
-<g stroke="#1c110a" stroke-width="1.2" opacity=".75"><path d="M40 430L-253 760"/>
-<path d="M62 430L-191 760"/>
-<path d="M84 430L-129 760"/>
-<path d="M106 430L-66 760"/>
-<path d="M128 430L-4 760"/>
-<path d="M150 430L58 760"/>
-<path d="M172 430L121 760"/>
-<path d="M194 430L183 760"/>
-<path d="M216 430L245 760"/>
-<path d="M238 430L308 760"/>
-<path d="M260 430L370 760"/>
-<path d="M282 430L432 760"/>
-<path d="M304 430L495 760"/>
-<path d="M326 430L557 760"/>
-<path d="M348 430L619 760"/>
-</g>
-<g stroke="#1c110a" stroke-width="1" opacity=".45">
-<path d="M-40 452h18"/>
-<path d="M24 452h18"/>
-<path d="M88 452h18"/>
-<path d="M152 452h18"/>
-<path d="M216 452h18"/>
-<path d="M280 452h18"/>
-<path d="M344 452h18"/>
-<path d="M408 452h18"/>
-<path d="M-8 480h18"/>
-<path d="M56 480h18"/>
-<path d="M120 480h18"/>
-<path d="M184 480h18"/>
-<path d="M248 480h18"/>
-<path d="M312 480h18"/>
-<path d="M376 480h18"/>
-<path d="M440 480h18"/>
-<path d="M-40 514h18"/>
-<path d="M24 514h18"/>
-<path d="M88 514h18"/>
-<path d="M152 514h18"/>
-<path d="M216 514h18"/>
-<path d="M280 514h18"/>
-<path d="M344 514h18"/>
-<path d="M408 514h18"/>
-<path d="M-8 556h18"/>
-<path d="M56 556h18"/>
-<path d="M120 556h18"/>
-<path d="M184 556h18"/>
-<path d="M248 556h18"/>
-<path d="M312 556h18"/>
-<path d="M376 556h18"/>
-<path d="M440 556h18"/>
-<path d="M-40 606h18"/>
-<path d="M24 606h18"/>
-<path d="M88 606h18"/>
-<path d="M152 606h18"/>
-<path d="M216 606h18"/>
-<path d="M280 606h18"/>
-<path d="M344 606h18"/>
-<path d="M408 606h18"/>
-<path d="M-8 668h18"/>
-<path d="M56 668h18"/>
-<path d="M120 668h18"/>
-<path d="M184 668h18"/>
-<path d="M248 668h18"/>
-<path d="M312 668h18"/>
-<path d="M376 668h18"/>
-<path d="M440 668h18"/>
-<path d="M-40 742h18"/>
-<path d="M24 742h18"/>
-<path d="M88 742h18"/>
-<path d="M152 742h18"/>
-<path d="M216 742h18"/>
-<path d="M280 742h18"/>
-<path d="M344 742h18"/>
-<path d="M408 742h18"/></g>
-<path d="M40 430H360L400 480H0Z" fill="#000" opacity=".18"/>
-<ellipse cx="200" cy="585" rx="178" ry="84" fill="#120c08" opacity=".45"/>
-<ellipse cx="200" cy="580" rx="172" ry="80" fill="url(#rRug)"/>
-<ellipse cx="200" cy="580" rx="160" ry="72" fill="none" stroke="#d7bc85" stroke-width="2.4" opacity=".7"/>
-<ellipse cx="200" cy="580" rx="150" ry="66" fill="none" stroke="#a9c6b5" stroke-width="1" opacity=".35" stroke-dasharray="6 5"/>
-<ellipse cx="200" cy="580" rx="96" ry="40" fill="none" stroke="#d7bc85" stroke-width="1.6" opacity=".5"/>
-<path d="M200 552L222 580L200 608L178 580Z" fill="none" stroke="#d7bc85" stroke-width="1.6" opacity=".6"/>
-<!-- candlelight: a chandelier over the room and sconces either side of the chimney -->
-<g class="chand"><path d="M200 0V26" stroke="#2a1d12" stroke-width="2"/><ellipse cx="200" cy="32" rx="46" ry="7" fill="none" stroke="#6a4a26" stroke-width="3"/>
-  <g fill="#efe2c4"><rect x="156" y="20" width="4" height="10" rx="1"/><rect x="174" y="20" width="4" height="10" rx="1"/><rect x="198" y="20" width="4" height="10" rx="1"/><rect x="222" y="20" width="4" height="10" rx="1"/><rect x="240" y="20" width="4" height="10" rx="1"/></g>
-  <g fill="#ffcf6b" class="candle"><path d="M158 13C156 16 156.4 19 158 20C159.6 19 160 16 158 13Z"/><path d="M176 13C174 16 174.4 19 176 20C177.6 19 178 16 176 13Z"/><path d="M200 13C198 16 198.4 19 200 20C201.6 19 202 16 200 13Z"/><path d="M224 13C222 16 222.4 19 224 20C225.6 19 226 16 224 13Z"/><path d="M242 13C240 16 240.4 19 242 20C243.6 19 244 16 242 13Z"/></g></g>
-<g><rect x="111" y="150" width="10" height="4" fill="#6a4a26"/><rect x="114" y="136" width="4" height="14" rx="1" fill="#efe2c4"/><path class="candle" d="M116 128C114 131 114.4 134 116 135C117.6 134 118 131 116 128Z" fill="#ffcf6b"/><rect x="279" y="150" width="10" height="4" fill="#6a4a26"/><rect x="282" y="136" width="4" height="14" rx="1" fill="#efe2c4"/><path class="candle" d="M284 128C282 131 282.4 134 284 135C285.6 134 286 131 284 128Z" fill="#ffcf6b"/></g>
-<!-- fireplace: stone breast, mantel, surround, firebox, hearth -->
-<rect x="132" y="56" width="136" height="174" fill="#3c3631"/>
-<g filter="url(#rStone)"><rect x="135" y="57" width="34" height="17" rx="3" fill="#4e4842"/>
-<rect x="171" y="57" width="36" height="17" rx="3" fill="#6a6157"/>
-<rect x="209" y="57" width="25" height="17" rx="3" fill="#5b544c"/>
-<rect x="236" y="57" width="29" height="17" rx="3" fill="#5b544c"/>
-<rect x="135" y="76" width="31" height="17" rx="3" fill="#5b544c"/>
-<rect x="168" y="76" width="40" height="17" rx="3" fill="#4e4842"/>
-<rect x="210" y="76" width="25" height="17" rx="3" fill="#5b544c"/>
-<rect x="237" y="76" width="28" height="17" rx="3" fill="#57504a"/>
-<rect x="135" y="95" width="26" height="17" rx="3" fill="#4e4842"/>
-<rect x="163" y="95" width="26" height="17" rx="3" fill="#4a443e"/>
-<rect x="191" y="95" width="37" height="17" rx="3" fill="#5b544c"/>
-<rect x="230" y="95" width="35" height="17" rx="3" fill="#5b544c"/>
-<rect x="135" y="114" width="33" height="17" rx="3" fill="#5b544c"/>
-<rect x="170" y="114" width="42" height="17" rx="3" fill="#4a443e"/>
-<rect x="214" y="114" width="36" height="17" rx="3" fill="#5b544c"/>
-<rect x="252" y="114" width="13" height="17" rx="3" fill="#5b544c"/>
-<rect x="135" y="133" width="41" height="17" rx="3" fill="#4e4842"/>
-<rect x="178" y="133" width="33" height="17" rx="3" fill="#57504a"/>
-<rect x="213" y="133" width="28" height="17" rx="3" fill="#4a443e"/>
-<rect x="243" y="133" width="22" height="17" rx="3" fill="#4a443e"/>
-<rect x="135" y="152" width="31" height="17" rx="3" fill="#6a6157"/>
-<rect x="168" y="152" width="29" height="17" rx="3" fill="#5b544c"/>
-<rect x="199" y="152" width="42" height="17" rx="3" fill="#4a443e"/>
-<rect x="243" y="152" width="22" height="17" rx="3" fill="#625a51"/>
-<rect x="135" y="171" width="27" height="17" rx="3" fill="#4a443e"/>
-<rect x="164" y="171" width="26" height="17" rx="3" fill="#4a443e"/>
-<rect x="192" y="171" width="25" height="17" rx="3" fill="#4a443e"/>
-<rect x="219" y="171" width="30" height="17" rx="3" fill="#57504a"/>
-<rect x="251" y="171" width="14" height="17" rx="3" fill="#57504a"/>
-<rect x="135" y="190" width="16" height="17" rx="3" fill="#57504a"/>
-<rect x="153" y="190" width="42" height="17" rx="3" fill="#57504a"/>
-<rect x="197" y="190" width="35" height="17" rx="3" fill="#625a51"/>
-<rect x="234" y="190" width="31" height="17" rx="3" fill="#4e4842"/>
-<rect x="135" y="209" width="31" height="17" rx="3" fill="#5b544c"/>
-<rect x="168" y="209" width="42" height="17" rx="3" fill="#625a51"/>
-<rect x="212" y="209" width="40" height="17" rx="3" fill="#57504a"/>
-<rect x="254" y="209" width="11" height="17" rx="3" fill="#6a6157"/>
-<rect x="135" y="228" width="20" height="-1" rx="3" fill="#4a443e"/>
-<rect x="157" y="228" width="26" height="-1" rx="3" fill="#5b544c"/>
-<rect x="185" y="228" width="40" height="-1" rx="3" fill="#57504a"/>
-<rect x="227" y="228" width="29" height="-1" rx="3" fill="#625a51"/>
-<rect x="258" y="228" width="7" height="-1" rx="3" fill="#57504a"/>
-</g>
-<rect x="122" y="242" width="156" height="190" fill="#38322d"/>
-<g filter="url(#rStone)">
-<rect x="125" y="245" width="37" height="18" rx="3" fill="#5b544c"/>
-<rect x="164" y="245" width="26" height="18" rx="3" fill="#4a443e"/>
-<rect x="192" y="245" width="42" height="18" rx="3" fill="#625a51"/>
-<rect x="236" y="245" width="34" height="18" rx="3" fill="#6a6157"/>
-<rect x="125" y="265" width="24" height="18" rx="3" fill="#4a443e"/>
-<rect x="151" y="265" width="38" height="18" rx="3" fill="#5b544c"/>
-<rect x="191" y="265" width="26" height="18" rx="3" fill="#625a51"/>
-<rect x="219" y="265" width="39" height="18" rx="3" fill="#6a6157"/>
-<rect x="260" y="265" width="15" height="18" rx="3" fill="#5b544c"/>
-<rect x="125" y="285" width="33" height="18" rx="3" fill="#6a6157"/>
-<rect x="160" y="285" width="42" height="18" rx="3" fill="#6a6157"/>
-<rect x="204" y="285" width="38" height="18" rx="3" fill="#625a51"/>
-<rect x="244" y="285" width="31" height="18" rx="3" fill="#6a6157"/>
-<rect x="125" y="305" width="13" height="18" rx="3" fill="#57504a"/>
-<rect x="140" y="305" width="35" height="18" rx="3" fill="#4e4842"/>
-<rect x="177" y="305" width="27" height="18" rx="3" fill="#57504a"/>
-<rect x="206" y="305" width="25" height="18" rx="3" fill="#4e4842"/>
-<rect x="233" y="305" width="33" height="18" rx="3" fill="#4e4842"/>
-<rect x="268" y="305" width="7" height="18" rx="3" fill="#57504a"/>
-<rect x="125" y="325" width="36" height="18" rx="3" fill="#57504a"/>
-<rect x="163" y="325" width="26" height="18" rx="3" fill="#4e4842"/>
-<rect x="191" y="325" width="38" height="18" rx="3" fill="#57504a"/>
-<rect x="231" y="325" width="41" height="18" rx="3" fill="#625a51"/>
-<rect x="125" y="345" width="18" height="18" rx="3" fill="#4a443e"/>
-<rect x="145" y="345" width="32" height="18" rx="3" fill="#6a6157"/>
-<rect x="179" y="345" width="37" height="18" rx="3" fill="#625a51"/>
-<rect x="218" y="345" width="36" height="18" rx="3" fill="#4e4842"/>
-<rect x="256" y="345" width="19" height="18" rx="3" fill="#5b544c"/>
-<rect x="125" y="365" width="29" height="18" rx="3" fill="#4e4842"/>
-<rect x="156" y="365" width="31" height="18" rx="3" fill="#6a6157"/>
-<rect x="189" y="365" width="31" height="18" rx="3" fill="#5b544c"/>
-<rect x="222" y="365" width="39" height="18" rx="3" fill="#4a443e"/>
-<rect x="263" y="365" width="12" height="18" rx="3" fill="#625a51"/>
-<rect x="125" y="385" width="14" height="18" rx="3" fill="#4e4842"/>
-<rect x="141" y="385" width="37" height="18" rx="3" fill="#4a443e"/>
-<rect x="180" y="385" width="35" height="18" rx="3" fill="#4a443e"/>
-<rect x="217" y="385" width="42" height="18" rx="3" fill="#625a51"/>
-<rect x="261" y="385" width="14" height="18" rx="3" fill="#6a6157"/>
-<rect x="125" y="405" width="40" height="18" rx="3" fill="#4a443e"/>
-<rect x="167" y="405" width="25" height="18" rx="3" fill="#57504a"/>
-<rect x="194" y="405" width="41" height="18" rx="3" fill="#57504a"/>
-<rect x="237" y="405" width="36" height="18" rx="3" fill="#57504a"/>
-<rect x="125" y="425" width="32" height="6" rx="3" fill="#6a6157"/>
-<rect x="159" y="425" width="36" height="6" rx="3" fill="#5b544c"/>
-<rect x="197" y="425" width="30" height="6" rx="3" fill="#5b544c"/>
-<rect x="229" y="425" width="30" height="6" rx="3" fill="#57504a"/>
-<rect x="261" y="425" width="14" height="6" rx="3" fill="#5b544c"/></g>
-<path d="M150 432V320Q150 288 200 284Q250 288 250 320V432Z" fill="url(#rFirebox)"/>
-<path d="M150 320Q150 288 200 284Q250 288 250 320" fill="none" stroke="#2a2420" stroke-width="5"/>
-<g fill="#4b2a16"><rect x="160" y="414" width="80" height="10" rx="5"/><rect x="170" y="406" width="62" height="9" rx="4.5" fill="#5a331b"/></g>
-<path d="M112 228H288V244H112Z" fill="url(#rMantel)"/><path d="M106 226H294V231H106Z" fill="#7a5130"/>
-<path d="M96 432H304L318 456H82Z" fill="#4a443e"/><path d="M82 456H318V462H82Z" fill="#2c2723"/>
-</svg>
-<!-- Fire: its own layer over the firebox so only the flames move -->
-<svg class="fire" viewBox="0 0 88 96" aria-hidden="true">
-  <defs><linearGradient id="fFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a1a"/><stop offset=".45" stop-color="#ffb347"/><stop offset="1" stop-color="#fff1b8" stop-opacity=".1"/></linearGradient>
-    <linearGradient id="fCore" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></linearGradient></defs>
-  <path class="flame f1" d="M18 92C8 76 14 60 22 48C24 62 30 64 30 64C28 46 36 30 44 18C44 38 56 46 58 60C62 54 62 46 60 40C70 52 76 70 68 92Z" fill="url(#fFlame)"/>
-  <path class="flame f2" d="M30 92C24 80 30 70 36 60C38 70 42 72 42 72C42 60 48 50 52 42C54 58 62 66 60 92Z" fill="url(#fFlame)" opacity=".9"/>
-  <path class="flame f3" d="M38 92C34 84 38 76 44 68C46 76 52 82 50 92Z" fill="url(#fCore)"/>
-  <ellipse cx="44" cy="92" rx="34" ry="4" fill="#ff9a3c" opacity=".6"/>
-</svg>
-<div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div class="smoke" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="sparks" id="sparks" aria-hidden="true"></div>
-
-<!-- Instrument wall: a pegged board with two instruments hanging; opens the full gallery -->
-<button class="obj" id="oWall" style="left:10.5%;top:11.5%;width:22%;height:24%" aria-label="Instruments: all instruments">
-  <svg viewBox="0 0 88 224" aria-hidden="true"><defs><linearGradient id="oBoard" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2516"/><stop offset=".5" stop-color="#4a301c"/><stop offset="1" stop-color="#33200f"/></linearGradient></defs>
-    <rect x="4" y="6" width="80" height="170" rx="4" fill="url(#oBoard)" stroke="#1a100a" stroke-width="2"/>
-    <rect x="4" y="6" width="80" height="10" fill="#5a3a22"/><g fill="#c9a35f"><circle cx="24" cy="30" r="3"/><circle cx="64" cy="30" r="3"/></g></svg>
-  <span class="hang" data-art="Banjo" style="left:-22%;top:2%;width:84%"></span>
-  <span class="hang" data-art="Mandolin" style="left:38%;top:8%;width:84%"></span>
-  <span class="spot" style="--sy:58%"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="15" r="4.5"/><path d="M12.2 11.8L19 5M17 3l4 4"/></svg></i><b>Instruments</b></span>
-</button>
-
-<!-- Violin resting on the mantel -->
-<button class="obj inst" id="oViolin" data-inst="Violin" style="left:48%;top:23.2%;width:30%;height:8%" aria-label="Violin">
-  <span class="lie" data-art="Violin"></span>
-</button>
-
-<!-- Cello and guitar on floor stands either side of the hearth -->
-<button class="obj inst" id="oCello" data-inst="Cello" style="left:6%;top:39.5%;width:19%;height:24%" aria-label="Cello">
-  <span class="stand" data-art="Cello"></span>
-  <i class="shadow"></i>
-</button>
-<button class="obj inst" id="oGuitar" data-inst="Guitar" style="left:23%;top:43%;width:15%;height:20.5%" aria-label="Guitar">
-  <span class="stand" data-art="Guitar"></span>
-  <i class="shadow"></i>
-</button>
-
-<!-- Music desk under the window: sheet music, metronome, candle, quill -->
-<button class="obj" id="oDesk" style="left:69%;top:43.5%;width:31%;height:23%" aria-label="Music desk: practice tools">
-  <svg viewBox="0 0 120 176" aria-hidden="true"><defs><linearGradient id="oDeskTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4527"/><stop offset="1" stop-color="#4a2e18"/></linearGradient>
-    <linearGradient id="oBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dfa6"/><stop offset=".5" stop-color="#c59a4e"/><stop offset="1" stop-color="#8a6630"/></linearGradient></defs>
-    <path d="M14 98L28 168M106 98L98 168M20 98V170M100 98V170" stroke="#2a1a0e" stroke-width="5" stroke-linecap="round"/>
-    <path d="M6 86L114 86L120 100L0 100Z" fill="url(#oDeskTop)"/><rect x="0" y="100" width="120" height="16" fill="#3a2414"/><rect x="40" y="104" width="40" height="7" rx="2" fill="#2a1a0e"/><circle cx="60" cy="107.5" r="1.6" fill="url(#oBrass)"/>
-    <path d="M30 86L34 30L72 26L74 84Z" fill="#efe6d2"/><path d="M30 86L34 30L72 26L74 84Z" fill="none" stroke="#b8aa8c" stroke-width="1"/>
-    <g stroke="#6d6250" stroke-width=".7" opacity=".8"><path d="M35.0 38.0L71.0 35.0"/><path d="M35.1 41.2L71.0 38.2"/><path d="M35.2 44.4L70.9 41.4"/><path d="M35.2 47.6L70.9 44.6"/><path d="M35.3 50.8L70.8 47.8"/><path d="M35.0 52.0L71.0 49.0"/><path d="M35.1 55.2L71.0 52.2"/><path d="M35.2 58.4L70.9 55.4"/><path d="M35.2 61.6L70.9 58.6"/><path d="M35.3 64.8L70.8 61.8"/><path d="M35.0 66.0L71.0 63.0"/><path d="M35.1 69.2L71.0 66.2"/><path d="M35.2 72.4L70.9 69.4"/><path d="M35.2 75.6L70.9 72.6"/><path d="M35.3 78.8L70.8 75.8"/></g>
-    <path class="page" d="M53 85L55 28L72 26L74 84Z" fill="#f6efdf" stroke="#b8aa8c" stroke-width=".8"/>
-    <path d="M78 86L90 46L102 86Z" fill="#5a3a22" stroke="#2a1a0e" stroke-width="1.2"/><path class="rod" d="M90 50L90 80" stroke="url(#oBrass)" stroke-width="1.6"/><path d="M84 84H96" stroke="url(#oBrass)" stroke-width="2"/>
-    <g transform="translate(14 60)"><rect x="0" y="6" width="9" height="20" rx="1.5" fill="#efe2c4"/><path class="candle" d="M4.5 -2C2 2 2.5 5 4.5 6C6.5 5 7 2 4.5 -2Z" fill="#ffcf6b"/></g>
-    <path class="quill" d="M100 84C106 72 112 60 114 52" stroke="#efe6d2" stroke-width="1.4" fill="none"/>
-  </svg>
-  <span class="spot" style="--sy:22%"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></i><b>Music Desk</b></span>
-</button>
-
-<!-- Care bench in the front left: cloth, string packets, small tools; the ukulele rests on it -->
-<button class="obj" id="oCare" style="left:0%;top:66%;width:42%;height:22%" aria-label="Instrument care: guides, string records, maintenance">
-  <svg viewBox="0 0 160 168" aria-hidden="true"><defs><linearGradient id="oBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c3b21"/><stop offset="1" stop-color="#3a2414"/></linearGradient></defs>
-    <path d="M14 70L146 70L158 92L2 92Z" fill="url(#oBench)"/><rect x="2" y="92" width="156" height="18" fill="#2f1d10"/>
-    <path d="M14 110V160M146 110V160M30 110V156M130 110V156" stroke="#26170d" stroke-width="7" stroke-linecap="round"/>
-    <path d="M96 60L136 60L142 74L100 76Z" fill="#a9c6b5" opacity=".9"/><path d="M100 66L138 66" stroke="#7f9e8e" stroke-width="1.2"/>
-    <g><rect x="62" y="62" width="22" height="14" rx="1.5" fill="#d7bc85" transform="rotate(-8 73 69)"/><rect x="68" y="58" width="22" height="14" rx="1.5" fill="#e6cf9c" transform="rotate(6 79 65)"/><path d="M74 62L84 72" stroke="#8a6630" stroke-width="1"/></g>
-    <path d="M110 84L146 80" stroke="#c0c5cc" stroke-width="2.4" stroke-linecap="round"/><path d="M104 85L114 84" stroke="#2a4a3f" stroke-width="5" stroke-linecap="round"/>
-    <rect x="44" y="60" width="11" height="20" rx="3" fill="#3f5a50"/><rect x="46" y="55" width="7" height="6" rx="1.5" fill="#d7bc85"/>
-  </svg>
-  <span class="spot" style="--sy:46%"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5a4 4 0 0 0 4.6 5.4L12 18a2 2 0 0 1-3-3l7.6-7.6A4 4 0 0 0 15 5z"/></svg></i><b>Instrument Care</b></span>
-</button>
-<button class="obj inst" id="oUke" data-inst="Ukulele" style="left:4%;top:69.5%;width:24%;height:7%" aria-label="Ukulele">
-  <span class="lie" data-art="Ukulele"></span>
-</button>
-
-<!-- Journal on a small side table by the rug -->
-<button class="obj" id="oJournal" style="left:39%;top:70%;width:22%;height:16%" aria-label="Journal: practice goals and notes">
-  <svg viewBox="0 0 84 120" aria-hidden="true"><defs><linearGradient id="oLeather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a3d22"/><stop offset="1" stop-color="#4a2212"/></linearGradient></defs>
-    <path d="M42 54V108M28 112H56" stroke="#2a1a0e" stroke-width="6" stroke-linecap="round"/>
-    <ellipse cx="42" cy="50" rx="38" ry="12" fill="#4a2e18"/><ellipse cx="42" cy="47" rx="38" ry="12" fill="#6b4527"/>
-    <g transform="rotate(-10 40 38)"><rect x="18" y="26" width="40" height="22" rx="2" fill="url(#oLeather)"/><rect x="18" y="26" width="5" height="22" fill="#3a1a0c"/><rect x="54" y="34" width="6" height="6" rx="1" fill="#d7bc85"/><path d="M26 32H50M26 37H46" stroke="#a5653d" stroke-width="1" opacity=".7"/></g>
-    <g transform="translate(64 18)"><rect x="0" y="8" width="8" height="18" rx="1.5" fill="#efe2c4"/><path class="candle" d="M4 0C2 3 2.4 6 4 7.5C5.6 6 6 3 4 0Z" fill="#ffcf6b"/></g>
-  </svg>
-  <span class="spot" style="--sy:16%"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12M9 8h6"/></svg></i><b>Journal</b></span>
-</button>
-
-<!-- Gig station: a hard case, a coiled cable and the checklist clipboard -->
-<button class="obj" id="oGig" style="left:62%;top:64.5%;width:37%;height:25%" aria-label="Gig checklist">
-  <svg viewBox="0 0 152 210" aria-hidden="true"><defs><linearGradient id="oCase" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1b1714"/><stop offset=".5" stop-color="#2c2622"/><stop offset="1" stop-color="#14110f"/></linearGradient></defs>
-    <g transform="rotate(8 90 120)"><path d="M70 196C52 196 46 180 50 160C54 142 62 136 62 122C62 108 56 100 58 84C60 70 66 62 74 60L76 18C76 10 104 10 104 18L106 60C114 62 120 70 122 84C124 100 118 108 118 122C118 136 126 142 130 160C134 180 128 196 110 196Z" fill="url(#oCase)" stroke="#0a0807" stroke-width="2"/>
-      <path d="M58 140H124" stroke="#4a3f36" stroke-width="2"/><g fill="#c59a4e"><rect x="64" y="136" width="8" height="8" rx="1.5"/><rect x="110" y="136" width="8" height="8" rx="1.5"/><rect x="86" y="178" width="10" height="5" rx="1.5"/></g></g>
-    <g transform="translate(18 92) rotate(-8)"><rect x="0" y="0" width="44" height="58" rx="3" fill="#8a6136"/><rect x="4" y="8" width="36" height="46" rx="1.5" fill="#efe6d2"/><rect x="14" y="-3" width="16" height="8" rx="2" fill="#c0c5cc"/>
-      <g stroke="#2f8f67" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M8 17l2.5 2.5L15 15"/><path d="M8 28l2.5 2.5L15 26"/></g><g stroke="#7a7262" stroke-width="1.2"><path d="M19 18H36M19 29H34M19 40H35"/></g><rect x="8" y="37" width="6" height="6" rx="1" fill="none" stroke="#7a7262" stroke-width="1.2"/></g>
-    <g fill="none" stroke="#111" stroke-width="3.2"><ellipse cx="40" cy="186" rx="26" ry="8"/><ellipse cx="40" cy="183" rx="20" ry="6"/></g><path d="M64 186C80 188 84 196 96 198" stroke="#111" stroke-width="3" fill="none"/>
-  </svg>
-  <span class="spot" style="--sy:30%"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 12.5l2 2 4.5-4.5"/></svg></i><b>Gig Checklist</b></span>
-</button>
-
-<div class="wash" aria-hidden="true"></div>
-<div class="daylight" aria-hidden="true"></div>
-<div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div class="glow" aria-hidden="true"></div>
-<div class="vignette" aria-hidden="true"></div>
-
-    <div class="room-top">
-      <button class="rbtn" id="roomMenu" aria-label="All places and tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <hgroup><h1>Emberluth</h1><p>The Musician’s Common Room</p></hgroup>
-      <button class="rbtn" id="roomOptions" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
-    <div class="arrive-cap" aria-hidden="true"><b>Welcome to Emberluth</b><small>TUNE · PRACTICE · PREPARE · CARE · GROW</small></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <img id="sceneStill" src="art/room.jpg" alt="" aria-hidden="true" hidden>
+  <div class="room-top">
+    <button class="rbtn" id="roomMenu" aria-label="All places and tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <hgroup><h1>Emberluth</h1><p id="placeName">The Musician’s Common Room</p></hgroup>
+    <div class="rtools">
+      <button class="rbtn" id="soundBtn" aria-pressed="true" aria-label="Fire and rain sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+      <button class="rbtn" id="roomOptions" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+    </div>
   </div>
-  <div class="lastbar"><button class="last" id="lastUsed"></button><button class="open" id="quickTune"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 18L14 8M13 5l6 6M16 3l5 5"/></svg>Open tuner</button></div>
+  <div class="place-card" id="placeCard" aria-live="polite">
+    <button class="pnav" id="placePrev" aria-label="Previous place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ptext"><b id="placeTitle"></b><small id="placeLine"></small></div>
+    <button class="pnav" id="placeNext" aria-label="Next place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="popen" id="placeOpen"></button>
+    <div class="pdots" id="placeDots" aria-hidden="true"></div>
+  </div>
 </section>
 
 <div id="toast" class="toast glass" role="status" hidden></div>
@@ -949,8 +527,8 @@
     <button class="link" id="skipMic">Not now</button>
   </section>
 
-  <section id="gallery" class="screen" hidden>
-    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Select an instrument</span><small id="galSub"></small></div><span></span></header>
+  <section id="gallery" class="screen wallscreen" hidden>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Instrument wall</span><small id="galSub"></small></div><span></span></header>
     <div class="ggrid" id="ggrid"></div>
   </section>
 
@@ -2245,7 +1823,7 @@ function cleanRoom(raw) {
   }
   const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: DAY_RE.test(e.date) ? e.date : isoDay(),
     kind: JOURNAL_KINDS.includes(e.kind) ? e.kind : 'note', title: clip(e.title, 80), inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
-  return { v: ROOM_V, intro: r.intro === true, theme: r.theme === 'zen' ? 'zen' : 'room', lists: arr(r.lists, 60, list), journal: arr(r.journal, 1000, entry), care, tuned,
+  return { v: ROOM_V, intro: r.intro === true, theme: r.theme === 'zen' ? 'zen' : 'room', sound: r.sound !== false, lists: arr(r.lists, 60, list), journal: arr(r.journal, 1000, entry), care, tuned,
     // starter templates are seeded once; a user who deletes them all keeps an empty list
     templates: Array.isArray(r.templates) ? arr(r.templates, 60, list) : starterTemplates() };
 }
@@ -2290,6 +1868,22 @@ function saveRoom() {
   try { localStorage.setItem(ROOM_KEY, JSON.stringify(room)); return true; }
   catch { toast("Couldn't save. Your phone's storage may be full."); return false; }
 }
+// Days you played (tuned, or wrote a practice note or goal); the fire burns by how recently you did
+const playedDays = room => new Set([...Object.values(room.tuned), ...room.journal.filter(e => e.kind === 'practice' || e.kind === 'goal').map(e => e.date)]);
+const dayBefore = d => new Date(Date.parse(d) - 864e5).toISOString().slice(0, 10);
+function activeStreak(room, today) {
+  const days = playedDays(room); let d = days.has(today) ? today : dayBefore(today), n = 0;
+  while (days.has(d)) { n++; d = dayBefore(d); }
+  return n;
+}
+function fireLevel(room, today) {
+  const last = [...playedDays(room)].filter(d => d <= today).sort().pop();
+  if (!last) return .6;
+  const gap = Math.round((Date.parse(today) - Date.parse(last)) / 864e5);
+  return gap === 0 ? 1.2 : gap === 1 ? 1 : gap <= 3 ? .8 : gap <= 7 ? .6 : .45;
+}
+// About three days in ten are rainy, the same for everyone on a given date; nothing is looked up online
+const rainyDay = d => [...d].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) % 10 < 3;
 const dayPart = (h = new Date().getHours()) => h >= 6 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
 // Room records end
 
@@ -2402,21 +1996,74 @@ function removeWithUndo(a, id, what, redraw) {
 
 function renderRoom() {
   $('room').dataset.tod = dayPart();
-  $('lastUsed').innerHTML = `${ICON.target}<span>Last used: ${esc(fullName(inst))} (${esc(tuning)})</span>`;
-  for (const b of document.querySelectorAll('#room [data-inst]')) b.classList.toggle('picked', b.dataset.inst === inst);
+  const today = isoDay(); scene.fire = fireLevel(room, today); scene.rain = rainyDay(today) ? 1 : 0;
+  $('soundBtn').setAttribute('aria-pressed', room.sound !== false);
+  renderPlace(); wakeScene(); startAmbience();
+}
+
+// Painted instruments (generated without strings) and the strings drawn over them, so the strings can move.
+// Where the strings run on each painted instrument (1024x1536 art): rows of [y, left x, right x], nut first.
+// Strings spread evenly between left and right on every row; pair > 0 doubles them into courses.
+const STRINGS = {
+  Guitar: { f: 'guitar', n: 6, pts: [[248, 478, 544], [1186, 461, 563], [1209, 461, 563]] },
+  '12-String': { f: '12string', n: 6, pair: 3.2, pts: [[302, 477, 545], [1176, 459, 563], [1200, 459, 563]] },
+  Baritone: { f: 'baritone', n: 6, pts: [[241, 481, 539], [1177, 463, 556], [1197, 463, 556]] },
+  Bass: { f: 'bass', n: 4, pts: [[284, 496, 541], [1372, 466, 563]] },
+  'Double Bass': { f: 'doublebass', n: 4, pts: [[192, 491, 528], [936, 470, 555], [1065, 487, 537]] },
+  Ukulele: { f: 'ukulele', n: 4, pts: [[314, 474, 551], [1250, 460, 565], [1277, 460, 565]] },
+  Violin: { f: 'violin', n: 4, pts: [[231, 495, 529], [1003, 470, 557], [1190, 478, 546]] },
+  Viola: { f: 'viola', n: 4, pts: [[228, 495, 530], [1017, 452, 560], [1265, 482, 540]] },
+  Cello: { f: 'cello', n: 4, pts: [[200, 490, 532], [867, 468, 557], [1000, 490, 535]] },
+  'Tenor Banjo': { f: 'tenorbanjo', n: 4, pts: [[307, 486, 538], [1200, 470, 556], [1327, 490, 534]] },
+  Mandolin: { f: 'mandolin', n: 4, pair: 3, pts: [[316, 482, 540], [1146, 470, 556], [1329, 478, 544]] },
+  Banjo: { f: 'banjo', n: 5, fifth: [440, 482], pts: [[252, 486, 538], [1209, 455, 569], [1355, 488, 540]] },
+};
+function stringPaths(k) {
+  const s = STRINGS[k], out = [];
+  for (let i = 0; i < s.n; i++) {
+    const at = ([y, l, r], j = i, n = s.n) => [l + (r - l) * (n > 1 ? j / (n - 1) : .5), y];
+    let pts = s.pts.map(p => at(p));
+    if (s.fifth) pts = i === 0 ? [[s.fifth[1], s.fifth[0]], ...s.pts.slice(1).map(p => at(p))] : [at(s.pts[0], i - 1, s.n - 1), ...s.pts.slice(1).map(p => at(p))];
+    const courses = s.pair ? [-s.pair / 2, s.pair / 2] : [0];
+    for (const dx of courses) out.push({ i, pts: pts.map(([x, y]) => [x + dx, y]) });
+  }
+  return out;
+}
+const paintedInst = k => STRINGS[k] ? `<span class="pinst" data-k="${esc(k)}"><img src="art/inst/${STRINGS[k].f}.png" alt="" draggable="false"><svg viewBox="0 0 1024 1536" aria-hidden="true">${
+  stringPaths(k).map(p => `<path class="${p.i < STRINGS[k].n / 2 ? 'wound' : 'plain'}" data-pts="${p.pts.flat().join(' ')}" d="M${p.pts.map(q => q.join(' ')).join('L')}"/>`).join('')}</svg></span>` : instrumentSvg(k);
+// A plucked look: each string bows out from its longest stretch and settles, the low ones slower and wider
+function ringStrings(el) {
+  const paths = [...(el?.querySelectorAll('.pinst path') || [])]; if (!paths.length || stillRoom()) return;
+  const t0 = performance.now(), base = paths.map(p => { const v = p.dataset.pts.split(' ').map(Number), q = []; for (let i = 0; i < v.length; i += 2) q.push([v[i], v[i + 1]]); return q; });
+  const step = now => {
+    const t = (now - t0) / 1000, live = t < 1.4;
+    paths.forEach((p, k) => {
+      const q = base[k], amp = live ? (9 - 5 * k / paths.length) * Math.exp(-t * 3.2) * Math.sin(t * (38 + k * 6) + k) : 0;
+      const [a, b] = [q[0], q[1]], c = [(a[0] + b[0]) / 2 + amp, (a[1] + b[1]) / 2];
+      p.setAttribute('d', `M${a.join(' ')}Q${c.join(' ')} ${b.join(' ')}${q.slice(2).map(r => 'L' + r.join(' ')).join('')}`);
+    });
+    if (live) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 function renderGallery() {
   $('galSub').textContent = `${INSTRUMENTS.length} instruments`;
-  $('ggrid').innerHTML = INSTRUMENTS.map(k => `<button class="gcard${k === inst ? ' on' : ''}" data-inst="${esc(k)}" aria-pressed="${k === inst}" aria-label="${esc(fullName(k))}, ${TUNINGS[k][firstTuning(k)].split(' ').length} strings">
-    ${instrumentSvg(k)}<b>${esc(fullName(k))}</b></button>`).join('');
+  const today = isoDay(), dusty = k => room.tuned[k] && (Date.parse(today) - Date.parse(room.tuned[k])) / 864e5 > 14;
+  $('ggrid').innerHTML = INSTRUMENTS.map(k => `<button class="gcard${k === inst ? ' on' : ''}${dusty(k) ? ' dusty' : ''}" data-inst="${esc(k)}" aria-pressed="${k === inst}" aria-label="${esc(fullName(k))}, ${TUNINGS[k][firstTuning(k)].split(' ').length} strings${dusty(k) ? ', not tuned for over two weeks' : ''}">
+    ${paintedInst(k)}<b>${esc(fullName(k))}</b></button>`).join('');
 }
-$('ggrid').onclick = e => { const b = e.target.closest('[data-inst]'); if (b) { selectInst(b.dataset.inst); go('hub'); } };
+// Tapping an instrument on the wall sets its strings ringing, then takes you to it
+$('ggrid').onclick = e => {
+  const b = e.target.closest('[data-inst]'); if (!b) return;
+  ringStrings(b); selectInst(b.dataset.inst);
+  setTimeout(() => go('hub'), stillRoom() ? 0 : 420);
+};
 
 function renderHub() {
   $('hubName').textContent = fullName(inst);
   $('hubSub').textContent = `${tuning} · ${notesOf(inst, tuning)}`;
-  $('hubArt').innerHTML = instrumentSvg(inst);
+  $('hubArt').innerHTML = paintedInst(inst); requestAnimationFrame(() => ringStrings($('hubArt')));
   $('hubActs').innerHTML = `<button class="arow tune" data-act="tuneNow">${ICON.target}<span>Tune</span>${ICON.right}</button>
     ${[['toTunings', ICON.bars, 'Alternate tunings'], ['toPractice', ICON.metro, 'Practice tools'], ['toCare', ICON.peg, 'Instrument care'], ['toNotes', ICON.mail, 'My notes']]
       .map(([a, icon, t]) => `<button class="arow" data-act="${a}">${icon}<span>${t}</span>${ICON.right}</button>`).join('')}`;
@@ -2585,7 +2232,7 @@ const benchHtml = () => `<h2>Instrument care</h2><p class="hint">Cleaning, strin
   const n = room.care[k]?.changes.length || 0;
   return `<button class="row glass${k === inst ? ' sel' : ''}" data-act="careFor" data-inst="${esc(k)}"><span class="txt"><b>${esc(fullName(k))}</b><small class="plain">${n ? `Strings last changed ${esc(dayLabel(room.care[k].changes[0].date).toLowerCase())}` : 'No records yet'}</small></span>${ICON.right}</button>`; }).join('')}</div>`;
 const menuHtml = () => `<h2>The Common Room</h2><div class="rows">${[
-  ['tuneNow', ICON.target, `Tune ${fullName(inst)}`], ['toGallery', ICON.chords, 'Instruments'], ['toPractice', ICON.metro, 'Practice tools'],
+  ['toGallery', ICON.chords, 'Instrument wall'], ['toPractice', ICON.metro, 'Practice tools'],
   ['toGig', ICON.check, 'Gig checklist'], ['openBench', ICON.peg, 'Instrument care'], ['toJournal', ICON.mail, 'Journal'], ['toSettings', ICON.gear, 'Settings']]
   .map(([a, icon, t]) => row(a, icon, t)).join('')}</div>`;
 Object.assign(ACTIONS, {
@@ -2604,52 +2251,327 @@ Object.assign(ACTIONS, {
 });
 for (const id of ['hubActs', 'hubQuick', 'tunList', 'practiceBody']) $(id).onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
 
-// Room objects: instruments open their hub; furniture opens its place
-const stillRoom = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-function sparkFire() {
-  if (stillRoom()) return;
-  $('sparks').innerHTML = Array.from({ length: 9 }, () => `<i style="--dx:${Math.round(Math.random() * 60 - 30)}px;--dy:${-Math.round(30 + Math.random() * 60)}px"></i>`).join('');
-}
-function openObject(b) {
-  if (b.dataset.inst) { selectInst(b.dataset.inst); return go('hub'); }
-  ({ oWall: () => tab('gallery'), oDesk: () => tab('practice'), oCare: ACTIONS.openBench, oJournal: () => tab('journal'), oGig: () => go('gig'),
-    quickTune: () => go('tuner'), lastUsed: () => go('hub'), roomMenu: () => openSheet(menuHtml(), 'The common room'), roomOptions: () => tab('settings') })[b.id]?.();
-}
-$('room').onclick = e => {
-  if (e.target.closest('.fire')) return sparkFire();
-  const b = e.target.closest('button'); if (!b) return;
-  if (!b.classList.contains('obj') || stillRoom()) return openObject(b);
-  // the object answers first (an instrument rings its open strings), then the room hands over
-  b.classList.remove('react'); void b.offsetWidth; b.classList.add('react');
-  if (b.dataset.inst) { const open = TUNINGS[b.dataset.inst][firstTuning(b.dataset.inst)].split(' ').map(midiOf); strum({ open, frets: open.map(() => 0), voice: VOICE_OF[b.dataset.inst] || 'steel' }); }
-  setTimeout(() => { b.classList.remove('react'); openObject(b); }, 380);
-};
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b && !b.matches('[aria-current="page"]')) tab(b.dataset.tab); };
 for (const b of document.querySelectorAll('[data-back]')) { b.innerHTML = ICON.back; b.onclick = back; }
 for (const e of document.querySelectorAll('[data-ico]')) e.innerHTML = ICON[e.dataset.ico];
 for (const e of document.querySelectorAll('#room [data-art]')) e.innerHTML = instrumentSvg(e.dataset.art);
 
-// The opening, first entry only: a title card, then the door fades in, swings open on firelight and steps through
-// into the room. A tap skips it, and it can never hold the app: it finishes itself if anything interrupts it.
-function openDoor() {
-  const door = $('door');
-  let done = false;
-  const finish = () => { if (done) return; done = true; door.hidden = true; $('room').classList.remove('pre'); room.intro = true; saveRoom(); };
-  const through = () => { if (door.classList.contains('through')) return; door.classList.add('through'); $('room').classList.replace('pre', 'arrive'); setTimeout(finish, 1200); };
-  door.hidden = false; $('room').classList.add('pre');
-  door.onclick = through;
-  setTimeout(through, 4200);
-  setTimeout(finish, 8000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); }, { once: true });
+const stillRoom = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The living room. The painting is drawn by WebGL 2 with a hand-made depth map, so the camera can glide between
+// places with real parallax. Its life is in the shader (fire, candlelight, windows, ivy, chandelier, metronome, music)
+// and in GPU particles (embers, sparks, dust). Without WebGL 2 the still painting moves under a CSS camera instead.
+// Places are in painting coordinates: u across, v down, z = the share of the painting's height in view.
+const PLACES = [
+  { id: 'room', name: 'The common room', u: .5, v: .5, z: 1, open: 'Explore', go: () => movePlace(1) },
+  { id: 'wall', name: 'Instrument wall', u: .12, v: .31, z: .36, hit: [0, .14, .25, .43], open: 'Choose an instrument', go: () => tab('gallery') },
+  { id: 'care', name: 'Care bench', u: .15, v: .57, z: .36, hit: [0, .43, .29, .7], open: 'Look after an instrument', go: () => ACTIONS.openBench() },
+  { id: 'hearth', name: 'The hearth', u: .5, v: .54, z: .44, hit: [.27, .36, .7, .69], open: 'Open the journal', go: () => tab('journal') },
+  { id: 'library', name: 'The library', u: .92, v: .28, z: .36, hit: [.84, .06, 1, .4], open: 'Open the chord library', go: () => ACTIONS.deskChords() },
+  { id: 'gig', name: 'Gig corner', u: .87, v: .5, z: .36, hit: [.76, .32, 1, .6], open: 'Pack for a gig', go: () => go('gig') },
+  { id: 'stand', name: 'Music stand', u: .84, v: .7, z: .34, hit: [.68, .58, 1, .8], open: 'Practise', go: () => tab('practice') },
+];
+const IMG_ASPECT = 1024 / 1536, FIRE = [.565, .455];
+const scene = { gl: null, place: 0, pos: 0, vel: 0, target: 0, lean: [0, 0], tilt: [0, 0], raf: 0, t0: performance.now(), spark: -9, reveal: 1, introT: -1, scale: 1, slow: 0, frames: 0 };
+
+function sceneLine(id) {
+  const t = isoDay(), ago = d => d ? Math.round((Date.parse(t) - Date.parse(d)) / 864e5) : null;
+  if (id === 'room') { const n = activeStreak(room, t); return n > 1 ? `${n} days playing in a row. The fire is roaring.` : n ? 'You played today. The fire is warm.' : 'The fire is low. Tune up and it will catch.'; }
+  if (id === 'wall') { const dusty = INSTRUMENTS.filter(k => room.tuned[k] && ago(room.tuned[k]) > 14).length; return `${INSTRUMENTS.length} instruments. ${fullName(inst)} hangs at the front${dusty ? `; ${dusty} gathering dust` : ''}.`; }
+  if (id === 'care') { const c = room.care[inst]?.changes[0]; return c ? `${fullName(inst)} strings changed ${ago(c.date)} days ago.` : `No string changes logged for the ${fullName(inst).toLowerCase()} yet.`; }
+  if (id === 'hearth') { const g = room.journal.find(e => e.kind === 'goal' && !e.done); return g ? `Today’s goal: ${g.title || g.text}` : 'Sit by the fire and write today’s notes.'; }
+  if (id === 'library') return `156 guitar chords, ${Object.values(TUNINGS).reduce((n, x) => n + Object.keys(x).length, 0)} tunings and the ear trainer.`;
+  if (id === 'gig') { const l = room.lists[0]; if (!l) return 'No gig lists yet. Start one from a template.'; const d = l.items.filter(i => i.done).length; return `${l.name}: ${d} of ${l.items.length} packed.`; }
+  return `Metronome last at ${metro.bpm} BPM. Pitch pipe, chords and ear training too.`;
+}
+function renderPlace() {
+  const p = PLACES[scene.place];
+  $('placeTitle').textContent = p.name; $('placeName').textContent = p.id === 'room' ? 'The Musician’s Common Room' : p.name;
+  $('placeLine').textContent = sceneLine(p.id); $('placeOpen').textContent = p.open;
+  $('placePrev').disabled = scene.place === 0; $('placeNext').disabled = scene.place === PLACES.length - 1;
+  $('placeDots').innerHTML = PLACES.map((_, i) => `<i class="${i === scene.place ? 'on' : ''}"></i>`).join('');
+}
+function movePlace(i) { scene.target = Math.max(0, Math.min(PLACES.length - 1, i)); if (scene.place !== scene.target) { scene.place = scene.target; renderPlace(); } wakeScene(); }
+
+// The camera between two places dollies back a little in the middle, so moving across the room reads as walking
+function camAt(pos, vw, vh) {
+  const a = PLACES[Math.floor(pos)], b = PLACES[Math.min(PLACES.length - 1, Math.ceil(pos))], t = pos - Math.floor(pos), e = t * t * (3 - 2 * t);
+  let u = a.u + (b.u - a.u) * e, v = a.v + (b.v - a.v) * e, z = a.z + (b.z - a.z) * e + Math.sin(Math.PI * t) * .22 * Math.hypot(b.u - a.u, b.v - a.v);
+  if (scene.introT >= 0) { const k = Math.min(1, scene.introT / 3.6), s = 1 - (1 - k) ** 3; u = FIRE[0] + (u - FIRE[0]) * s; v = FIRE[1] + (v - FIRE[1]) * s; z = .16 + (z - .16) * s; }
+  const aspect = vw / vh / IMG_ASPECT; z = Math.min(z, 1, 1 / aspect);
+  const hw = z * aspect / 2, hh = z / 2;
+  return [Math.min(1 - hw, Math.max(hw, u)), Math.min(1 - hh, Math.max(hh, v)), hw, hh];
+}
+
+const VERT = `#version 300 es
+in vec2 aPos; out vec2 vSt; void main() { vSt = vec2(aPos.x * .5 + .5, .5 - aPos.y * .5); gl_Position = vec4(aPos, 0, 1); }`;
+const FRAG = `#version 300 es
+precision highp float;
+in vec2 vSt; out vec4 o;
+uniform sampler2D uImg, uDepth, uLight;
+uniform vec2 uCam, uHalf, uLean; uniform float uT, uFire, uReveal, uRain, uBpm, uDay; uniform vec3 uGrade;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
+float fbm(vec2 p) { return .5 * n(p) + .25 * n(p * 2.1) + .125 * n(p * 4.3); }
+float box(vec2 p, vec4 r, float s) { return smoothstep(r.x - s, r.x + s, p.x) * smoothstep(r.z + s, r.z - s, p.x) * smoothstep(r.y - s, r.y + s, p.y) * smoothstep(r.w + s, r.w - s, p.y); }
+vec2 rot(vec2 p, vec2 c, float a) { p -= c; return c + mat2(cos(a), -sin(a), sin(a), cos(a)) * p; }
+void main() {
+  vec2 uv = uCam + (vSt - .5) * 2. * uHalf;
+  float d = texture(uDepth, uv).r;
+  uv += uLean * (d - .42) * .03;                                   // parallax: near things slide further than the far wall
+  float t = uT;
+  uv = mix(uv, rot(uv, vec2(.56, -.02), .006 * sin(t * .8)), box(uv, vec4(.42, 0., .7, .17), .03));   // chandelier sways on its chain
+  uv = mix(uv, rot(uv, vec2(.814, .697), .32 * sin(t * uBpm / 60. * 3.14159)), box(uv, vec4(.802, .625, .826, .69), .004)); // metronome
+  float page = smoothstep(.85, 1., sin(t * .7)) ; uv.y += .004 * sin(uv.x * 60. + t * 6.) * page * box(uv, vec4(.84, .59, .99, .66), .01);  // a page lifts
+  uv.x += .0018 * (n(vec2(uv.y * 40. - t * 3., t)) - .5) * box(uv, vec4(.48, .3, .66, .41), .02);     // heat shimmer above the fire
+  vec4 c = texture(uImg, uv);
+  float green = clamp((c.g - max(c.r, c.b)) * 6., 0., 1.);
+  if (green > .01) { uv.x += green * .0022 * sin(t * 1.1 + uv.y * 28. + uv.x * 9.); c = texture(uImg, uv); }   // ivy and leaves stir
+  vec3 col = c.rgb;
+  vec4 L = texture(uLight, uv);                                    // r: candle glow, g: its flicker phase, b: firelight reach
+  float fl = .5 + .5 * sin(t * (9. + L.g * 7.) + L.g * 40.) * n(vec2(t * 3., L.g * 9.));
+  col *= 1. + L.r * (fl - .55) * .9;
+  float fire = box(uv, vec4(.475, .395, .66, .5), .01) * smoothstep(.45, .8, dot(c.rgb, vec3(.5, .4, .1)));
+  float f = fbm(vec2(uv.x * 34., uv.y * 22. + t * 2.6));
+  col *= 1. + fire * (f - .45) * .9 * uFire;
+  float flick = .92 + .08 * n(vec2(t * 5., 1.)) + .06 * (uFire - 1.);
+  col *= mix(1., flick, L.b);
+  // windows: stars, rain, and the sky by time of day
+  float win = (box(uv, vec4(.30, .09, .42, .34), .005) + box(uv, vec4(.735, .09, .835, .34), .005)) * smoothstep(.1, -.05, c.r - c.b) * smoothstep(.45, .2, dot(c.rgb, vec3(.33)));
+  vec2 sp = floor(uv * vec2(260., 390.)); float star = step(.993, h(sp)) * (.5 + .5 * sin(t * 2. + h(sp) * 50.));
+  col += win * star * .6 * (1. - uDay);
+  float rain = step(.965, fract(uv.y * 26. + t * 2.3 + h(vec2(floor(uv.x * 120.), 3.)) * 9.)) * step(.5, h(vec2(floor(uv.x * 120.), 7.)));
+  col += win * rain * .22 * uRain;
+  vec3 sky = mix(vec3(.88, .52, .36), mix(vec3(.45, .65, .9), vec3(.86, .9, .95), clamp((uv.y - .1) * 4., 0., 1.)), smoothstep(.4, .9, uDay));
+  col = mix(col, sky * (.55 + .45 * uDay), win * uDay * .75);
+  col *= uGrade;
+  // the opening: darkness, then the firelight spreads out across the room
+  float r = distance(uv * vec2(1., 1.5), FIREPOS * vec2(1., 1.5));
+  col *= smoothstep(uReveal * 1.6, uReveal * 1.6 - .35, r) * (.4 + .6 * uReveal) + fire * (1. - uReveal) * .3;
+  col *= 1. - .35 * pow(length(vSt - .5) * 1.25, 2.4);
+  o = vec4(col, 1);
+}`.replace('FIREPOS', `vec2(${FIRE[0]}, ${FIRE[1]})`).replace('FIREPOS', `vec2(${FIRE[0]}, ${FIRE[1]})`);
+
+// Particles: each is a seed; the vertex shader works out where it is from the time, so nothing is updated on the CPU
+const PVERT = `#version 300 es
+in vec2 aSeed; uniform vec2 uCam, uHalf; uniform float uT, uFire, uSpark, uPx; out float vA; out vec3 vC;
+float h(float x) { return fract(sin(x * 91.7) * 43758.5); }
+void main() {
+  float k = aSeed.x, kind = aSeed.y; vec2 p; float a, s;
+  if (kind < .5) { float life = fract(uT * (.18 + .1 * h(k)) + h(k + 1.)); p = vec2(.565 + (h(k + 2.) - .5) * .09 + sin(uT * 1.7 + k) * .012, .47 - life * (.16 + .06 * h(k + 3.)));
+    a = (1. - life) * smoothstep(0., .1, life) * clamp(uFire, .3, 1.3); s = 3.; vC = vec3(1., .62, .22); }
+  else if (kind < 1.5) { float age = uT - uSpark; vec2 dir = vec2(h(k) - .5, -.6 - h(k + 4.)); p = vec2(.565, .45) + dir * age * .16 + vec2(0, age * age * .09);
+    a = step(0., age) * (1. - smoothstep(.2, 1.1, age)); s = 3.5; vC = vec3(1., .8, .35); }
+  else { p = vec2(h(k), .15 + .7 * h(k + 9.)) + .02 * vec2(sin(uT * .13 + k), cos(uT * .11 + k * 1.3)); a = .22 * (.5 + .5 * sin(uT * .4 + k)); s = 2.; vC = vec3(1., .9, .7); }
+  vec2 st = (p - uCam) / (2. * uHalf) + .5; gl_Position = vec4(st.x * 2. - 1., 1. - st.y * 2., 0, 1); gl_PointSize = s * uPx; vA = a;
+}`;
+const PFRAG = `#version 300 es
+precision mediump float; in float vA; in vec3 vC; out vec4 o;
+void main() { float d = length(gl_PointCoord - .5); o = vec4(vC * vA * smoothstep(.5, 0., d), 0.); }`;
+
+function glProgram(gl, vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s);
+  }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+  const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
+  return { p, u };
+}
+function glTexture(gl, src, mip) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  if (mip) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
+  else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  return t;
+}
+// Light map, made once from the painting: every bright warm point (candles, lanterns) gets a soft glow and its own flicker phase
+function lightMap(img) {
+  const w = 128, h = 192, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+  const px = x.getImageData(0, 0, w, h).data, lum = i => (px[i] * .5 + px[i + 1] * .4 + px[i + 2] * .1) / 255, pts = [];
+  for (let y = 2; y < h - 2; y++) for (let xx = 2; xx < w - 2; xx++) {
+    const i = (y * w + xx) * 4, l = lum(i), u = xx / w, v = y / h;
+    if (l < .82 || px[i] < px[i + 2] + 60 || (u > .46 && u < .67 && v > .38 && v < .51)) continue;
+    let peak = true; for (let dy = -2; dy <= 2 && peak; dy++) for (let dx = -2; dx <= 2; dx++) if ((dx || dy) && lum(((y + dy) * w + xx + dx) * 4) > l) { peak = false; break; }
+    if (peak) pts.push([u, v, l]);
+  }
+  pts.sort((a, b) => b[2] - a[2]); const lights = pts.slice(0, 40);
+  const o = x.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+    const u = xx / w, v = y / h, j = (y * w + xx) * 4; let best = 0, phase = 0;
+    lights.forEach(([lu, lv], k) => { const g = Math.exp(-(((u - lu) / .03) ** 2 + ((v - lv) / .02) ** 2)); if (g > best) { best = g; phase = (k * 37 % 40) / 40; } });
+    const fr = Math.exp(-Math.hypot((u - FIRE[0]) * 1.4, v - FIRE[1]) * 3.2);
+    o.data[j] = best * 255; o.data[j + 1] = phase * 255; o.data[j + 2] = fr * 255; o.data[j + 3] = 255;
+  }
+  x.putImageData(o, 0, 0); scene.lights = lights.length; return c;
+}
+
+function initScene() {
+  const cv = $('scene'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: false });
+  if (!gl) return stillScene();
+  try {
+    scene.paint = glProgram(gl, VERT, FRAG); scene.parts = glProgram(gl, PVERT, PFRAG);
+    const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    scene.quad = quad;
+    const seeds = []; for (let i = 0; i < 26; i++) seeds.push(i + .5, 0); for (let i = 0; i < 24; i++) seeds.push(i + 40.5, 1); for (let i = 0; i < 46; i++) seeds.push(i + 90.5, 2);
+    scene.seeds = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, scene.seeds); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(seeds), gl.STATIC_DRAW); scene.nSeeds = seeds.length / 2;
+  } catch (err) { console.warn(err); return stillScene(); }
+  scene.gl = gl;
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  // the 4K painting where the GPU can hold it, a 2K one otherwise
+  const big = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 6144;
+  Promise.all([load(big ? 'art/room-4k.jpg' : 'art/room.jpg').catch(() => load('art/room.jpg')), load('art/room-depth.png')]).then(([img, depth]) => {
+    scene.img = glTexture(gl, img, true); scene.depth = glTexture(gl, depth, false); scene.light = glTexture(gl, lightMap(img), false);
+    scene.ready = true; wakeScene();
+  }).catch(() => stillScene());
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); scene.ready = false; });
+  cv.addEventListener('webglcontextrestored', () => { scene.gl = null; initScene(); });
+}
+function stillScene() { scene.still = true; $('scene').hidden = true; $('sceneStill').hidden = false; wakeScene(); }
+
+function frame(now) {
+  scene.raf = 0;
+  if ($('room').hidden || document.hidden) return stopAmbience();   // nothing runs, and nothing plays, while the room is out of sight
+  const dt = Math.min(.05, (now - (scene.last || now)) / 1000); scene.last = now;
+  const t = (now - scene.t0) / 1000, still = stillRoom();
+  // spring the camera to the target place unless a finger holds it
+  if (!scene.drag) { const k = still ? 1 : 1 - Math.exp(-dt * 6); scene.pos += (scene.target - scene.pos) * k; if (Math.abs(scene.target - scene.pos) < .001) scene.pos = scene.target; }
+  if (scene.introT >= 0) { scene.introT += dt; scene.reveal = Math.min(1, scene.introT / 3.2); if (scene.introT > 3.8) endIntro(); }
+  scene.lean[0] += ((scene.drag ? -scene.vel * 2 : 0) + scene.tilt[0] + (still ? 0 : .25 * Math.sin(t * .21)) - scene.lean[0]) * Math.min(1, dt * 4);
+  scene.lean[1] += (scene.tilt[1] + (still ? 0 : .2 * Math.cos(t * .17)) - scene.lean[1]) * Math.min(1, dt * 4);
+  const cv = $('scene'), vw = cv.clientWidth, vh = cv.clientHeight, [u, v, hw, hh] = camAt(scene.pos, vw, vh);
+  if (scene.still) {   // no WebGL: the still painting, sized and moved so the same camera frames it
+    const img = $('sceneStill'), H = vh / (2 * hh), W = H * IMG_ASPECT;
+    Object.assign(img.style, { width: `${W}px`, height: `${H}px`, objectFit: 'fill', transform: `translate(${vw / 2 - u * W}px, ${vh / 2 - v * H}px)` });
+    if (scene.drag || scene.pos !== scene.target) wakeScene();
+    return;
+  }
+  const gl = scene.gl; if (!gl || !scene.ready) return wakeScene();
+  const px = Math.min(devicePixelRatio || 1, 3) * scene.scale, W = Math.round(vw * px), H = Math.round(vh * px);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  gl.viewport(0, 0, W, H);
+  const tod = $('room').dataset.tod, day = { morning: .7, day: 1, dusk: .45, night: 0 }[tod] ?? 0;
+  const grade = { morning: [1.04, 1, .96], day: [1.03, 1.03, 1.04], dusk: [1.06, .96, .9], night: [1, 1, 1] }[tod] || [1, 1, 1];
+  const P = scene.paint; gl.useProgram(P.p); gl.disable(gl.BLEND);
+  [[scene.img, 'uImg'], [scene.depth, 'uDepth'], [scene.light, 'uLight']].forEach(([tex, name], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(P.u[name], i); });
+  gl.uniform2f(P.u.uCam, u, v); gl.uniform2f(P.u.uHalf, hw, hh); gl.uniform2f(P.u.uLean, scene.lean[0], scene.lean[1]);
+  gl.uniform1f(P.u.uT, still ? 0 : t); gl.uniform1f(P.u.uFire, scene.fire); gl.uniform1f(P.u.uReveal, scene.reveal); gl.uniform1f(P.u.uRain, scene.rain); gl.uniform1f(P.u.uBpm, still ? 0 : metro.bpm); gl.uniform1f(P.u.uDay, day);
+  gl.uniform3f(P.u.uGrade, ...grade);
+  gl.bindBuffer(gl.ARRAY_BUFFER, scene.quad); const ap = gl.getAttribLocation(P.p, 'aPos'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  if (!still) {
+    const Q = scene.parts; gl.useProgram(Q.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.uniform2f(Q.u.uCam, u, v); gl.uniform2f(Q.u.uHalf, hw, hh); gl.uniform1f(Q.u.uT, t); gl.uniform1f(Q.u.uFire, scene.fire * scene.reveal); gl.uniform1f(Q.u.uSpark, scene.spark); gl.uniform1f(Q.u.uPx, px * (.5 / hh) * .5);
+    gl.bindBuffer(gl.ARRAY_BUFFER, scene.seeds); const as = gl.getAttribLocation(Q.p, 'aSeed'); gl.enableVertexAttribArray(as); gl.vertexAttribPointer(as, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.POINTS, 0, scene.nSeeds);
+  }
+  // keep frames smooth: if the phone falls behind, draw at a lower resolution
+  scene.frames++; if (dt > .024) scene.slow++; if (scene.frames === 90) { if (scene.slow > 30 && scene.scale > .6) scene.scale -= .2; scene.frames = scene.slow = 0; }
+  if (!still || scene.drag || scene.pos !== scene.target || scene.introT >= 0) wakeScene();
+}
+function wakeScene() { if (!scene.raf && !$('room').hidden && !document.hidden) scene.raf = requestAnimationFrame(frame); }
+
+// Swipe across the room; a tap on a place goes there, a tap on the place you're at opens it, a tap on the fire throws sparks
+function roomPointer() {
+  const cv = $('room');
+  let x0 = 0, y0 = 0, p0 = 0, tStart = 0, lastX = 0, lastT = 0;
+  cv.addEventListener('pointerdown', e => {
+    if (e.target.closest('button, .place-card, .room-top')) return;
+    scene.drag = true; x0 = lastX = e.clientX; y0 = e.clientY; p0 = scene.pos; tStart = lastT = performance.now(); scene.vel = 0; wakeScene(); startAmbience();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!scene.drag) return;
+    const w = $('scene').clientWidth, now = performance.now();
+    scene.pos = Math.max(0, Math.min(PLACES.length - 1, p0 - (e.clientX - x0) / (w * .9)));
+    scene.vel = (lastX - e.clientX) / Math.max(1, now - lastT) / 4; lastX = e.clientX; lastT = now;
+  });
+  const up = e => {
+    if (!scene.drag) return; scene.drag = false;
+    const moved = Math.hypot(e.clientX - x0, e.clientY - y0), quick = performance.now() - tStart < 400;
+    if (moved < 10 && quick) { scene.pos = p0; return roomTap(e.clientX, e.clientY); }
+    // a swipe turns one place; a long or fast one may turn two
+    const d = scene.pos - p0 + Math.max(-.5, Math.min(.5, scene.vel));
+    movePlace(Math.abs(d) < .12 ? p0 : p0 + Math.sign(d) * Math.min(2, Math.max(1, Math.round(Math.abs(d)))));
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+function roomTap(x, y) {
+  const r = $('scene').getBoundingClientRect(), [u, v, hw, hh] = camAt(scene.pos, r.width, r.height);
+  const pu = u + ((x - r.left) / r.width - .5) * 2 * hw, pv = v + ((y - r.top) / r.height - .5) * 2 * hh;
+  if (Math.abs(pu - FIRE[0]) < .08 && Math.abs(pv - FIRE[1]) < .06) { scene.spark = (performance.now() - scene.t0) / 1000; return wakeScene(); }
+  const i = PLACES.findIndex(p => p.hit && pu >= p.hit[0] && pu <= p.hit[2] && pv >= p.hit[1] && pv <= p.hit[3]);
+  if (i < 0) return;
+  if (i === scene.place) PLACES[i].go(); else movePlace(i);
+}
+addEventListener('deviceorientation', e => { if (e.gamma == null || stillRoom()) return; scene.tilt = [Math.max(-1, Math.min(1, e.gamma / 25)), Math.max(-1, Math.min(1, (e.beta - 50) / 30))]; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopAmbience(); else if (!$('room').hidden) { wakeScene(); startAmbience(); } });
+
+// Ambience: a fire that crackles and, on rainy days, rain against the windows. Made from noise, so nothing is downloaded
+const amb = { on: false };
+function noiseBuffer(c, secs, brown) {
+  const b = c.createBuffer(1, c.sampleRate * secs, c.sampleRate), d = b.getChannelData(0); let last = 0;
+  for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; d[i] = brown ? (last = (last + .02 * w) / 1.02) * 3.5 : w; }
+  return b;
+}
+function startAmbience() {
+  if (amb.on || room.sound === false || $('room').hidden || document.hidden) return;
+  const c = audio(); amb.on = true; amb.out = c.createGain(); amb.out.gain.value = 0; amb.out.connect(c.destination);
+  amb.out.gain.setTargetAtTime(1, c.currentTime, .8);
+  const bed = c.createBufferSource(); bed.buffer = noiseBuffer(c, 4, true); bed.loop = true;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; const bg = c.createGain(); bg.gain.value = .05 * (scene.fire || 1);
+  bed.connect(lp).connect(bg).connect(amb.out); bed.start(); amb.nodes = [bed];
+  amb.crackle = noiseBuffer(c, .2, false);
+  const pop = () => {
+    if (!amb.on) return;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+    s.buffer = amb.crackle; f.type = 'bandpass'; f.frequency.value = 1200 + Math.random() * 3500; f.Q.value = 1.5;
+    g.gain.setValueAtTime(.05 + Math.random() * .12 * (scene.fire || 1), t); g.gain.exponentialRampToValueAtTime(.0001, t + .02 + Math.random() * .05);
+    s.connect(f).connect(g).connect(amb.out); s.start(t, Math.random() * .1, .1);
+    amb.timer = setTimeout(pop, 40 + Math.random() * (Math.random() < .2 ? 900 : 260));
+  };
+  pop();
+  if (scene.rain) {
+    const r = c.createBufferSource(); r.buffer = noiseBuffer(c, 3, false); r.loop = true;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900; const lp2 = c.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 7000;
+    const rg = c.createGain(); rg.gain.value = .035; r.connect(hp).connect(lp2).connect(rg).connect(amb.out); r.start(); amb.nodes.push(r);
+  }
+}
+function stopAmbience() {
+  if (!amb.on) return; amb.on = false; clearTimeout(amb.timer);
+  const c = audio(), out = amb.out; out.gain.setTargetAtTime(0, c.currentTime, .15);
+  setTimeout(() => { amb.nodes.forEach(n => n.stop()); out.disconnect(); }, 600);
+}
+
+// The opening, first entry only: a title card over the dark room, then the fire catches and the camera draws back
+// from the hearth to the whole room. A tap skips it, and it finishes itself if anything interrupts it.
+function openIntro() {
+  $('intro').hidden = false; document.body.classList.add('introing'); scene.reveal = 0; scene.introT = -1; scene.pos = scene.target = 0;
+  setTimeout(() => { if (scene.introT < 0 && !$('intro').hidden) { scene.introT = 0; wakeScene(); } }, 1500);
+  $('intro').onclick = endIntro;
+  setTimeout(endIntro, 9000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) endIntro(); }, { once: true });
+}
+function endIntro() {
+  if ($('intro').hidden && scene.introT < 0) return;
+  $('intro').hidden = true; document.body.classList.remove('introing'); scene.introT = -1; scene.reveal = 1; room.intro = true; saveRoom(); wakeScene();
 }
 function enterRoom() {
   tab('room');
-  if (opensDoor(room, matchMedia('(prefers-reduced-motion: reduce)').matches)) openDoor();
+  if (opensDoor(room, stillRoom())) openIntro();
   else if (!room.intro) { room.intro = true; saveRoom(); }
 }
 
 setTuning();
-$('doorSkip').onclick = e => { e.stopPropagation(); $('door').click(); };
+initScene(); roomPointer();
+$('roomMenu').onclick = () => openSheet(menuHtml(), 'The common room');
+$('roomOptions').onclick = () => tab('settings');
+$('placePrev').onclick = () => movePlace(scene.place - 1);
+$('placeNext').onclick = () => movePlace(scene.place + 1);
+$('placeOpen').onclick = () => PLACES[scene.place].go();
+$('soundBtn').onclick = () => { room.sound = room.sound === false; saveRoom(); $('soundBtn').setAttribute('aria-pressed', room.sound); room.sound ? startAmbience() : stopAmbience(); };
 applyTheme();
 if (onboarded) enterRoom(); else showScreen('welcome');
 </script>
