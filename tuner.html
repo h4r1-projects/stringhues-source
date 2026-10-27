@@ -462,7 +462,23 @@
   /* First-run welcome */
   .welcome { align-items: center; text-align: center; gap: 10px; padding-top: 36px; }
   .logo { width: 112px; height: 112px; border-radius: 30px; display: grid; place-items: center; margin-bottom: 10px; }
-  .logo svg { width: 72px; overflow: visible; }
+  /* Welcome, in the room's own light: the painting dimmed behind, the ember logo, brass type, the room's card and button */
+  body:has(#welcome:not([hidden])) .bg { background: center / cover url(art/room.jpg); }
+  body:has(#welcome:not([hidden])) .bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 45% at 50% 30%, rgba(40, 18, 6, .35), rgba(6, 4, 3, .78) 75%), linear-gradient(180deg, rgba(6, 4, 3, .35), rgba(6, 4, 3, .9)); }
+  .welcome .logo { width: 108px; height: 108px; margin-bottom: 4px; border-radius: 34px; overflow: hidden; border: 1px solid rgba(212, 180, 110, .55); box-shadow: 0 0 0 6px rgba(212, 180, 110, .08), 0 0 60px rgba(255, 140, 50, .45), 0 18px 40px rgba(0, 0, 0, .6); animation: ember-glow 3.2s ease-in-out infinite alternate; }
+  @keyframes ember-glow { to { box-shadow: 0 0 0 6px rgba(212, 180, 110, .12), 0 0 80px rgba(255, 150, 60, .65), 0 18px 40px rgba(0, 0, 0, .6); } }
+  .welcome h1 { font: 600 30px/1 var(--serif); letter-spacing: .14em; text-transform: uppercase; color: #e8c67e; margin: 8px 0 0; text-shadow: 0 2px 14px rgba(0, 0, 0, .8); }
+  .welcome .tag { margin: 2px 0 0; font: 500 17px/1.3 var(--serif); letter-spacing: 0; text-transform: none; color: #f1e6cc; }
+  .welcome { padding-top: 12px; gap: 6px; }
+  .welcome .perks { margin: 12px 0 6px; gap: 10px; }
+  .welcome .lead { margin: 6px 8px 0; font-size: 15px; line-height: 1.5; color: rgba(241, 230, 204, .82); max-width: 34ch; }
+  .welcome .perks li { color: #f1e6cc; font-size: 14.5px; line-height: 1.4; }
+  .welcome .perks .ico { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #e8c67e; background: radial-gradient(circle at 35% 30%, #3a2a16, #140d07); border: 1.5px solid #d4b46e; box-shadow: 0 0 12px rgba(232, 180, 90, .35); }
+  .welcome .mic { background: linear-gradient(180deg, rgba(20, 15, 10, .86), rgba(9, 7, 5, .92)); border: 1px solid rgba(212, 180, 110, .4); color: #f1e6cc; }
+  .welcome .mic small { color: rgba(241, 230, 204, .75); }
+  .welcome .cta { background: linear-gradient(180deg, #24513f, #183a2d); border: 1px solid rgba(212, 180, 110, .6); color: #f1e6cc; }
+  .welcome .link { color: #e8c67e; }
+  @media (prefers-reduced-motion: reduce) { .welcome .logo { animation: none; } }
   .perks { list-style: none; padding: 0; margin: 22px 0 10px; display: flex; flex-direction: column; gap: 12px; text-align: left; width: 100%; }
   .perks li { display: flex; gap: 14px; align-items: center; color: var(--muted); }
   .mic { border-radius: 20px; padding: 16px 18px; text-align: left; display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: auto; }
@@ -499,7 +515,7 @@
   <div class="splash" aria-hidden="true">
     <svg viewBox="0 0 120 120"><g fill="none" stroke="#e8c67e" stroke-width="2" stroke-linecap="round"><path d="M18 96A46 46 0 0 1 102 96"/><path d="M60 20V74"/>
       <circle cx="60" cy="86" r="16"/><circle cx="60" cy="86" r="5"/><path d="M52 20h16M54 26h12"/></g><g fill="#e8c67e"><circle cx="30" cy="54" r="1.6"/><circle cx="90" cy="50" r="1.4"/><circle cx="42" cy="34" r="1.2"/><circle cx="80" cy="30" r="1.6"/></g></svg>
-    <h1>Emberluth</h1><p>The Musician’s Common Room</p><small>Your music journey lives here.</small>
+    <h1>Emberluth</h1><p>The Musician’s Common Room</p><small>Tune, practise and prepare by the fire.</small>
   </div>
   <p class="intro-cap" aria-hidden="true">Step in by the fire.</p>
   <button class="intro-skip" id="introSkip">Skip</button>
@@ -534,13 +550,14 @@
 </nav>
 <div class="app">
   <section id="welcome" class="screen welcome" hidden>
-    <div class="logo glass"><img src="art/icon.jpg" alt="" class="logo-img"></div>
+    <div class="logo"><img src="art/icon.jpg" alt="" class="logo-img"></div>
     <h1>Emberluth</h1>
-    <p class="tag">Tune any string</p>
+    <p class="tag">The Musician’s Common Room</p>
+    <p class="lead">A warm room for everyone who plays strings. Tune, practise and prepare by the fire.</p>
     <ul class="perks" id="perks"></ul>
-    <div class="mic glass"><b>Emberluth listens through your microphone</b><small>Sound is analysed on your phone as you play. Nothing is recorded, stored or sent anywhere.</small></div>
-    <button class="cta" id="allowMic">Allow microphone</button>
-    <button class="link" id="skipMic">Not now</button>
+    <div class="mic"><b>The tuner listens through your microphone</b><small>Sound is analysed on this phone as you play. Nothing is recorded, stored or sent anywhere.</small></div>
+    <button class="cta" id="allowMic">Allow microphone and step in</button>
+    <button class="link" id="skipMic">Step in without the tuner</button>
   </section>
 
   <section id="gallery" class="screen wallscreen" hidden>
@@ -1776,7 +1793,8 @@ $('sheetBody').oninput = e => {
 };
 
 // First run: explain the microphone before Android/iOS asks, then never show this again
-$('perks').innerHTML = [[ICON.wave, `${INSTRUMENTS.length} instruments and ${Object.values(TUNINGS).reduce((n, t) => n + Object.keys(t).length, 0)} tunings, every one of them free`], [ICON.bell, 'A chime and a tap the moment each string is in tune'], [ICON.metro, 'Metronome, pitch pipe, 156 chords and ear training built in']]
+$('perks').innerHTML = [[ICON.target, `Tune ${INSTRUMENTS.length} instruments, from ukulele to double bass, in ${Object.values(TUNINGS).reduce((n, t) => n + Object.keys(t).length, 0)} tunings`],
+  [ICON.metro, 'Practise with a metronome, scales, 156 chords, and ear and fretboard training'], [ICON.check, 'Plan setlists, pack for gigs, log string changes and keep a journal']]
   .map(([icon, text]) => `<li><span class="ico">${icon}</span>${text}</li>`).join('');
 function finishWelcome() {
   onboarded = true; save();
@@ -1986,6 +2004,7 @@ const RENDER = { room: () => renderRoom(), gallery: () => renderGallery(), hub: 
 function showScreen(id) {
   const from = SCREENS.find(s => !$(s).hidden);
   if (from === 'tuner' && id !== 'tuner') stopMic();
+  if (from === 'room' && id !== 'room') stopAmbience();   // fire and rain never play on another screen, least of all into the tuner's microphone
   for (const s of SCREENS) $(s).hidden = s !== id;
   const tab = TABS.includes(id);
   $('tabs').hidden = !tab; document.body.classList.toggle('has-tabs', tab);
@@ -2270,11 +2289,11 @@ function renderSettings() {
 }
 function refreshOptions() { if (!$('settings').hidden) renderSettings(); else $('sheetBody').innerHTML = optionsHtml(); }
 const dataHtml = () => `<h2>Data and storage</h2><p class="hint">Everything stays on this phone. Nothing is sent anywhere, and Android backup is switched off for this app, so uninstalling it removes your data.</p>
-  <div class="rows"><div class="row glass"><span class="txt"><b>${room.lists.length} checklists, ${room.templates.length} templates</b><small class="plain">Gig station</small></span></div>
-  <div class="row glass"><span class="txt"><b>${room.journal.length} journal entries</b><small class="plain">Journal</small></span></div>
+  <div class="rows"><div class="row glass"><span class="txt"><b>${room.setlists.length} setlists, ${room.lists.length} checklists, ${room.templates.length} templates</b><small class="plain">Gig corner</small></span></div>
+  <div class="row glass"><span class="txt"><b>${room.journal.length} journal entries</b><small class="plain">Journal and practice sessions</small></span></div>
   <div class="row glass"><span class="txt"><b>${Object.values(room.care).reduce((n, c) => n + c.changes.length, 0)} string-change records</b><small class="plain">Instrument care, ${Object.keys(room.care).length} instruments</small></span></div></div>`;
 const aboutHtml = () => `<h2>About Emberluth</h2><p class="hint">Emberluth 1.0.0 · a free, private tuner and musician’s companion. No ads, no accounts, no tracking.</p>
-  <div class="rows">${row('feedback', ICON.mail, 'Send feedback', 'Opens an email to the developer')}<a class="row glass" href="https://h4r1-projects.github.io/tunerrific-privacy/"><span class="ico">${ICON.check}</span><span class="txt"><b>Privacy policy</b><small class="plain">Opens in your browser</small></span>${ICON.right}</a></div>`;
+  <div class="rows">${row('feedback', ICON.mail, 'Send feedback', 'Opens an email to the developer')}</div><p class="hint">Privacy: the microphone is only used while the tuner is open, sound is analysed on this phone and never recorded, and everything you write stays on this phone.</p>`;
 $('setBody').onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
 
 // Sheets reached from the room: the care bench's instrument list and the room menu
@@ -2414,7 +2433,8 @@ Object.assign(ACTIONS, {
   practiceStop: () => {
     if (!room.practiceStart) return;   // a second tap after stopping logs nothing
     const mins = Math.round((Date.now() - room.practiceStart) / 60000); room.practiceStart = 0;
-    if (mins >= 1) { R.addEntry(room, 'practice', inst, `Practised for ${mins} minute${mins > 1 ? 's' : ''} on the ${fullName(inst).toLowerCase()}.`, 'Practice session'); toast(`Logged ${mins} min of practice`); }
+    if (mins > 360) toast('The timer ran for over six hours, so it was not logged');
+    else if (mins >= 1) { R.addEntry(room, 'practice', inst, `Practised for ${mins} minute${mins > 1 ? 's' : ''} on the ${fullName(inst).toLowerCase()}.`, 'Practice session'); toast(`Logged ${mins} min of practice`); }
     else toast('Under a minute, so nothing was logged');
     saveRoom(); renderPractice();
   },
@@ -2607,14 +2627,19 @@ function initScene() {
   } catch (err) { console.warn(err); return stillScene(); }
   scene.gl = gl;
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  // the 4K painting where the GPU can hold it, a 2K one otherwise
-  const big = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 6144;
-  Promise.all([load(big ? 'art/room-4k.jpg' : 'art/room.jpg').catch(() => load('art/room.jpg')), load('art/room-depth.png')]).then(([img, depth]) => {
+  // The room opens on the 2K painting, then the sharpest one the GPU can hold replaces it: 8K-tall (5461x8192, native
+  // sharpness at the closest place) where textures may be 8192 px, 4K where 6144, otherwise the 2K stays
+  const max = gl.getParameter(gl.MAX_TEXTURE_SIZE), sharp = [max >= 8192 && (navigator.deviceMemory || 8) >= 6 && 'art/room-8k.jpg', max >= 6144 && 'art/room-4k.jpg'].filter(Boolean);   // the 8K painting needs ~270 MB of graphics memory
+  Promise.all([load('art/room.jpg'), load('art/room-depth.png')]).then(([img, depth]) => {
     scene.img = glTexture(gl, img, true); scene.depth = glTexture(gl, depth, false); scene.light = glTexture(gl, lightMap(img), false);
-    scene.ready = true; wakeScene();
+    scene.ready = true; scene.res = img.naturalHeight; wakeScene();
+    if (sharp.length) sharp.slice(1).reduce((p, src) => p.catch(() => load(src)), load(sharp[0])).then(big => { if (scene.gl !== gl) return; gl.deleteTexture(scene.img); scene.img = glTexture(gl, big, true); scene.res = big.naturalHeight; wakeScene(); }).catch(() => {});
   }).catch(() => stillScene());
-  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); scene.ready = false; });
-  cv.addEventListener('webglcontextrestored', () => { scene.gl = null; initScene(); });
+  if (!scene.listening) {   // once: a lost context is rebuilt from scratch
+    scene.listening = true;
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); scene.ready = false; });
+    cv.addEventListener('webglcontextrestored', () => { scene.gl = null; initScene(); });
+  }
 }
 function stillScene() { scene.still = true; $('scene').hidden = true; $('sceneStill').hidden = false; wakeScene(); }
 

@@ -214,15 +214,16 @@ function load(store = {}) {
   const els = {}, log = [];
   const $ = id => els[id] ||= { hidden: true, children: [], querySelector: () => null };
   const document = { body: { classList: { toggle() {} } } };
-  const nav = new Function('document', '$', 'closeSheet', 'stopMic', 'startMic', 'idle', 'scrollTo', 'renderRoom', 'renderGallery', 'renderHub', 'renderTunings', 'renderCare', 'renderGig', 'renderChecklist', 'renderJournal', 'renderSettings', 'renderPractice', 'requestAnimationFrame', 'inst', 'stream',
+  const nav = new Function('document', '$', 'closeSheet', 'stopAmbience', 'stopMic', 'startMic', 'idle', 'scrollTo', 'renderRoom', 'renderGallery', 'renderHub', 'renderTunings', 'renderCare', 'renderGig', 'renderChecklist', 'renderJournal', 'renderSettings', 'renderPractice', 'requestAnimationFrame', 'inst', 'stream',
     `${grab(/const SCREENS = [\s\S]*?\/\/ Navigation end/)}\nreturn { go, back, tab, stack, showScreen };`)(
-    document, $, () => log.push('closeSheet'), () => log.push('stopMic'), () => log.push('startMic'), () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, 'Guitar', null);
+    document, $, () => log.push('closeSheet'), () => log.push('stopAmbience'), () => log.push('stopMic'), () => log.push('startMic'), () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, 'Guitar', null);
   const visible = () => ['welcome', 'room', 'gallery', 'hub', 'tunings', 'tuner', 'practice', 'care', 'gig', 'checklist', 'journal', 'settings'].filter(s => !$(s).hidden);
   nav.stack.push('room'); nav.showScreen('room');
   nav.go('hub'); nav.go('hub'); nav.go('tuner');
   assert.deepEqual(nav.stack, ['room', 'hub', 'tuner']); assert.deepEqual(visible(), ['tuner']);
   assert(log.includes('startMic'));
   assert.equal(nav.back(), true); assert.deepEqual(visible(), ['hub']); assert(log.includes('stopMic'), 'mic left running after leaving the tuner');
+  assert(log.includes('stopAmbience'), 'fire and rain kept playing after leaving the room');
   assert.equal(nav.back(), true); assert.deepEqual(visible(), ['room']);
   assert.equal(nav.back(), false, 'Back at the room should let Android leave the app');
   // Tabs are top-level: from deep inside, a tab sits directly on the room, and the tab bar shows only on tab screens
