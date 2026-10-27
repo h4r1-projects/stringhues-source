@@ -2661,7 +2661,8 @@ function roomPointer() {
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
     if (fingers.size === 2) { scene.drag = false; scene.pinch = true; d0 = spread(); z0 = scene.zoom || 1; scene.pos = p0; return wakeScene(); }
     if (fingers.size > 2) return;
-    scene.glide = null; scene.drag = true; x0 = lastX = e.clientX; y0 = e.clientY; p0 = scene.pos; tStart = lastT = performance.now(); scene.vel = 0; wakeScene(); startAmbience();
+    if (scene.glide) { scene.glide = null; scene.pos = scene.target; }   // a finger mid-glide carries on from the place the camera was heading to
+    scene.drag = true; x0 = lastX = e.clientX; y0 = e.clientY; p0 = scene.pos; tStart = lastT = performance.now(); scene.vel = 0; wakeScene(); startAmbience();
   });
   cv.addEventListener('pointermove', e => {
     if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]);
