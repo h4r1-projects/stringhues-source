@@ -24,8 +24,11 @@ import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -99,7 +102,7 @@ public class MainActivity extends BridgeActivity {
     static Boolean pageDark = null;
 
     // Lets the page tell Android whether it is dark, so the status and navigation bars match it
-    @CapacitorPlugin(name = "Look")
+    @CapacitorPlugin(name = "Look", permissions = @Permission(strings = { Manifest.permission.POST_NOTIFICATIONS }, alias = "notify"))
     public static class Look extends Plugin {
         @PluginMethod
         public void bars(PluginCall call) {
@@ -107,6 +110,28 @@ public class MainActivity extends BridgeActivity {
             MainActivity activity = (MainActivity) getActivity();
             activity.runOnUiThread(() -> activity.paintBehindSystemBars(activity.getResources().getConfiguration()));
             call.resolve();
+        }
+
+        // The daily reminder: on or off, its time, and the last day the page saw you play. `ask` may show the notification prompt.
+        @PluginMethod
+        public void remind(PluginCall call) {
+            if (call.getBoolean("on", false) && call.getBoolean("ask", false) && !allowed()) { requestPermissionForAlias("notify", call, "remindAnswer"); return; }
+            apply(call);
+        }
+
+        @PermissionCallback
+        private void remindAnswer(PluginCall call) { apply(call); }
+
+        private boolean allowed() { return Build.VERSION.SDK_INT < 33 || getPermissionState("notify") == PermissionState.GRANTED; }
+
+        private void apply(PluginCall call) {
+            boolean on = call.getBoolean("on", false), ok = allowed();
+            getContext().getSharedPreferences(Reminder.PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean("on", on && ok)
+                .putInt("hour", call.getInt("hour", 19)).putInt("minute", call.getInt("minute", 0)).putString("last", call.getString("last", "")).apply();
+            Reminder.schedule(getContext());
+            JSObject result = new JSObject();
+            result.put("granted", ok);
+            call.resolve(result);
         }
 
         // Hands a backup file to the share sheet, so the user can keep it in Drive, email or a chat

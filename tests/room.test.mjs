@@ -11,7 +11,7 @@ const records = grab(/const ROOM_KEY = [\s\S]*?\/\/ Room records end/);
 function load(store = {}) {
   const calls = { set: [], toast: [] };
   const localStorage = { getItem: k => k in store ? store[k] : null, setItem: (k, v) => { calls.set.push(k); store[k] = String(v); } };
-  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, opensDoor, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY, dayPart, activeStreak, fireLevel, rainyDay, SCALES, scaleMarks, makeBackup, readBackup };`)(
+  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, opensDoor, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY, dayPart, activeStreak, fireLevel, weekPlayed, rainyDay, SCALES, scaleMarks, makeBackup, readBackup };`)(
     INSTRUMENTS, localStorage, msg => calls.toast.push(msg));
   return { m, store, calls };
 }
@@ -144,10 +144,19 @@ function load(store = {}) {
   assert.equal(m.activeStreak(r, '2026-10-30'), 0);
   assert.deepEqual(['2026-10-27', '2026-10-28', '2026-10-30', '2026-11-03', '2026-12-01'].map(d => m.fireLevel(r, d)), [1.2, 1, .8, .6, .45]);
   assert.equal(m.fireLevel(m.cleanRoom(null), '2026-10-27'), .6, 'a new room starts with a low fire');
+  // the weekly goal: distinct days played in the last 7, and meeting it makes the fire roar
+  const g = m.cleanRoom({ goalDays: 3, tuned: { Guitar: '2026-10-28', Violin: '2026-10-26' }, journal: [{ id: 'a', kind: 'practice', date: '2026-10-24', text: 'x' }, { id: 'b', kind: 'practice', date: '2026-10-20', text: 'old' }] });
+  assert.equal(m.weekPlayed(g, '2026-10-28'), 3, 'days inside the week count, the old one does not');
+  assert.equal(m.fireLevel(g, '2026-10-28'), 1.3, 'goal met');
+  assert.equal(m.fireLevel({ ...g, goalDays: 4 }, '2026-10-28'), 1.2, 'goal not met');
+  assert.equal(m.fireLevel({ ...g, goalDays: 0 }, '2026-10-28'), 1.2, 'no goal set');
   const days = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10)), wet = days.filter(m.rainyDay).length;
   assert(wet > 60 && wet < 160, `rainy days per year: ${wet}`); assert.equal(m.rainyDay('2026-10-27'), m.rainyDay('2026-10-27'));
   assert.equal(m.cleanRoom(null).sound, true, 'fire and rain sounds are on until turned off');
-  assert.equal(m.cleanRoom(null).explored, false); assert.equal(m.cleanRoom({ explored: true }).explored, true); assert.equal(m.cleanRoom({ sound: false }).sound, false);
+  assert.deepEqual([m.cleanRoom(null).goalDays, m.cleanRoom({ goalDays: 4 }).goalDays, m.cleanRoom({ goalDays: 9 }).goalDays, m.cleanRoom({ goalDays: 2.5 }).goalDays], [0, 4, 0, 0]);
+  assert.deepEqual([m.cleanRoom({ remindAt: '07:30' }).remindAt, m.cleanRoom({ remindAt: '25:00' }).remindAt, m.cleanRoom({ remindAt: 7 }).remindAt], ['07:30', '', '']);
+  assert.equal(m.cleanRoom({ startTuner: true }).startTuner, true); assert.equal(m.cleanRoom({ startTuner: 'yes' }).startTuner, false); assert.equal(m.cleanRoom({ goalAsked: true }).goalAsked, true);
+  assert.equal(m.cleanRoom({ sound: false }).sound, false);
 }
 
 // Scale positions land on the right frets

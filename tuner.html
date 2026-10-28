@@ -149,10 +149,18 @@
   .screen:not([hidden]) { animation: screen-in .5s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes screen-in { from { opacity: 0; transform: translateY(14px); } }
 
-  /* The common room: the painting fills the screen; WebGL gives it depth and life, a still image stands in without it */
+  /* The common room: one painting, alive in WebGL; a still image stands in without it */
   #room { position: fixed; inset: 0; z-index: 1; background: #070504; overflow: hidden; touch-action: none; }
-  #scene, #sceneStill { position: absolute; inset: 0; width: 100%; height: calc(100% - var(--tabs-h)); display: block; }
-  #sceneStill { object-fit: cover; transform-origin: 0 0; }
+  /* One fixed view of the whole painting; labelled zones sit over the things you can use */
+  #stage { position: absolute; left: 50%; bottom: var(--tabs-h); transform: translateX(-50%); height: min(calc(100dvh - var(--tabs-h)), 150vw); aspect-ratio: 2 / 3; }
+  #scene, #sceneStill { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #zones { position: absolute; inset: 0; }
+  .zone { position: absolute; display: grid; place-items: start center; padding: 5% 0 0; background: none; border: 0; border-radius: 14px; }
+  .zone span { font: 500 11.5px/1 var(--font); color: #f1e6cc; padding: 6px 9px; border-radius: 999px; white-space: nowrap; background: rgba(14, 10, 7, .74); border: 1px solid rgba(212, 180, 110, .55); box-shadow: 0 0 12px rgba(232, 180, 90, .35); }
+  .zone:focus-visible { outline: 2px solid #e8c67e; outline-offset: -2px; } .zone.fire { border-radius: 50%; }
+  .statuscard { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: 8px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 16px; text-align: left;
+    color: #f1e6cc; font-size: 14.5px; line-height: 1.3; background: linear-gradient(180deg, rgba(20, 15, 10, .86), rgba(9, 7, 5, .92)); border: 1px solid rgba(212, 180, 110, .4); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+  #statusDots { display: flex; gap: 6px; flex: none; } #statusDots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(241, 230, 204, .25); } #statusDots i.on { background: #e8c67e; box-shadow: 0 0 8px rgba(255, 190, 90, .8); }
   .room-top { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: grid; grid-template-columns: 94px minmax(0, 1fr) 94px; align-items: start; gap: 4px;
     padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 28px; background: linear-gradient(180deg, rgba(5, 4, 3, .72), transparent); pointer-events: none; }
   .room-top > * { pointer-events: auto; }
@@ -164,27 +172,11 @@
   .rbtn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #e8c67e; background: rgba(12, 10, 7, .62); border: 1px solid rgba(212, 180, 110, .45); }
   .rbtn svg { width: 20px; height: 20px; }
   #soundBtn[aria-pressed="true"] .mute, #soundBtn[aria-pressed="false"] .wave { display: none; }
-  /* The place card: where you are, what the room knows about it, and the way in */
-  .place-card { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabs-h) + 10px); width: min(100% - 20px, 440px);
-    display: grid; grid-template-columns: 44px 1fr 44px; grid-template-areas: "prev text next" "open open open" "dots dots dots"; align-items: center; gap: 8px 6px;
-    padding: 12px 10px 10px; border-radius: 20px; background: linear-gradient(180deg, rgba(20, 15, 10, .82), rgba(9, 7, 5, .9)); border: 1px solid rgba(212, 180, 110, .4);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
-  .ptext { grid-area: text; text-align: center; min-width: 0; }
-  .ptext b { display: block; font: 500 22px/1.15 var(--serif); color: #f1e6cc; }
-  .ptext small { display: block; margin-top: 4px; color: rgba(241, 230, 204, .78); font-size: 13.5px; line-height: 1.35; }
-  .pnav { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #e8c67e; }
-  .pnav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .pnav:disabled { opacity: .25; }
-  #placePrev { grid-area: prev; } #placeNext { grid-area: next; }
-  .popen { grid-area: open; min-height: 48px; border-radius: 14px; font-weight: 500; font-size: 16px; color: #f1e6cc; background: linear-gradient(180deg, #24513f, #183a2d); border: 1px solid rgba(212, 180, 110, .6); }
-  .pdots { grid-area: dots; display: flex; justify-content: center; gap: 7px; }
-  .pdots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(241, 230, 204, .3); transition: background .3s, transform .3s; }
-  .pdots i.on { background: #e8c67e; transform: scale(1.35); }
   /* Opening: a title card over the dark room, then the fire catches and the camera draws back */
   #intro { position: fixed; inset: 0; z-index: 20; pointer-events: auto; }
   /* while the fire catches, only the room shows; the controls arrive once it is lit */
-  .room-top, .place-card, #tabs { transition: opacity .8s ease; }
-  body.introing .room-top, body.introing .place-card, body.introing #tabs { opacity: 0; pointer-events: none; }
+  .room-top, .zone, .statuscard, #tabs { transition: opacity .8s ease; }
+  body.introing .room-top, body.introing .zone, body.introing .statuscard, body.introing #tabs { opacity: 0; pointer-events: none; }
   .splash { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px;
     background: radial-gradient(60% 40% at 50% 40%, #16302a, #070d0b); animation: splash-out .8s ease 1.4s forwards; }
   .splash svg { width: 120px; height: 120px; }
@@ -463,22 +455,19 @@
   <button class="intro-skip" id="introSkip">Skip</button>
 </div>
 <section id="room" hidden aria-label="The common room">
-  <canvas id="scene" aria-hidden="true"></canvas>
-  <img id="sceneStill" src="art/room.jpg" alt="" aria-hidden="true" hidden>
+  <div id="stage">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <img id="sceneStill" src="art/room.jpg" alt="" aria-hidden="true" hidden>
+    <div id="zones"></div>
+    <button class="statuscard" id="status"><span id="statusText"></span><span id="statusDots" aria-hidden="true"></span></button>
+  </div>
   <div class="room-top">
     <button class="rbtn" id="roomMenu" aria-label="All places and tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <hgroup><h1>Emberluth</h1><p id="placeName">The Musician’s Common Room</p></hgroup>
+    <hgroup><h1>Emberluth</h1><p>The Musician’s Common Room</p></hgroup>
     <div class="rtools">
       <button class="rbtn" id="soundBtn" aria-pressed="true" aria-label="Fire and rain sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9l6 6M22 9l-6 6"/></svg></button>
       <button class="rbtn" id="roomOptions" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
     </div>
-  </div>
-  <div class="place-card" id="placeCard" aria-live="polite">
-    <button class="pnav" id="placePrev" aria-label="Previous place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="ptext"><b id="placeTitle"></b><small id="placeLine"></small></div>
-    <button class="pnav" id="placeNext" aria-label="Next place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    <button class="popen" id="placeOpen"></button>
-    <div class="pdots" id="placeDots" aria-hidden="true"></div>
   </div>
 </section>
 
@@ -1725,7 +1714,8 @@ function cleanRoom(raw) {
   }
   const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: DAY_RE.test(e.date) ? e.date : isoDay(),
     kind: JOURNAL_KINDS.includes(e.kind) ? e.kind : 'note', title: clip(e.title, 80), inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
-  return { v: ROOM_V, intro: r.intro === true, explored: r.explored === true, backedUp: DAY_RE.test(r.backedUp) ? r.backedUp : '', sound: r.sound !== false, practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
+  return { v: ROOM_V, intro: r.intro === true, goalDays: Number.isInteger(r.goalDays) && r.goalDays >= 1 && r.goalDays <= 7 ? r.goalDays : 0, goalAsked: r.goalAsked === true,
+    remindAt: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.remindAt) ? r.remindAt : '', startTuner: r.startTuner === true, backedUp: DAY_RE.test(r.backedUp) ? r.backedUp : '', sound: r.sound !== false, practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
     journal: arr(r.journal, 1000, entry), care, tuned };
 }
 const R = {
@@ -1771,11 +1761,17 @@ function activeStreak(room, today) {
   while (days.has(d)) { n++; d = dayBefore(d); }
   return n;
 }
+// Days played in the last 7, today included: what the weekly goal counts
+function weekPlayed(room, today) {
+  const days = playedDays(room); let n = 0, d = today;
+  for (let i = 0; i < 7; i++, d = dayBefore(d)) if (days.has(d)) n++;
+  return n;
+}
 function fireLevel(room, today) {
   const last = [...playedDays(room)].filter(d => d <= today).sort().pop();
   if (!last) return .6;
-  const gap = Math.round((Date.parse(today) - Date.parse(last)) / 864e5);
-  return gap === 0 ? 1.2 : gap === 1 ? 1 : gap <= 3 ? .8 : gap <= 7 ? .6 : .45;
+  const gap = Math.round((Date.parse(today) - Date.parse(last)) / 864e5), level = gap === 0 ? 1.2 : gap === 1 ? 1 : gap <= 3 ? .8 : gap <= 7 ? .6 : .45;
+  return room.goalDays && weekPlayed(room, today) >= room.goalDays ? Math.max(level, 1.3) : level;   // the week's goal met: the fire roars
 }
 // About three days in ten are rainy, the same for everyone on a given date; nothing is looked up online
 const rainyDay = d => [...d].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) % 10 < 3;
@@ -1881,7 +1877,7 @@ function tab(id) {
 
 let room = loadRoom(), jEdit = '', jCat = 'all', jCompose = false, careTab = 'guide', notesTimer = 0;
 // Remember the day each instrument last reached in tune: the journal and hub show it
-function noteTuned() { scene.flarePending = true; if (room.tuned[inst] !== isoDay()) { room.tuned[inst] = isoDay(); saveRoom(); } }
+function noteTuned() { scene.flarePending = true; if (room.tuned[inst] !== isoDay()) { room.tuned[inst] = isoDay(); saveRoom(); if (room.remindAt) syncReminder(false); } }
 function selectInst(k) { if (k !== inst && TUNINGS[k]) { inst = k; tuning = firstTuning(k); setTuning(); } }
 const dayLabel = d => { const days = Math.round((new Date(isoDay() + 'T00:00') - new Date(d + 'T00:00')) / 864e5);
   return days === 0 ? 'Today' : days === 1 ? 'Yesterday' : new Date(d + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: days > 300 ? 'numeric' : undefined }); };
@@ -1911,7 +1907,7 @@ function renderRoom() {
   const today = isoDay(); scene.fire = fireLevel(room, today); scene.rain = rainyDay(today) ? 1 : 0;
   $('soundBtn').setAttribute('aria-pressed', room.sound !== false);
   if (scene.flarePending) { scene.flarePending = false; scene.flare = scene.spark = (performance.now() - scene.t0) / 1000 + .6; }
-  renderPlace(); wakeScene(); startAmbience();
+  renderStatus(); wakeScene(); startAmbience();
 }
 
 // Painted instruments (generated without strings) and the strings drawn over them, so the strings can move.
@@ -1963,17 +1959,28 @@ function ringStrings(el) {
 }
 
 function renderGallery() {
-  $('galSub').textContent = `${INSTRUMENTS.length} instruments`;
+  $('galSub').textContent = `${INSTRUMENTS.length} instruments. Tap to tune, hold for more.`;
   const today = isoDay(), dusty = k => room.tuned[k] && (Date.parse(today) - Date.parse(room.tuned[k])) / 864e5 > 14;
   $('ggrid').innerHTML = INSTRUMENTS.map(k => `<button class="gcard${k === inst ? ' on' : ''}${dusty(k) ? ' dusty' : ''}" data-inst="${esc(k)}" aria-pressed="${k === inst}" aria-label="${esc(fullName(k))}, ${TUNINGS[k][firstTuning(k)].split(' ').length} strings${dusty(k) ? ', not tuned for over two weeks' : ''}">
     ${paintedInst(k)}<b>${esc(fullName(k))}</b></button>`).join('');
 }
-// Tapping an instrument on the wall sets its strings ringing, then takes you to it
-$('ggrid').onclick = e => {
-  const b = e.target.closest('[data-inst]'); if (!b) return;
-  ringStrings(b); selectInst(b.dataset.inst);
-  setTimeout(() => go('hub'), stillRoom() ? 0 : 420);
-};
+// Tapping an instrument on the wall sets its strings ringing, then opens the tuner; holding it opens its page instead
+{
+  let hold = 0, held = false;
+  const g = $('ggrid'), stop = () => clearTimeout(hold);
+  g.addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-inst]'); if (!b) return;
+    held = false; stop(); hold = setTimeout(() => { held = true; tick('MEDIUM'); ringStrings(b); selectInst(b.dataset.inst); go('hub'); }, 500);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) g.addEventListener(ev, stop);
+  g.addEventListener('contextmenu', e => e.preventDefault());
+  g.onclick = e => {
+    const b = e.target.closest('[data-inst]'); if (!b) return;
+    if (held) { held = false; return; }
+    ringStrings(b); selectInst(b.dataset.inst);
+    setTimeout(() => go('tuner'), stillRoom() ? 0 : 420);
+  };
+}
 
 function renderHub() {
   $('hubName').textContent = fullName(inst);
@@ -2067,12 +2074,11 @@ $('jBody').onclick = e => {
 
 // Settings: the tuner options as a screen, plus the look, data and about
 function renderSettings() {
-  $('setBody').innerHTML = optionsHtml().replace(/^<h2>Options<\/h2>/, '') + `<h3>More</h3><div class="rows">${row('backup', ICON.check, 'Back up and restore', 'Keep your journal, lists and settings safe')}${row('replayIntro', ICON.wave, 'Replay the opening', 'Step into the room again')}${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About Emberluth', 'Version, privacy, feedback')}</div>`;
+  $('setBody').innerHTML = optionsHtml().replace(/^<h2>Options<\/h2>/, '') + practiceRows() + `<h3>More</h3><div class="rows">${row('backup', ICON.check, 'Back up and restore', 'Keep your journal, lists and settings safe')}${row('replayIntro', ICON.wave, 'Replay the opening', 'Step into the room again')}${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About Emberluth', 'Version, privacy, feedback')}</div>`;
 }
 function refreshOptions() { if (!$('settings').hidden) renderSettings(); else $('sheetBody').innerHTML = optionsHtml(); }
 const dataHtml = () => `<h2>Data and storage</h2><p class="hint">Everything stays on this phone and is never sent to us. Android backs it up to your own Google account if backup is on in your phone’s settings, and you can save a backup file any time from Settings › Back up and restore.</p>
   <div class="rows"><div class="row glass"><span class="txt"><b>${room.journal.length} practice log entries</b><small class="plain">Sessions, goals and notes</small></span></div>
-  <div class="row glass"><span class="txt"><b>${room.journal.length} journal entries</b><small class="plain">Journal and practice sessions</small></span></div>
   <div class="row glass"><span class="txt"><b>${Object.values(room.care).reduce((n, c) => n + c.changes.length, 0)} string-change records</b><small class="plain">Instrument care, ${Object.keys(room.care).length} instruments</small></span></div></div>`;
 const aboutHtml = () => `<h2>About Emberluth</h2><p class="hint">Emberluth 1.0.0 · a free, private tuner and musician’s companion. No ads, no accounts, no tracking.</p>
   <div class="rows">${row('feedback', ICON.mail, 'Send feedback', 'Opens an email to the developer')}<a class="row glass" href="https://h4r1-projects.github.io/emberluth/privacy.html"><span class="ico">${ICON.check}</span><span class="txt"><b>Privacy policy</b><small class="plain">Opens in your browser</small></span>${ICON.right}</a></div><p class="hint">The microphone is only used while the tuner is open, sound is analysed on this phone and never recorded, and everything you write stays on this phone.</p>`;
@@ -2189,12 +2195,13 @@ Object.assign(ACTIONS, {
     if (mins > 360) toast('The timer ran for over six hours, so it was not logged');
     else if (mins >= 1) { R.addEntry(room, 'practice', inst, `Practised for ${mins} minute${mins > 1 ? 's' : ''} on the ${fullName(inst).toLowerCase()}.`, 'Practice session'); toast(`Logged ${mins} min of practice`); }
     else toast('Under a minute, so nothing was logged');
-    saveRoom(); renderPractice();
+    saveRoom(); renderPractice(); if (room.remindAt) syncReminder(false);
   },
 });
 // form fields in the sheets redraw what depends on them
 $('sheetBody').onchange = e => {
   const id = e.target.id, v = e.target.value;
+  if (id === 'remindTime') { if (/^\d\d:\d\d$/.test(v)) { room.remindAt = v; saveRoom(); syncReminder(false); refreshPractice(); } return; }
   if (id === 'scRoot' || id === 'scKind') { sc[id === 'scRoot' ? 'root' : 'kind'] = v; $('sheetBody').innerHTML = scalesHtml(); }
 };
 
@@ -2204,72 +2211,69 @@ for (const e of document.querySelectorAll('[data-ico]')) e.innerHTML = ICON[e.da
 for (const e of document.querySelectorAll('#room [data-art]')) e.innerHTML = instrumentSvg(e.dataset.art);
 
 const stillRoom = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-// The living room. The painting is drawn by WebGL 2 with a hand-made depth map, so the camera can glide between
-// places with real parallax. Its life is in the shader (fire, candlelight, windows, ivy, chandelier, metronome, music)
-// and in GPU particles (embers, sparks, dust). Without WebGL 2 the still painting moves under a CSS camera instead.
-// Places are in painting coordinates: u across, v down, z = the share of the painting's height in view.
-const PLACES = [
-  { id: 'room', name: 'The common room', u: .5, v: .5, z: 1, open: 'Explore', go: () => movePlace(1) },
-  { id: 'wall', name: 'Instrument wall', u: .12, v: .31, z: .36, hit: [0, .14, .25, .43], open: 'Choose an instrument', go: () => tab('gallery') },
-  { id: 'care', name: 'Care bench', u: .15, v: .57, z: .36, hit: [0, .43, .29, .7], open: 'Look after an instrument', go: () => ACTIONS.openBench() },
-  { id: 'hearth', name: 'The hearth', u: .5, v: .54, z: .44, hit: [.27, .36, .7, .69], open: 'Open the practice log', go: () => tab('journal') },
-  { id: 'library', name: 'The library', u: .92, v: .28, z: .36, hit: [.84, .06, 1, .4], open: 'Browse the library', go: () => ACTIONS.openLibrary() },
-  { id: 'stand', name: 'Music stand', u: .84, v: .7, z: .34, hit: [.68, .58, 1, .8], open: 'Practise', go: () => tab('practice') },
+// The living room: one painting drawn by WebGL 2. Its life is in the shader (fire, candlelight, windows, ivy, chandelier,
+// metronome, music) and in GPU particles (embers, sparks, dust). Without WebGL 2 the still painting stands in.
+// Zones are rectangles over the painting [left, top, right, bottom], 0 to 1: tap one to use what hangs there.
+const ZONES = [
+  { label: 'Instruments', rect: [0, .14, .26, .4], go: () => tab('gallery') },
+  { label: 'Care', rect: [0, .42, .18, .66], go: () => ACTIONS.openBench() },
+  { label: 'Practice log', rect: [.2, .52, .62, .76], go: () => tab('journal') },
+  { label: 'Library', rect: [.84, .06, 1, .38], go: () => ACTIONS.openLibrary() },
+  { label: 'Practice', rect: [.68, .6, 1, .82], go: () => tab('practice') },
+  { label: '', aria: 'Poke the fire', fire: true, rect: [.46, .38, .68, .5], go: () => { scene.spark = (performance.now() - scene.t0) / 1000; tick('MEDIUM'); wakeScene(); } },
 ];
-const IMG_ASPECT = 1024 / 1536, FIRE = [.565, .455];
-const scene = { gl: null, place: 0, pos: 0, vel: 0, target: 0, lean: [0, 0], tilt: [0, 0], raf: 0, t0: performance.now(), spark: -9, reveal: 1, introT: -1, scale: 1, slow: 0, frames: 0 };
+const FIRE = [.565, .455];
+const scene = { gl: null, raf: 0, t0: performance.now(), spark: -9, reveal: 1, introT: -1, scale: 1, slow: 0, frames: 0 };
 
-function sceneLine(id) {
-  const t = isoDay(), ago = d => d ? Math.round((Date.parse(t) - Date.parse(d)) / 864e5) : null;
-  if (id === 'room' && !room.explored) return 'Swipe across the room, or tap the arrows, to visit each place.';
-  if (id === 'room') { const n = activeStreak(room, t); return n > 1 ? `${n} days playing in a row. The fire is roaring.` : n ? 'You played today. The fire is warm.' : 'The fire is low. Tune up and it will catch.'; }
-  if (id === 'wall') { const dusty = INSTRUMENTS.filter(k => room.tuned[k] && ago(room.tuned[k]) > 14).length; return `${INSTRUMENTS.length} instruments. ${fullName(inst)} hangs at the front${dusty ? `; ${dusty} gathering dust` : ''}.`; }
-  if (id === 'care') { const c = room.care[inst]?.changes[0]; return c ? `${fullName(inst)} strings changed ${ago(c.date)} days ago.` : `No string changes logged for the ${fullName(inst).toLowerCase()} yet.`; }
-  if (id === 'hearth') { const g = room.journal.find(e => e.kind === 'goal' && !e.done); return g ? `Today’s goal: ${g.title || g.text}` : 'Sit by the fire and set today’s goal.'; }
-  if (id === 'library') return `Chords, ${Object.keys(SCALES).length} scales and ${Object.values(TUNINGS).reduce((n, x) => n + Object.keys(x).length, 0)} tunings.`;
-  return `Metronome last at ${metro.bpm} BPM. Pitch pipe, scales and chords too.`;
+function buildZones() {
+  $('zones').innerHTML = ZONES.map((z, i) => `<button class="zone${z.fire ? ' fire' : ''}" data-z="${i}" aria-label="${esc(z.aria || z.label)}" style="left:${z.rect[0] * 100}%;top:${z.rect[1] * 100}%;width:${(z.rect[2] - z.rect[0]) * 100}%;height:${(z.rect[3] - z.rect[1]) * 100}%">${z.label ? `<span>${esc(z.label)}</span>` : ''}</button>`).join('');
+  $('zones').onclick = e => { const b = e.target.closest('[data-z]'); if (b) ZONES[b.dataset.z].go(); };
 }
-function renderPlace() {
-  const p = PLACES[scene.place];
-  $('placeTitle').textContent = p.name; $('placeName').textContent = p.id === 'room' ? 'The Musician’s Common Room' : p.name;
-  $('placeLine').textContent = sceneLine(p.id); $('placeOpen').textContent = p.open;
-  $('placePrev').disabled = scene.place === 0; $('placeNext').disabled = scene.place === PLACES.length - 1;
-  $('placeDots').innerHTML = PLACES.map((_, i) => `<i class="${i === scene.place ? 'on' : ''}"></i>`).join('');
+// The status card: this week against the goal, and the way to set one
+function renderStatus() {
+  const g = room.goalDays, n = weekPlayed(room, isoDay());
+  $('statusText').textContent = !g ? 'Set a weekly goal to keep the fire lit.' : n >= g ? `Goal met: ${n} of ${g} days this week. The fire roars.` : `This week: ${n} of ${g} days. ${g - n} to go.`;
+  $('statusDots').innerHTML = g ? Array.from({ length: g }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('') : '';
 }
-function movePlace(i) {
-  i = Math.max(0, Math.min(PLACES.length - 1, i));
-  if (!stillRoom() && i !== scene.pos) { const from = scene.raw || camRaw(scene.pos), to = camRaw(i), far = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    scene.glide = { from, to, t0: performance.now(), dur: 650 + 900 * Math.min(1, far) }; }
-  scene.zoomTo = 1;   // a new place is seen close again
-  scene.target = i; if (scene.place !== scene.target) { scene.place = scene.target; if (!room.explored) { room.explored = true; saveRoom(); } renderPlace(); tick(); } wakeScene(); }
-
-// The camera between two places dollies back a little in the middle, so moving across the room reads as walking
-// where the camera is for a position along the places (dragging follows this path between neighbours)
-function camRaw(pos) {
-  const a = PLACES[Math.floor(pos)], b = PLACES[Math.min(PLACES.length - 1, Math.ceil(pos))], t = pos - Math.floor(pos), e = t * t * (3 - 2 * t);
-  return [a.u + (b.u - a.u) * e, a.v + (b.v - a.v) * e, a.z + (b.z - a.z) * e + Math.sin(Math.PI * t) * .22 * Math.hypot(b.u - a.u, b.v - a.v)];
+const goalHtml = first => `<h2>${first ? 'What brings you here?' : 'Weekly goal'}</h2>
+  <p class="hint">${first ? 'Pick your main instrument and how many days a week you want to play. The fire in the room burns by it.' : 'How many days a week do you want to play? Tuning or logging a session counts as a day.'}</p>
+  ${first ? `<label class="lbl" for="goalInst">I play</label><select class="field" id="goalInst">${INSTRUMENTS.map(k => `<option value="${esc(k)}"${k === inst ? ' selected' : ''}>${esc(fullName(k))}</option>`).join('')}</select>` : ''}
+  <p class="lbl">Days a week</p><div class="notegrid">${[2, 3, 4, 5, 6, 7].map(n => `<button class="chip" data-act="setGoal" data-n="${n}" aria-pressed="${room.goalDays === n}">${n}</button>`).join('')}</div>
+  ${first ? '<div class="acts"><button class="chip" data-act="goalLater">Maybe later</button></div>' : room.goalDays ? '<div class="acts"><button class="chip" data-act="setGoal" data-n="0">No goal</button></div>' : ''}`;
+const reminderHtml = () => `<h2>Daily reminder</h2><p class="hint">One gentle nudge a day, only on days you have not played yet. It never sends anything off your phone.</p>
+  <div class="rows"><button class="row glass" role="switch" aria-checked="${!!room.remindAt}" data-act="remindToggle"><span class="ico">${ICON.bell}</span><span class="txt"><b>Remind me</b><small class="plain">${room.remindAt ? 'Every day' : 'Off'}</small></span><span class="switch"></span></button></div>
+  ${room.remindAt ? `<label class="lbl" for="remindTime">At</label><input class="field" type="time" id="remindTime" value="${room.remindAt}">` : ''}`;
+const practiceRows = () => `<h3>Practice</h3><div class="rows">${row('openGoal', ICON.target, 'Weekly goal', room.goalDays ? `${room.goalDays} days a week` : 'Not set')}${row('openReminder', ICON.bell, 'Daily reminder', room.remindAt ? `Every day at ${room.remindAt}` : 'Off')}
+  <button class="row glass" role="switch" aria-checked="${room.startTuner}" data-act="startTuner"><span class="ico">${ICON.wave}</span><span class="txt"><b>Start on the tuner</b><small class="plain">Open the tuner when the app starts</small></span><span class="switch"></span></button></div>`;
+// The native side owns the alarm, so the reminder survives the app being closed; it stays quiet on days you already played
+async function syncReminder(ask) {
+  if (!cap?.isPluginAvailable?.('Look')) return false;
+  const [hour, minute] = (room.remindAt || '00:00').split(':').map(Number), today = isoDay(), last = [...playedDays(room)].filter(d => d <= today).sort().pop() || '';
+  try { return (await cap.nativePromise('Look', 'remind', { on: !!room.remindAt, hour, minute, last, ask: !!ask })).granted !== false; } catch { return false; }
 }
-// A tap or an arrow glides straight to the place (never through the ones between), easing in and out and stepping back a little mid-way
-function glideCam(now) {
-  const g = scene.glide, k = Math.min(1, (now - g.t0) / g.dur), e = k * k * k * (k * (k * 6 - 15) + 10);
-  if (k >= 1) { scene.glide = null; scene.pos = scene.target; }
-  return [g.from[0] + (g.to[0] - g.from[0]) * e, g.from[1] + (g.to[1] - g.from[1]) * e, g.from[2] + (g.to[2] - g.from[2]) * e + Math.sin(Math.PI * e) * .3 * Math.hypot(g.to[0] - g.from[0], g.to[1] - g.from[1])];
-}
-function camAt(pos, vw, vh, raw = camRaw(pos)) {
-  let [u, v, z] = raw; z *= scene.zoom || 1;
-  if (scene.introT >= 0) { const k = Math.min(1, scene.introT / 3.6), s = 1 - (1 - k) ** 3; u = FIRE[0] + (u - FIRE[0]) * s; v = FIRE[1] + (v - FIRE[1]) * s; z = .16 + (z - .16) * s; }
-  const aspect = vw / vh / IMG_ASPECT; z = Math.min(z, 1, 1 / aspect);
-  const hw = z * aspect / 2, hh = z / 2;
-  return [Math.min(1 - hw, Math.max(hw, u)), Math.min(1 - hh, Math.max(hh, v)), hw, hh];
-}
+function maybeAskGoal() { if (room.goalAsked || $('intro').hidden === false || !onboarded) return; room.goalAsked = true; saveRoom(); openSheet(goalHtml(true), 'Weekly goal'); }
+const refreshPractice = () => { renderStatus(); if (!$('settings').hidden) renderSettings(); };
+Object.assign(ACTIONS, {
+  openGoal: () => openSheet(goalHtml(false), 'Weekly goal'),
+  setGoal: b => { const sel = $('goalInst'); if (sel) selectInst(sel.value); room.goalDays = +b.dataset.n; room.goalAsked = true; saveRoom(); closeSheet(); renderRoom(); refreshPractice(); toast(room.goalDays ? `Goal set: ${room.goalDays} days a week` : 'Goal removed'); },
+  goalLater: () => closeSheet(),
+  openReminder: () => openSheet(reminderHtml(), 'Daily reminder'),
+  remindToggle: async () => {
+    if (!cap?.isPluginAvailable?.('Look')) return toast('Reminders work in the Android app');
+    if (room.remindAt) { room.remindAt = ''; saveRoom(); await syncReminder(false); }
+    else { room.remindAt = '19:00'; saveRoom(); if (!await syncReminder(true)) { room.remindAt = ''; saveRoom(); await syncReminder(false); toast('Allow notifications for Emberluth in your phone’s settings'); } }
+    $('sheetBody').innerHTML = reminderHtml(); refreshPractice();
+  },
+  startTuner: () => { room.startTuner = !room.startTuner; saveRoom(); refreshPractice(); },
+});
 
 const VERT = `#version 300 es
 in vec2 aPos; out vec2 vSt; void main() { vSt = vec2(aPos.x * .5 + .5, .5 - aPos.y * .5); gl_Position = vec4(aPos, 0, 1); }`;
 const FRAG = `#version 300 es
 precision highp float;
 in vec2 vSt; out vec4 o;
-uniform sampler2D uImg, uDepth, uLight;
-uniform vec2 uCam, uHalf, uLean; uniform float uT, uFire, uReveal, uRain, uBpm, uDay, uSeason; uniform vec3 uGrade;
+uniform sampler2D uImg, uLight;
+uniform vec2 uCam, uHalf; uniform float uT, uFire, uReveal, uRain, uBpm, uDay, uSeason; uniform vec3 uGrade;
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
 float fbm(vec2 p) { return .5 * n(p) + .25 * n(p * 2.1) + .125 * n(p * 4.3); }
@@ -2277,8 +2281,6 @@ float box(vec2 p, vec4 r, float s) { return smoothstep(r.x - s, r.x + s, p.x) * 
 vec2 rot(vec2 p, vec2 c, float a) { p -= c; return c + mat2(cos(a), -sin(a), sin(a), cos(a)) * p; }
 void main() {
   vec2 uv = uCam + (vSt - .5) * 2. * uHalf;
-  float d = texture(uDepth, uv).r;
-  uv += uLean * (d - .42) * .022;                                   // parallax: near things slide further than the far wall
   float t = uT;
   uv = mix(uv, rot(uv, vec2(.56, -.02), .006 * sin(t * .8)), box(uv, vec4(.42, 0., .7, .17), .03));   // chandelier sways on its chain
   uv = mix(uv, rot(uv, vec2(.814, .697), .32 * sin(t * uBpm / 60. * 3.14159)), box(uv, vec4(.802, .625, .826, .69), .004)); // metronome
@@ -2386,13 +2388,9 @@ function initScene() {
   } catch (err) { console.warn(err); return stillScene(); }
   scene.gl = gl;
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  // The room opens on the 2K painting, then the sharpest one the GPU can hold replaces it: 8K-tall (5461x8192, native
-  // sharpness at the closest place) where textures may be 8192 px, 4K where 6144, otherwise the 2K stays
-  const max = gl.getParameter(gl.MAX_TEXTURE_SIZE), sharp = [max >= 8192 && (navigator.deviceMemory || 8) >= 6 && 'art/room-8k.jpg', max >= 6144 && 'art/room-4k.jpg'].filter(Boolean);   // the 8K painting needs ~270 MB of graphics memory
-  Promise.all([load('art/room.jpg'), load('art/room-depth.png')]).then(([img, depth]) => {
-    scene.img = glTexture(gl, img, true); scene.depth = glTexture(gl, depth, false); scene.light = glTexture(gl, lightMap(img), false);
+  load('art/room.jpg').then(img => {
+    scene.img = glTexture(gl, img, true); scene.light = glTexture(gl, lightMap(img), false);
     scene.ready = true; scene.res = img.naturalHeight; wakeScene();
-    if (sharp.length) sharp.slice(1).reduce((p, src) => p.catch(() => load(src)), load(sharp[0])).then(big => { if (scene.gl === gl) { scene.bigImg = big; wakeScene(); } }).catch(() => {});
   }).catch(() => stillScene());
   if (!scene.listening) {   // once: a lost context is rebuilt from scratch
     scene.listening = true;
@@ -2407,23 +2405,10 @@ function frame(now) {
   if ($('room').hidden || document.hidden) return stopAmbience();   // nothing runs, and nothing plays, while the room is out of sight
   const dt = Math.min(.05, (now - (scene.last || now)) / 1000); scene.last = now;
   const t = (now - scene.t0) / 1000, still = stillRoom();
-  // spring the camera to the target place unless a finger holds it
-  if (!scene.drag && !scene.glide) scene.pos = scene.target;
-  scene.raw = scene.glide && !scene.drag ? glideCam(now) : camRaw(scene.pos);
-  if (!scene.pinch) scene.zoom = (scene.zoom || 1) + ((scene.zoomTo || 1) - (scene.zoom || 1)) * Math.min(1, dt * 8);
   if (scene.introT >= 0) { scene.introT += dt; scene.reveal = Math.min(1, scene.introT / 3.2); if (scene.introT > 3.8) endIntro(); }
-  scene.lean[0] += ((scene.drag ? -scene.vel * 2 : 0) + scene.tilt[0] + (still ? 0 : .25 * Math.sin(t * .21)) - scene.lean[0]) * Math.min(1, dt * 4);
-  scene.lean[1] += (scene.tilt[1] + (still ? 0 : .2 * Math.cos(t * .17)) - scene.lean[1]) * Math.min(1, dt * 4);
-  scene.lean = scene.lean.map(x => Math.max(-.7, Math.min(.7, x)));
-  const cv = $('scene'), vw = cv.clientWidth, vh = cv.clientHeight, [u, v, hw, hh] = scene.view = camAt(scene.pos, vw, vh, scene.raw);
-  if (scene.still) {   // no WebGL: the still painting, sized and moved so the same camera frames it
-    const img = $('sceneStill'), H = vh / (2 * hh), W = H * IMG_ASPECT;
-    Object.assign(img.style, { width: `${W}px`, height: `${H}px`, objectFit: 'fill', transform: `translate(${vw / 2 - u * W}px, ${vh / 2 - v * H}px)` });
-    if (scene.drag || scene.glide || scene.pinch) wakeScene();
-    return;
-  }
+  if (scene.still) return;
   const gl = scene.gl; if (!gl || !scene.ready) return wakeScene();
-  if (scene.bigImg && !scene.drag && !scene.glide && !scene.pinch && scene.introT < 0) { gl.deleteTexture(scene.img); scene.img = glTexture(gl, scene.bigImg, true); scene.res = scene.bigImg.naturalHeight; scene.bigImg = null; }
+  const cv = $('scene'), vw = cv.clientWidth, vh = cv.clientHeight, [u, v, hw, hh] = camAt();
   const px = Math.min(devicePixelRatio || 1, 3) * scene.scale, W = Math.round(vw * px), H = Math.round(vh * px);
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   gl.viewport(0, 0, W, H);
@@ -2432,8 +2417,8 @@ function frame(now) {
   const flareK = scene.flare != null && t > scene.flare ? .8 * Math.exp(-(t - scene.flare) / 1.8) : 0, fireNow = scene.fire * (1 + flareK), tod = $('room').dataset.tod, day = { morning: .7, day: 1, dusk: .45, night: 0 }[tod] ?? 0;
   const grade = { morning: [1.04, 1, .96], day: [1.03, 1.03, 1.04], dusk: [1.06, .96, .9], night: [1, 1, 1] }[tod] || [1, 1, 1];
   const P = scene.paint; gl.useProgram(P.p); gl.disable(gl.BLEND);
-  [[scene.img, 'uImg'], [scene.depth, 'uDepth'], [scene.light, 'uLight']].forEach(([tex, name], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(P.u[name], i); });
-  gl.uniform2f(P.u.uCam, u, v); gl.uniform2f(P.u.uHalf, hw, hh); gl.uniform2f(P.u.uLean, scene.lean[0], scene.lean[1]);
+  [[scene.img, 'uImg'], [scene.light, 'uLight']].forEach(([tex, name], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(P.u[name], i); });
+  gl.uniform2f(P.u.uCam, u, v); gl.uniform2f(P.u.uHalf, hw, hh);
   gl.uniform1f(P.u.uT, still ? 0 : t); gl.uniform1f(P.u.uFire, fireNow); gl.uniform1f(P.u.uReveal, scene.reveal); gl.uniform1f(P.u.uRain, scene.rain); gl.uniform1f(P.u.uBpm, still ? 0 : metro.bpm); gl.uniform1f(P.u.uDay, day); gl.uniform1f(P.u.uSeason, season);
   gl.uniform3f(P.u.uGrade, ...grade);
   gl.bindBuffer(gl.ARRAY_BUFFER, scene.quad); const ap = gl.getAttribLocation(P.p, 'aPos'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
@@ -2446,53 +2431,16 @@ function frame(now) {
   }
   // keep frames smooth: if the phone falls behind, draw at a lower resolution
   scene.frames++; if (dt > .024) scene.slow++; if (scene.frames === 90) { if (scene.slow > 30 && scene.scale > .6) scene.scale -= .2; scene.frames = scene.slow = 0; }
-  if (!still || scene.drag || scene.glide || scene.pinch || Math.abs((scene.zoom || 1) - (scene.zoomTo || 1)) > .001 || scene.introT >= 0) wakeScene();
+  if (!still || scene.introT >= 0) wakeScene();
+}
+// The camera is fixed on the whole painting; only the opening moves it, drawing back from the hearth
+function camAt() {
+  let u = .5, v = .5, z = 1;
+  if (scene.introT >= 0) { const k = Math.min(1, scene.introT / 3.6), s = 1 - (1 - k) ** 3; u = FIRE[0] + (.5 - FIRE[0]) * s; v = FIRE[1] + (.5 - FIRE[1]) * s; z = .16 + .84 * s; }
+  return [Math.min(1 - z / 2, Math.max(z / 2, u)), Math.min(1 - z / 2, Math.max(z / 2, v)), z / 2, z / 2];
 }
 function wakeScene() { if (!scene.raf && !$('room').hidden && !document.hidden) scene.raf = requestAnimationFrame(frame); }
 
-// Swipe across the room; a tap on a place goes there, a tap on the place you're at opens it, a tap on the fire throws sparks
-function roomPointer() {
-  const cv = $('room');
-  let x0 = 0, y0 = 0, p0 = 0, tStart = 0, lastX = 0, lastT = 0, d0 = 0, z0 = 1;
-  const fingers = new Map(), spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
-  cv.addEventListener('pointerdown', e => {
-    if (e.target.closest('button, .place-card, .room-top')) return;
-    fingers.set(e.pointerId, [e.clientX, e.clientY]);
-    if (fingers.size === 2) { scene.drag = false; scene.pinch = true; d0 = spread(); z0 = scene.zoom || 1; scene.pos = p0; return wakeScene(); }
-    if (fingers.size > 2) return;
-    if (scene.glide) { scene.glide = null; scene.pos = scene.target; }   // a finger mid-glide carries on from the place the camera was heading to
-    scene.drag = true; x0 = lastX = e.clientX; y0 = e.clientY; p0 = scene.pos; tStart = lastT = performance.now(); scene.vel = 0; wakeScene(); startAmbience();
-  });
-  cv.addEventListener('pointermove', e => {
-    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, [e.clientX, e.clientY]);
-    if (scene.pinch && fingers.size === 2) { scene.zoom = scene.zoomTo = Math.max(1, Math.min(3, z0 * d0 / Math.max(20, spread()))); return; }
-    if (!scene.drag) return;
-    const w = $('scene').clientWidth, now = performance.now();
-    scene.pos = Math.max(0, Math.min(PLACES.length - 1, p0 - (e.clientX - x0) / (w * .9)));
-    scene.vel = (lastX - e.clientX) / Math.max(1, now - lastT) / 4; lastX = e.clientX; lastT = now;
-  });
-  const up = e => {
-    fingers.delete(e.pointerId);
-    if (scene.pinch) { if (!fingers.size) scene.pinch = false; return; }
-    if (!scene.drag) return; scene.drag = false;
-    const moved = Math.hypot(e.clientX - x0, e.clientY - y0), quick = performance.now() - tStart < 400;
-    if (moved < 10 && quick) { scene.pos = p0; return roomTap(e.clientX, e.clientY); }
-    scene.raw = camRaw(scene.pos);   // the glide starts from where the finger left the camera
-    // a swipe turns one place; a long or fast one may turn two
-    const d = scene.pos - p0 + Math.max(-.5, Math.min(.5, scene.vel));
-    movePlace(Math.abs(d) < .12 ? p0 : p0 + Math.sign(d) * Math.min(2, Math.max(1, Math.round(Math.abs(d)))));
-  };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-}
-function roomTap(x, y) {
-  const r = $('scene').getBoundingClientRect(), [u, v, hw, hh] = scene.view || camAt(scene.pos, r.width, r.height);
-  const pu = u + ((x - r.left) / r.width - .5) * 2 * hw, pv = v + ((y - r.top) / r.height - .5) * 2 * hh;
-  if (Math.abs(pu - FIRE[0]) < .08 && Math.abs(pv - FIRE[1]) < .06) { scene.spark = (performance.now() - scene.t0) / 1000; tick('MEDIUM'); return wakeScene(); }
-  const i = PLACES.findIndex(p => p.hit && pu >= p.hit[0] && pu <= p.hit[2] && pv >= p.hit[1] && pv <= p.hit[3]);
-  if (i < 0) return;
-  if (i === scene.place) PLACES[i].go(); else movePlace(i);
-}
-addEventListener('deviceorientation', e => { if (e.gamma == null || stillRoom()) return; scene.tilt = [Math.max(-1, Math.min(1, e.gamma / 25)), Math.max(-1, Math.min(1, (e.beta - 50) / 30))]; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopAmbience(); else if (!$('room').hidden) { wakeScene(); startAmbience(); } });
 
 // Ambience: a fire that crackles and, on rainy days, rain against the windows. Made from noise, so nothing is downloaded
@@ -2534,7 +2482,7 @@ function stopAmbience() {
 // The opening, first entry only: a title card over the dark room, then the fire catches and the camera draws back
 // from the hearth to the whole room. A tap skips it, and it finishes itself if anything interrupts it.
 function openIntro() {
-  $('intro').hidden = false; document.body.classList.add('introing'); scene.reveal = 0; scene.introT = -1; scene.pos = scene.target = 0;
+  $('intro').hidden = false; document.body.classList.add('introing'); scene.reveal = 0; scene.introT = -1;
   setTimeout(() => { if (scene.introT < 0 && !$('intro').hidden) { scene.introT = 0; wakeScene(); } }, 1500);
   $('intro').onclick = endIntro;
   setTimeout(endIntro, 9000);
@@ -2542,21 +2490,21 @@ function openIntro() {
 }
 function endIntro() {
   if ($('intro').hidden && scene.introT < 0) return;
-  $('intro').hidden = true; document.body.classList.remove('introing'); scene.introT = -1; scene.reveal = 1; room.intro = true; saveRoom(); wakeScene();
+  $('intro').hidden = true; document.body.classList.remove('introing'); scene.introT = -1; scene.reveal = 1; room.intro = true; saveRoom(); wakeScene(); maybeAskGoal();
 }
 function enterRoom() {
   tab('room');
   if (opensDoor(room, stillRoom())) openIntro();
-  else if (!room.intro) { room.intro = true; saveRoom(); }
+  else { if (!room.intro) { room.intro = true; saveRoom(); } if (room.startTuner) go('tuner'); else maybeAskGoal(); }
 }
 
 setTuning();
-initScene(); roomPointer();
+initScene(); buildZones();
+$('room').addEventListener('pointerdown', () => startAmbience());   // sound may only start after a touch
+$('status').onclick = () => openSheet(goalHtml(false), 'Weekly goal');
+if (room.remindAt) syncReminder(false);
 $('roomMenu').onclick = () => openSheet(menuHtml(), 'The common room');
 $('roomOptions').onclick = () => tab('settings');
-$('placePrev').onclick = () => movePlace(scene.place - 1);
-$('placeNext').onclick = () => movePlace(scene.place + 1);
-$('placeOpen').onclick = () => PLACES[scene.place].go();
 $('soundBtn').onclick = () => { room.sound = room.sound === false; saveRoom(); $('soundBtn').setAttribute('aria-pressed', room.sound); room.sound ? startAmbience() : stopAmbience(); };
 applyTheme();
 if (onboarded) enterRoom(); else showScreen('welcome');
