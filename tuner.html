@@ -487,7 +487,7 @@
   <button data-tab="room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button>
   <button data-tab="gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="15" r="4.5"/><path d="M12.2 11.8L19 5M17 3l4 4"/></svg><span>Instruments</span></button>
   <button data-tab="practice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9M8 18V5M12 18v-7M16 18V7M20 18v-4"/></svg><span>Practice</span></button>
-  <button data-tab="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12M9 8h6"/></svg><span>Journal</span></button>
+  <button data-tab="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12M9 8h6"/></svg><span>Log</span></button>
   <button data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings</span></button>
 </nav>
 <div class="app">
@@ -528,18 +528,14 @@
         <button class="pcard" data-act="deskMetro"><span class="pic" data-ico="metro"></span><b>Metronome</b><small>2/4 to 6/8, 30–240 BPM</small></button>
         <button class="pcard" data-act="deskPipe"><span class="pic" data-ico="pipe"></span><b>Pitch pipe</b><small>Hear each open string</small></button>
         <button class="pcard" data-act="deskChords"><span class="pic" data-ico="chords"></span><b>Chord library</b><small>156 guitar chords and more</small></button>
-        <button class="pcard" data-act="deskEar"><span class="pic" data-ico="ear"></span><b>Ear trainer</b><small>Name the chord you hear</small></button>
+        <button class="pcard" data-act="deskScales"><span class="pic" data-ico="bars"></span><b>Scales</b><small>Every shape on your neck</small></button>
       </div>
-      <button class="row glass ptrain" data-act="deskChanges"><span class="ico" data-ico="target"></span><span class="txt"><b>Chord change trainer</b><small class="plain">Switch between two chords for a minute and beat your best</small></span><span data-ico="right"></span></button>
-      <button class="row glass ptrain" data-act="deskScales"><span class="ico" data-ico="bars"></span><span class="txt"><b>Scales &amp; arpeggios</b><small class="plain">Every shape on your instrument’s neck</small></span><span data-ico="right"></span></button>
-      <button class="row glass ptrain" data-act="deskTrainer"><span class="ico" data-ico="target"></span><span class="txt"><b>Fretboard trainer</b><small class="plain">Name the note, build a streak</small></span><span data-ico="right"></span></button>
-      <button class="row glass ptrain" data-act="deskCapo"><span class="ico" data-ico="peg"></span><span class="txt"><b>Capo &amp; transposer</b><small class="plain">Find the key, move the chords</small></span><span data-ico="right"></span></button>
     </div>
   </section>
 
   <section id="care" class="screen" hidden>
     <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Instrument care</span><small id="careSub"></small></div><span></span></header>
-    <div class="seg glass caretabs" id="careTabs"><button data-t="guide">Care guide</button><button data-t="strings">Strings</button><button data-t="maintenance">Maintenance</button></div>
+    <div class="seg glass caretabs" id="careTabs"><button data-t="guide">Care guide</button><button data-t="strings">Strings</button><button data-t="maintenance">Notes</button></div>
     <div id="careBody"></div>
   </section>
 
@@ -548,18 +544,8 @@
     <div id="setBody"></div>
   </section>
 
-  <section id="gig" class="screen" hidden>
-    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Gig station</span><small>Pack everything, every time</small></div><span></span></header>
-    <div id="gigBody"></div>
-  </section>
-
-  <section id="checklist" class="screen" hidden>
-    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span id="clTitle">Checklist</span><small id="clSub"></small></div><span></span></header>
-    <div id="clBody"></div>
-  </section>
-
   <section id="journal" class="screen" hidden>
-    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Journal</span><small>Goals, practice and notes</small></div><span></span></header>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Practice log</span><small>Sessions, goals and notes</small></div><span></span></header>
     <div id="jBody"></div>
   </section>
 
@@ -990,7 +976,7 @@ let fine = saved.fine === true, sensitivity = SENSITIVITY[saved.sensitivity] ? s
 let onboarded = saved.onboarded === true, headView = saved.headView !== false, lefty = saved.lefty === true;
 let mode = 'auto', sel = 0, strings = [], tuned = new Set(), draft = [], nextUp = -1, haptics = saved.haptics !== false, chimeOn = saved.chime !== false, recent = [], wobble = [];
 let hold = 0, silent = 0, smoothed = -Infinity, noteRef = -Infinity, ctx, stream = null, raf = 0, wakeLock = null, chordRoot = 'C';
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ inst, tuning, custom, haptics, chime: chimeOn, a4, fine, sensitivity, onboarded, headView, lefty, bpm: metro.bpm, earBest: ear.best, changeBest: changes.best })); } catch {} };
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ inst, tuning, custom, haptics, chime: chimeOn, a4, fine, sensitivity, onboarded, headView, lefty, bpm: metro.bpm })); } catch {} };
 const hzOf = m => a4 * 2 ** ((m - 69) / 12);
 const inTuneCents = () => fine ? 2 : 5; // fine mode zooms the dial to ±10 cents and asks for ±2
 const audio = () => { ctx = ctx || new AudioContext(); ctx.resume(); return ctx; };
@@ -1456,7 +1442,7 @@ function openSheet(html, label) {
 }
 // Sheets slide away (from wherever a drag left them) and the dimming fades, then they're hidden
 function closeSheet() {
-  metroStop(); pipeStop(); changesStop();
+  metroStop(); pipeStop();
   if ($('sheet').hidden) return;
   Object.assign($('sheet').style, { transition: 'transform .28s cubic-bezier(.4, 0, 1, 1)', transform: 'translate(-50%, 105%)' });
   Object.assign($('scrim').style, { transition: 'opacity .28s', opacity: '0' });
@@ -1620,51 +1606,13 @@ function chordFor(root, kind) {
 // A down-strum: low to high, ~22 ms apart with a little human unevenness in timing and force
 const strum = ({ open, frets, voice = 'steel' }) => frets?.forEach((f, i) => f >= 0 && pluck(open[i] + f, i * .022 + Math.random() * .006, voice, .85 + Math.random() * .2));
 
-// Ear trainer: hear a chord, name its type
-const EAR_LEVELS = { 'Major / minor': ['Major', 'Minor'], 'Sevenths': ['Major', 'Minor', '7', 'maj7', 'm7'], 'Everything': ['Major', 'Minor', '7', 'maj7', 'm7', 'sus2', 'sus4', 'dim', 'aug'] };
-const ear = { level: 'Major / minor', root: 'C', kind: null, result: '', streak: 0, best: Number.isInteger(saved.earBest) ? saved.earBest : 0 };
-const pick = list => list[Math.floor(Math.random() * list.length)];
-const earChord = () => ({ open: TUNINGS.Guitar.Standard.split(' ').map(midiOf), frets: voiceChord(CHORD_ROOTS.indexOf(ear.root), CHORD_KINDS[ear.kind], TUNINGS.Guitar.Standard.split(' ').map(midiOf)) });
-function earNext() { ear.root = pick(CHORD_ROOTS); ear.kind = pick(EAR_LEVELS[ear.level]); ear.result = ''; strum(earChord()); }
-
-// Chord changes: how many clean switches between two chords in one minute
-const CHANGE_CHORDS = ['A', 'Am', 'C', 'D', 'Dm', 'E', 'Em', 'G'];
-const changes = { a: 'C', b: 'G', count: 0, left: 0, timer: 0, best: saved.changeBest && typeof saved.changeBest === 'object' ? saved.changeBest : {} };
-const pairKey = () => [changes.a, changes.b].sort().join('-');
-function changesStop() { clearInterval(changes.timer); changes.timer = 0; }
-function changesTick() {
-  if (--changes.left > 0) { $('changeLeft').textContent = changes.left + 's'; return; }
-  changesStop();
-  const prev = changes.best[pairKey()] || 0;
-  if (changes.count > prev) { changes.best[pairKey()] = Math.min(changes.count, 999); save(); }
-  buzz(true);
-  $('sheetBody').innerHTML = chordsHtml();
-}
-
-let chordTab = 'Library', chordKind = 'Major';
-const chordTabs = () => `<div class="seg glass">${['Library', 'Ear trainer', 'Changes'].map(t => `<button data-act="chordTab" data-t="${t}" aria-pressed="${t === chordTab}">${t}</button>`).join('')}</div>`;
+let chordKind = 'Major';
 const chip = (act, attr, v, on, label = v) => `<button class="glass" data-act="${act}" data-${attr}="${v}" aria-pressed="${on}">${label}</button>`;
 
 function chordsHtml() {
-  if (chordTab === 'Ear trainer') return `<h2>Ear Trainer</h2>${chordTabs()}
-    <div class="kinds">${Object.keys(EAR_LEVELS).map(l => chip('earLevel', 'l', l, l === ear.level)).join('')}</div>
-    <p class="hint">Listen, then name the chord type. Streak ${ear.streak} · best ${ear.best}</p>
-    <div class="answers">${EAR_LEVELS[ear.level].map(k => chip('earAnswer', 'k', k, false, k === 'Major' ? 'Major' : k === 'Minor' ? 'Minor' : k)).join('')}</div>
-    <p class="result" aria-live="polite">${ear.result}</p>
-    <button class="cta" data-act="${ear.kind ? 'earReplay' : 'earNext'}">${ear.kind ? 'Play it again' : 'Play a chord'}</button>
-    ${ear.kind && ear.result ? '<button class="link" data-act="earNext">Next chord</button>' : ''}`;
-  if (chordTab === 'Changes') {
-    const running = changes.timer !== 0, best = changes.best[pairKey()];
-    return `<h2>Chord Changes</h2>${chordTabs()}
-    <p class="hint">Switch between two chords as many times as you can in one minute. Tap the button on every clean change.</p>
-    <div class="kinds"><span class="lab">From</span>${CHANGE_CHORDS.map(c => chip('changeA', 'c', c, c === changes.a)).join('')}</div>
-    <div class="kinds"><span class="lab">To</span>${CHANGE_CHORDS.map(c => chip('changeB', 'c', c, c === changes.b)).join('')}</div>
-    <div class="big"><span id="changeCount">${changes.count}</span><small id="changeLeft">${running ? changes.left + 's' : best ? `best ${best}` : 'changes'}</small></div>
-    <button class="cta" data-act="${running ? 'changeTap' : 'changeStart'}">${running ? 'Changed!' : `Start · ${changes.a} ↔ ${changes.b}`}</button>`;
-  }
   const c = chordFor(chordRoot, chordKind);
   if (c.frets) warmNotes(c.frets.map((f, i) => c.open[i] + f).filter((_, i) => c.frets[i] >= 0), c.voice);
-  return `<h2>Chord Library</h2>${chordTabs()}
+  return `<h2>Chord Library</h2>
     <div class="roots">${CHORD_ROOTS.map(r => chip('root', 'r', r, r === chordRoot)).join('')}</div>
     <div class="kinds">${KIND_ORDER.map(k => chip('kind', 'k', k, k === chordKind)).join('')}</div>
     <div class="chord"><h3>${chordName(chordRoot, chordKind)}</h3><small>${c.label}</small>
@@ -1702,27 +1650,9 @@ const ACTIONS = {
   feedback: () => { // shortcut: version typed here, keep it in step with versionName in android/app/build.gradle
     const phone = navigator.userAgent.match(/Android ([\d.]+); ([^;)]+)/) || [], body = `\n\n\nEmberluth 1.0.0 · ${phone[2] || 'unknown phone'} · Android ${phone[1] || '?'} · ${inst}, ${tuning}`;
     location.href = `mailto:stringhues@proton.me?subject=${encodeURIComponent('Emberluth feedback')}&body=${encodeURIComponent(body)}`; },
-  chordTab: b => { changesStop(); chordTab = b.dataset.t; $('sheetBody').innerHTML = chordsHtml(); },
   root: b => { chordRoot = b.dataset.r; showChord(); strum(chordFor(chordRoot, chordKind)); },
   kind: b => { chordKind = b.dataset.k; showChord(); strum(chordFor(chordRoot, chordKind)); },
   play: () => strum(chordFor(chordRoot, chordKind)),
-  earLevel: b => { ear.level = b.dataset.l; ear.kind = null; ear.result = ''; $('sheetBody').innerHTML = chordsHtml(); },
-  earNext: () => { earNext(); $('sheetBody').innerHTML = chordsHtml(); },
-  earReplay: () => strum(earChord()),
-  earAnswer: b => {
-    if (!ear.kind) return earNext(), $('sheetBody').innerHTML = chordsHtml();
-    if (ear.result) return;
-    const right = b.dataset.k === ear.kind, name = chordName(ear.root, ear.kind);
-    ear.streak = right ? ear.streak + 1 : 0;
-    if (ear.streak > ear.best) { ear.best = ear.streak; save(); }
-    ear.result = right ? `Correct, it was ${name}` : `Not quite, it was ${name}`;
-    if (right) buzz(false);
-    $('sheetBody').innerHTML = chordsHtml();
-  },
-  changeA: b => { changes.a = b.dataset.c; changes.count = 0; $('sheetBody').innerHTML = chordsHtml(); },
-  changeB: b => { changes.b = b.dataset.c; changes.count = 0; $('sheetBody').innerHTML = chordsHtml(); },
-  changeStart: () => { changes.count = 0; changes.left = 60; changes.timer = setInterval(changesTick, 1000); $('sheetBody').innerHTML = chordsHtml(); },
-  changeTap: () => { changes.count++; $('changeCount').textContent = changes.count; },
 };
 
 $('back').innerHTML = ICON.back;
@@ -1731,13 +1661,12 @@ $('chromaBtn').innerHTML = ICON.wave;
 
 
 $('sheetBody').oninput = e => {
-  if (e.target.id === 'cpText') { cp.text = e.target.value; $('cpOut').textContent = cpOut(); }
   if (e.target.id === 'bpmRange') { metro.bpm = +e.target.value; $('bpmVal').textContent = metro.bpm; save(); }
 };
 
 // First run: explain the microphone before Android/iOS asks, then never show this again
 $('perks').innerHTML = [[ICON.target, `Tune ${INSTRUMENTS.length} instruments, from ukulele to double bass, in ${Object.values(TUNINGS).reduce((n, t) => n + Object.keys(t).length, 0)} tunings`],
-  [ICON.metro, 'Practise with a metronome, scales, 156 chords, and ear and fretboard training'], [ICON.check, 'Plan setlists, pack for gigs, log string changes and keep a journal']]
+  [ICON.metro, 'Practise with a metronome, pitch pipe, scales and 156 chords, and time your sessions'], [ICON.check, 'Log every session, set goals, and keep string-change records for each instrument']]
   .map(([icon, text]) => `<li><span class="ico">${icon}</span>${text}</li>`).join('');
 function finishWelcome() {
   onboarded = true; save();
@@ -1773,60 +1702,37 @@ $('scrim').onclick = closeSheet;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
 // ===== The common room =====
-// Room records (gig checklists, care logs, the journal) live in their own versioned key, so the tuner's settings key
+// Room records (care logs, the practice log) live in their own versioned key, so the tuner's settings key
 // never changes shape. Everything read back is validated: stored data is untrusted.
 const ROOM_KEY = 'tunerrific-room', ROOM_V = 1;
-const JOURNAL_KINDS = ['practice', 'goal', 'note', 'maintenance', 'idea', 'setlist'];
+const JOURNAL_KINDS = ['practice', 'goal', 'note'];
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const isoDay = (d = new Date()) => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const clip = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
 // user text goes into innerHTML, so escape it
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const STARTER_LISTS = [
-  ['Acoustic gig', ['Instrument and case', 'Spare strings', 'Capo', 'Picks', 'Tuner or phone, charged', 'Instrument cable', 'DI box, if the venue needs one', 'Strap', 'Setlist', 'Water']],
-  ['Band gig', ['Instrument and gig bag', 'Spare strings', 'Picks', 'Instrument cables, plus a spare', 'Pedalboard and its power supply', 'Spare 9 V batteries', 'Amp or modeller', 'Extension lead and plug adapters', 'Strap and strap locks', 'Setlist', 'Earplugs or in-ears', 'Phone charger']],
-  ['Orchestra or rehearsal', ['Instrument and bow', 'Rosin', 'Spare strings', 'Mute', 'Sheet music and a pencil', 'Folding music stand', 'Shoulder rest or endpin stop', 'Concert clothes', 'Water']],
-];
-const copyItems = items => items.map(i => ({ id: newId(), text: i.text, done: false }));
-const starterTemplates = () => STARTER_LISTS.map(([name, items]) => ({ id: newId(), name, items: copyItems(items.map(text => ({ text }))) }));
 function cleanRoom(raw) {
   const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const obj = x => x && typeof x === 'object' && !Array.isArray(x);
   const arr = (a, max, f) => (Array.isArray(a) ? a : []).slice(0, max).map(f).filter(Boolean);
-  const item = i => obj(i) && clip(i.text, 200).trim() ? { id: clip(i.id, 40) || newId(), text: clip(i.text, 200), done: i.done === true } : null;
-  const list = l => obj(l) ? { id: clip(l.id, 40) || newId(), name: clip(l.name, 80).trim() || 'Checklist', items: arr(l.items, 150, item) } : null;
   const care = {}, tuned = {};
   for (const k of INSTRUMENTS) {
     const c = r.care?.[k];
     if (obj(c)) care[k] = { changes: arr(c.changes, 200, x => obj(x) && DAY_RE.test(x.date) ? { id: clip(x.id, 40) || newId(), date: x.date, note: clip(x.note, 200) } : null),
-      checks: arr(c.checks, 40, x => typeof x === 'string' ? clip(x, 120) : null), notes: clip(c.notes, 4000) };
+      notes: clip(c.notes, 4000) };
     if (DAY_RE.test(r.tuned?.[k])) tuned[k] = r.tuned[k];
   }
-  const song = x => obj(x) && clip(x.title, 120).trim() ? { id: clip(x.id, 40) || newId(), title: clip(x.title, 120), key: KEYS.includes(x.key) ? x.key : '',
-    capo: Number.isInteger(x.capo) && x.capo >= 0 && x.capo <= 11 ? x.capo : 0, tuning: clip(x.tuning, 40) } : null;
-  const setlist = l => obj(l) ? { id: clip(l.id, 40) || newId(), name: clip(l.name, 80).trim() || 'Setlist', songs: arr(l.songs, 80, song) } : null;
   const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: DAY_RE.test(e.date) ? e.date : isoDay(),
     kind: JOURNAL_KINDS.includes(e.kind) ? e.kind : 'note', title: clip(e.title, 80), inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
-  return { v: ROOM_V, intro: r.intro === true, explored: r.explored === true, backedUp: DAY_RE.test(r.backedUp) ? r.backedUp : '', sound: r.sound !== false, setlists: arr(r.setlists, 40, setlist), practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
-    fretBest: Number.isInteger(r.fretBest) && r.fretBest > 0 ? Math.min(r.fretBest, 9999) : 0, lists: arr(r.lists, 60, list), journal: arr(r.journal, 1000, entry), care, tuned,
-    // starter templates are seeded once; a user who deletes them all keeps an empty list
-    templates: Array.isArray(r.templates) ? arr(r.templates, 60, list) : starterTemplates() };
+  return { v: ROOM_V, intro: r.intro === true, explored: r.explored === true, backedUp: DAY_RE.test(r.backedUp) ? r.backedUp : '', sound: r.sound !== false, practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
+    journal: arr(r.journal, 1000, entry), care, tuned };
 }
 const R = {
-  addSetlist(room, name) { const l = { id: newId(), name: clip(name, 80).trim() || 'New setlist', songs: [] }; room.setlists.unshift(l); room.setlists.splice(40); return l; },
-  addSong(l, title, key = '', capo = 0, tuning = '') { const t = clip(title, 120).trim(); if (!t || l.songs.length >= 80) return null;
-    const x = { id: newId(), title: t, key: KEYS.includes(key) ? key : '', capo: Math.max(0, Math.min(11, Math.round(+capo) || 0)), tuning: clip(tuning, 40).trim() }; l.songs.push(x); return x; },
-  find: (room, id) => room.lists.find(l => l.id === id) || room.templates.find(l => l.id === id),
-  isTemplate: (room, l) => room.templates.includes(l),
-  addList(room, name, from) { const l = { id: newId(), name: clip(name, 80).trim() || 'New checklist', items: copyItems(from?.items || []) }; room.lists.unshift(l); room.lists.splice(60); return l; },
-  asTemplate(room, l) { const t = { id: newId(), name: l.name, items: copyItems(l.items) }; room.templates.unshift(t); room.templates.splice(60); return t; },
-  addItem(l, text) { const t = clip(text, 200).trim(); if (!t || l.items.length >= 150) return null; const i = { id: newId(), text: t, done: false }; l.items.push(i); return i; },
-  reset(l) { for (const i of l.items) i.done = false; },
   // removal hands back what it took, so Undo can put it back where it was
   remove(a, id) { const at = a.findIndex(x => x.id === id); return at < 0 ? null : { item: a.splice(at, 1)[0], at }; },
   restore(a, gone) { if (gone) a.splice(Math.min(gone.at, a.length), 0, gone.item); },
-  careOf: (room, k) => room.care[k] ||= { changes: [], checks: [], notes: '' },
+  careOf: (room, k) => room.care[k] ||= { changes: [], notes: '' },
   addChange(room, k, date, note) {
     if (!DAY_RE.test(date) || !INSTRUMENTS.includes(k)) return null;
     const c = { id: newId(), date, note: clip(note, 200).trim() }, log = R.careOf(room, k).changes;
@@ -1874,19 +1780,10 @@ function fireLevel(room, today) {
 // About three days in ten are rainy, the same for everyone on a given date; nothing is looked up online
 const rainyDay = d => [...d].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261) % 10 < 3;
 const dayPart = (h = new Date().getHours()) => h >= 6 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
-// Music helpers: names in both spellings, transposing chord symbols, capo keys and scale positions on any fretboard
-const KEYS = ['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B'];
+// Music helpers: note names in both spellings and scale positions on any fretboard
 const SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 const pcOf = n => SHARP.includes(n) ? SHARP.indexOf(n) : FLAT.indexOf(n);
 const spell = (pc, flats) => (flats ? FLAT : SHARP)[((pc % 12) + 12) % 12];
-// "Cmaj7/G" up 2 is "Dmaj7/A"; anything that is not a chord symbol is left alone
-function transposeChord(ch, n, flats = false) {
-  const m = /^([A-G][#b]?)([^/\s]*)(?:\/([A-G][#b]?))?$/.exec(ch);
-  if (!m || pcOf(m[1]) < 0 || (m[3] && pcOf(m[3]) < 0)) return ch;
-  return spell(pcOf(m[1]) + n, flats) + m[2] + (m[3] ? '/' + spell(pcOf(m[3]) + n, flats) : '');
-}
-const transposeLine = (line, n, flats) => line.split(/(\s+)/).map(w => /\S/.test(w) ? transposeChord(w, n, flats) : w).join('');
-const capoSounds = (shape, capo) => spell(pcOf(shape) + capo, FLAT.includes(shape) && !SHARP.includes(shape));
 const SCALES = { 'Major': [0, 2, 4, 5, 7, 9, 11], 'Natural minor': [0, 2, 3, 5, 7, 8, 10], 'Major pentatonic': [0, 2, 4, 7, 9], 'Minor pentatonic': [0, 3, 5, 7, 10],
   'Blues': [0, 3, 5, 6, 7, 10], 'Dorian': [0, 2, 3, 5, 7, 9, 10], 'Mixolydian': [0, 2, 4, 5, 7, 9, 10], 'Harmonic minor': [0, 2, 3, 5, 7, 8, 11],
   'Major arpeggio': [0, 4, 7], 'Minor arpeggio': [0, 3, 7], 'Dominant 7th arpeggio': [0, 4, 7, 10] };
@@ -1949,11 +1846,11 @@ const CARE = {
 
 // Screens and Back: one screen at a time; the stack is what Back walks through (Android Back calls tunerBack).
 // The five tabs (room, instruments, practice, journal, settings) are top-level places: each sits directly on the room.
-const SCREENS = ['welcome', 'room', 'gallery', 'hub', 'tunings', 'tuner', 'practice', 'care', 'gig', 'checklist', 'journal', 'settings'];
+const SCREENS = ['welcome', 'room', 'gallery', 'hub', 'tunings', 'tuner', 'practice', 'care', 'journal', 'settings'];
 const TABS = ['room', 'gallery', 'practice', 'journal', 'settings'];
 const stack = [];
 const RENDER = { room: () => renderRoom(), gallery: () => renderGallery(), hub: () => renderHub(), tunings: () => renderTunings(), care: () => renderCare(),
-  gig: () => renderGig(), checklist: () => renderChecklist(), journal: () => renderJournal(), settings: () => renderSettings(), practice: () => renderPractice() };
+  journal: () => renderJournal(), settings: () => renderSettings(), practice: () => renderPractice() };
 function showScreen(id) {
   const from = SCREENS.find(s => !$(s).hidden);
   if (from === 'tuner' && id !== 'tuner') stopMic();
@@ -1982,7 +1879,7 @@ function tab(id) {
 }
 // Navigation end
 
-let room = loadRoom(), gigOpen = '', jEdit = '', jCat = 'all', jCompose = false, careTab = 'guide', notesTimer = 0;
+let room = loadRoom(), jEdit = '', jCat = 'all', jCompose = false, careTab = 'guide', notesTimer = 0;
 // Remember the day each instrument last reached in tune: the journal and hub show it
 function noteTuned() { scene.flarePending = true; if (room.tuned[inst] !== isoDay()) { room.tuned[inst] = isoDay(); saveRoom(); } }
 function selectInst(k) { if (k !== inst && TUNINGS[k]) { inst = k; tuning = firstTuning(k); setTuning(); } }
@@ -2085,7 +1982,7 @@ function renderHub() {
   $('hubActs').innerHTML = `<button class="arow tune" data-act="tuneNow">${ICON.target}<span>Tune</span>${ICON.right}</button>
     ${[['toTunings', ICON.bars, 'Alternate tunings'], ['toPractice', ICON.metro, 'Practice tools'], ['toCare', ICON.peg, 'Instrument care'], ['toNotes', ICON.mail, 'My notes']]
       .map(([a, icon, t]) => `<button class="arow" data-act="${a}">${icon}<span>${t}</span>${ICON.right}</button>`).join('')}`;
-  $('hubQuick').innerHTML = [['deskMetro', ICON.metro, 'Metronome'], ['deskPipe', ICON.pipe, 'Pitch pipe'], ...(hasChords() ? [['deskChords', ICON.chords, 'Chord library']] : []), ['deskEar', ICON.ear, 'Ear trainer']]
+  $('hubQuick').innerHTML = [['deskMetro', ICON.metro, 'Metronome'], ['deskPipe', ICON.pipe, 'Pitch pipe'], ...(hasChords() ? [['deskChords', ICON.chords, 'Chord library']] : []), ['deskScales', ICON.bars, 'Scales']]
     .map(([a, icon, t]) => `<button class="qa" data-act="${a}">${icon}<span>${t}</span></button>`).join('');
   $('hubLast').textContent = room.tuned[inst] ? `Last tuned ${dayLabel(room.tuned[inst]).toLowerCase()}` : '';
 }
@@ -2100,7 +1997,7 @@ function renderTunings() {
 
 // Instrument care: a guide, string-change records and a maintenance checklist with notes, per instrument
 function renderCare() {
-  const c = CARE[careFamily(inst)], rec = room.care[inst] || { changes: [], checks: [], notes: '' };
+  const c = CARE[careFamily(inst)], rec = room.care[inst] || { changes: [], notes: '' };
   $('careSub').textContent = fullName(inst);
   for (const b of $('careTabs').children) b.setAttribute('aria-pressed', b.dataset.t === careTab);
   const li = a => `<ul>${a.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
@@ -2115,18 +2012,13 @@ function renderCare() {
       <button class="cta" data-care="addChange">${ICON.plus} Add record</button></div>
     ${rec.changes.length ? `<ul class="log">${rec.changes.map(x => `<li class="glass"><span class="txt"><b>${esc(dayLabel(x.date))}</b><span>${esc(x.note) || 'Strings changed'}</span></span><button class="x" data-care="delChange" data-id="${esc(x.id)}" aria-label="Delete the record from ${esc(dayLabel(x.date))}">${ICON.close}</button></li>`).join('')}</ul>`
       : '<p class="empty">No string changes logged yet. Add one when you restring.</p>'}`
-  : `<h3>Maintenance checklist</h3>
-    <div class="checks">${c.checks.map(t => `<button class="tickbox" role="checkbox" aria-checked="${rec.checks.includes(t)}" data-care="check" data-t="${esc(t)}"><i></i><span>${esc(t)}</span></button>`).join('')}</div>
-    ${rec.checks.length ? '<button class="link" data-care="uncheck">Clear the ticks</button>' : ''}
-    <h3 id="notesHead">My notes</h3>
+  : `<h3 id="notesHead">My notes</h3>
     <textarea class="field" id="careNotes" maxlength="4000" placeholder="String gauges, setup, anything to remember about this ${esc(fullName(inst).toLowerCase())}" aria-labelledby="notesHead">${esc(rec.notes)}</textarea>`;
 }
 $('careTabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { careTab = b.dataset.t; renderCare(); } };
 $('careBody').onclick = e => {
   const b = e.target.closest('[data-care]'); if (!b) return;
   const rec = R.careOf(room, inst), act = b.dataset.care;
-  if (act === 'check') { const t = b.dataset.t, i = rec.checks.indexOf(t); i < 0 ? rec.checks.push(t) : rec.checks.splice(i, 1); }
-  if (act === 'uncheck') rec.checks = [];
   if (act === 'addChange') { if (!R.addChange(room, inst, $('chDate').value, $('chNote').value)) return toast('Pick a valid date first'); }
   if (act === 'delChange') return removeWithUndo(rec.changes, b.dataset.id, 'Record', renderCare);
   saveRoom(); renderCare();
@@ -2137,69 +2029,9 @@ $('careBody').oninput = e => {
   notesTimer = setTimeout(() => { R.careOf(room, k).notes = clip(text, 4000); saveRoom(); }, 400);
 };
 
-function progress(l) { const done = l.items.filter(i => i.done).length; return { done, all: l.items.length }; }
-function renderGig() {
-  const card = l => { const p = progress(l); return `<button class="row glass list" data-gig="open" data-id="${esc(l.id)}"><span class="txt"><b>${esc(l.name)}</b>
-    <small class="plain">${p.all ? `${p.done} of ${p.all} packed` : 'No items yet'}</small><span class="meter"><i style="width:${p.all ? Math.round(100 * p.done / p.all) : 0}%"></i></span></span>${ICON.right}</button>`; };
-  $('gigBody').innerHTML = `<h3>Setlists</h3>${room.setlists.length ? `<div class="rows">${room.setlists.map(l => `<button class="row glass list" data-gig="setOpen" data-id="${esc(l.id)}"><span class="txt"><b>${esc(l.name)}</b><small class="plain">${l.songs.length} song${l.songs.length === 1 ? '' : 's'}${l.songs[0] ? ` · opens with ${esc(l.songs[0].title)}` : ''}</small></span>${ICON.right}</button>`).join('')}</div>` : '<p class="empty">No setlists yet.</p>'}
-    <button class="chip" data-gig="setNew">${ICON.plus} New setlist</button>
-    <h3>Checklists</h3><button class="cta" data-gig="new">${ICON.plus} New checklist</button>
-    ${room.lists.length ? `<div class="rows">${room.lists.map(card).join('')}</div>` : '<p class="empty">No checklists yet. Start one from a template below, or a blank one above.</p>'}
-    <h3>Templates</h3><p class="hint">Reusable lists. Start a gig from one, or open it to edit.</p>
-    ${room.templates.length ? `<div class="rows">${room.templates.map(t => `<div class="row glass tpl"><span class="txt"><b>${esc(t.name)}</b><small class="plain">${t.items.length} items</small></span>
-      <button class="chip" data-gig="use" data-id="${esc(t.id)}">Use</button><button class="chip" data-gig="open" data-id="${esc(t.id)}">Edit</button></div>`).join('')}</div>` : '<p class="empty">No templates. Save any checklist as a template to reuse it.</p>'}`;
-}
-$('gigBody').onclick = e => {
-  const b = e.target.closest('[data-gig]'); if (!b) return;
-  const act = b.dataset.gig;
-  if (act === 'setNew') return ACTIONS.setNew();
-  if (act === 'setOpen') return ACTIONS.setOpen(b);
-  if (act === 'new') { const l = R.addList(room, 'New checklist'); saveRoom(); gigOpen = l.id; go('checklist'); }
-  if (act === 'use') { const t = R.find(room, b.dataset.id); if (!t) return; const l = R.addList(room, t.name, t); saveRoom(); gigOpen = l.id; go('checklist'); }
-  if (act === 'open') { gigOpen = b.dataset.id; go('checklist'); }
-};
-function renderChecklist() {
-  const l = R.find(room, gigOpen);
-  if (!l) { $('clTitle').textContent = 'Checklist'; $('clBody').innerHTML = '<p class="empty">This checklist was deleted.</p>'; return; }
-  const tpl = R.isTemplate(room, l), p = progress(l);
-  $('clTitle').textContent = tpl ? 'Template' : 'Gig checklist';
-  $('clSub').textContent = tpl ? 'Edit, then use it for a gig' : p.all ? `${p.done} / ${p.all} packed` : 'Add what you need to take';
-  $('clBody').innerHTML = `<input class="field name" id="clName" maxlength="80" value="${esc(l.name)}" aria-label="Checklist name">
-    ${!tpl && p.all ? `<span class="meter big" role="progressbar" aria-valuemin="0" aria-valuemax="${p.all}" aria-valuenow="${p.done}" aria-label="Packed"><i style="width:${Math.round(100 * p.done / p.all)}%"></i></span>` : ''}
-    <ul class="items">${l.items.map(i => `<li data-id="${esc(i.id)}">${tpl ? '' : `<button class="tickbox" role="checkbox" aria-checked="${i.done}" data-cl="toggle" aria-label="Packed: ${esc(i.text)}"><i></i></button>`}
-      <input class="field" value="${esc(i.text)}" maxlength="200" data-cl="edit" aria-label="Item"><button class="x" data-cl="del" aria-label="Delete ${esc(i.text)}">${ICON.close}</button></li>`).join('')}</ul>
-    ${l.items.length ? '' : '<p class="empty">Nothing on this list yet.</p>'}
-    <div class="addrow"><input class="field" id="clNew" maxlength="200" placeholder="Add an item" aria-label="New item"><button class="add" data-cl="add">${ICON.plus} Add item</button></div>
-    <div class="acts">${tpl ? '<button class="chip" data-cl="use">Use for a gig</button>' : `<button class="chip" data-cl="reset">Untick all</button><button class="chip" data-cl="dup">Duplicate</button><button class="chip" data-cl="tpl">Save as template</button>`}
-      <button class="chip danger" data-cl="delList">Delete</button></div>`;
-}
-$('clBody').onclick = e => {
-  const b = e.target.closest('[data-cl]'); if (!b) return;
-  const l = R.find(room, gigOpen); if (!l) return;
-  const act = b.dataset.cl, item = l.items.find(i => i.id === b.closest('li')?.dataset.id);
-  if (act === 'toggle' && item) item.done = !item.done;
-  if (act === 'del' && item) return removeWithUndo(l.items, item.id, 'Item', renderChecklist);
-  if (act === 'add') { if (!R.addItem(l, $('clNew').value)) return; saveRoom(); renderChecklist(); $('clNew').focus(); return; }
-  if (act === 'reset') R.reset(l);
-  if (act === 'dup') { const c = R.addList(room, `${l.name} (copy)`, l); saveRoom(); gigOpen = c.id; renderChecklist(); return toast('Duplicated'); }
-  if (act === 'tpl') { R.asTemplate(room, l); saveRoom(); return toast('Saved as a template'); }
-  if (act === 'use') { const c = R.addList(room, l.name, l); saveRoom(); gigOpen = c.id; renderChecklist(); return toast('New checklist made from the template'); }
-  if (act === 'delList') { const a = R.isTemplate(room, l) ? room.templates : room.lists, gone = R.remove(a, l.id); saveRoom(); back();
-    return toast(`“${l.name}” deleted`, () => { R.restore(a, gone); saveRoom(); if (!$('gig').hidden) renderGig(); }); }
-  if (!['toggle', 'reset'].includes(act)) return;
-  saveRoom(); renderChecklist();
-};
-$('clBody').onchange = e => {
-  const l = R.find(room, gigOpen); if (!l) return;
-  if (e.target.id === 'clName') { l.name = clip(e.target.value, 80).trim() || l.name; saveRoom(); }
-  if (e.target.dataset.cl === 'edit') { const item = l.items.find(i => i.id === e.target.closest('li').dataset.id), t = clip(e.target.value, 200).trim();
-    if (item && t) { item.text = t; saveRoom(); } else if (item) e.target.value = item.text; }
-};
-$('clBody').onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'clNew') { e.preventDefault(); $('clBody').querySelector('[data-cl="add"]').click(); } };
-
 // Journal: categories as filters; the + composes a new entry in the current category
-const KINDS = { practice: 'Practice sessions', goal: 'Practice goals', note: 'Instrument notes', maintenance: 'Maintenance', idea: 'Ideas', setlist: 'Setlists' };
-const KIND1 = { practice: 'Practice session', goal: 'Goal', note: 'Instrument note', maintenance: 'Maintenance', idea: 'Idea', setlist: 'Setlist' };
+const KINDS = { practice: 'Practice sessions', goal: 'Goals', note: 'Notes' };
+const KIND1 = { practice: 'Practice session', goal: 'Goal', note: 'Note' };
 function renderJournal() {
   const recent = Object.entries(room.tuned).sort((a, b) => b[1].localeCompare(a[1])).slice(0, 4);
   const kind = jCat === 'all' ? 'practice' : jCat, shown = room.journal.filter(x => jCat === 'all' || x.kind === jCat);
@@ -2207,7 +2039,7 @@ function renderJournal() {
       `<button class="chip" role="tab" data-j="cat" data-k="${k}" aria-selected="${k === jCat}" aria-pressed="${k === jCat}">${n}</button>`).join('')}</div>
     ${jCompose ? `<div class="panel compose"><label class="lbl" for="jKind">Type</label><select class="field" id="jKind">${Object.entries(KIND1).map(([k, n]) => `<option value="${k}"${k === kind ? ' selected' : ''}>${n}</option>`).join('')}</select>
       <input class="field" id="jTitle" maxlength="80" placeholder="Title (optional)" aria-label="Title">
-      <textarea class="field" id="jText" maxlength="4000" placeholder="What you practised, a goal, an idea…" aria-label="Entry"></textarea>
+      <textarea class="field" id="jText" maxlength="4000" placeholder="What you practised, a goal, a note…" aria-label="Entry"></textarea>
       <select class="field" id="jInst" aria-label="Instrument"><option value="">Any instrument</option>${INSTRUMENTS.map(k => `<option value="${esc(k)}"${k === inst ? ' selected' : ''}>${esc(fullName(k))}</option>`).join('')}</select>
       <div class="acts"><button class="add" data-j="add">Save entry</button><button class="chip" data-j="closeCompose">Cancel</button></div></div>`
       : `<button class="cta" data-j="compose">${ICON.plus} New entry</button>`}
@@ -2216,7 +2048,7 @@ function renderJournal() {
       ${x.inst ? `<small class="inst">${esc(fullName(x.inst))}</small>` : ''}
       ${jEdit === x.id ? `<textarea class="field" maxlength="4000" aria-label="Edit entry">${esc(x.text)}</textarea><div class="acts"><button class="chip" data-j="save">Save</button><button class="chip" data-j="cancel">Cancel</button></div>`
         : `<p>${esc(x.text)}</p><div class="acts">${x.kind === 'goal' ? `<button class="chip" data-j="done" aria-pressed="${x.done}">${x.done ? 'Achieved' : 'Mark achieved'}</button>` : ''}<button class="chip" data-j="edit">Edit</button><button class="chip danger" data-j="del">Delete</button></div>`}</li>`).join('')}</ul>`
-      : `<p class="empty">${jCat === 'all' ? 'Your journal is empty. Note what you practised today, or set a goal.' : `No ${KINDS[jCat].toLowerCase()} yet.`}</p>`}`;
+      : `<p class="empty">${jCat === 'all' ? 'Your practice log is empty. Start the timer on the practice screen, or set a goal.' : `No ${KINDS[jCat].toLowerCase()} yet.`}</p>`}`;
 }
 $('jBody').onclick = e => {
   const b = e.target.closest('[data-j]'); if (!b) return;
@@ -2239,7 +2071,7 @@ function renderSettings() {
 }
 function refreshOptions() { if (!$('settings').hidden) renderSettings(); else $('sheetBody').innerHTML = optionsHtml(); }
 const dataHtml = () => `<h2>Data and storage</h2><p class="hint">Everything stays on this phone and is never sent to us. Android backs it up to your own Google account if backup is on in your phone’s settings, and you can save a backup file any time from Settings › Back up and restore.</p>
-  <div class="rows"><div class="row glass"><span class="txt"><b>${room.setlists.length} setlists, ${room.lists.length} checklists, ${room.templates.length} templates</b><small class="plain">Gig corner</small></span></div>
+  <div class="rows"><div class="row glass"><span class="txt"><b>${room.journal.length} practice log entries</b><small class="plain">Sessions, goals and notes</small></span></div>
   <div class="row glass"><span class="txt"><b>${room.journal.length} journal entries</b><small class="plain">Journal and practice sessions</small></span></div>
   <div class="row glass"><span class="txt"><b>${Object.values(room.care).reduce((n, c) => n + c.changes.length, 0)} string-change records</b><small class="plain">Instrument care, ${Object.keys(room.care).length} instruments</small></span></div></div>`;
 const aboutHtml = () => `<h2>About Emberluth</h2><p class="hint">Emberluth 1.0.0 · a free, private tuner and musician’s companion. No ads, no accounts, no tracking.</p>
@@ -2252,21 +2084,19 @@ const benchHtml = () => `<h2>Instrument care</h2><p class="hint">Cleaning, strin
   return `<button class="row glass${k === inst ? ' sel' : ''}" data-act="careFor" data-inst="${esc(k)}"><span class="txt"><b>${esc(fullName(k))}</b><small class="plain">${n ? `Strings last changed ${esc(dayLabel(room.care[k].changes[0].date).toLowerCase())}` : 'No records yet'}</small></span>${ICON.right}</button>`; }).join('')}</div>`;
 const menuHtml = () => `<h2>The Common Room</h2><div class="rows">${[
   ['toGallery', ICON.chords, 'Instrument wall'], ['openLibrary', ICON.bars, 'The library'], ['toPractice', ICON.metro, 'Practice tools'],
-  ['toGig', ICON.check, 'Gig checklist'], ['openBench', ICON.peg, 'Instrument care'], ['toJournal', ICON.mail, 'Journal'], ['toSettings', ICON.gear, 'Settings']]
+  ['openBench', ICON.peg, 'Instrument care'], ['toJournal', ICON.mail, 'Practice log'], ['toSettings', ICON.gear, 'Settings']]
   .map(([a, icon, t]) => row(a, icon, t)).join('')}</div>`;
 Object.assign(ACTIONS, {
   deskMetro: () => openSheet(metroHtml(), 'Metronome'),
   deskPipe: () => openSheet(pipeHtml(), 'Pitch pipe'),
-  deskChords: () => { chordTab = 'Library'; openSheet(chordsHtml(), 'Chords'); },
-  deskEar: () => { chordTab = 'Ear trainer'; openSheet(chordsHtml(), 'Ear trainer'); },
-  deskChanges: () => { chordTab = 'Changes'; openSheet(chordsHtml(), 'Chord changes'); },
+  deskChords: () => openSheet(chordsHtml(), 'Chords'),
   careFor: b => { selectInst(b.dataset.inst); careTab = 'guide'; go('care'); },
   pickTuning: b => { tuning = b.dataset.t; setTuning(); back(); toast(`Tuning: ${tuning}`); },
-  tuneNow: () => go('tuner'), toGallery: () => tab('gallery'), toPractice: () => tab('practice'), toGig: () => go('gig'), toJournal: () => tab('journal'), toSettings: () => tab('settings'),
+  tuneNow: () => go('tuner'), toGallery: () => tab('gallery'), toPractice: () => tab('practice'), toJournal: () => tab('journal'), toSettings: () => tab('settings'),
   toTunings: () => go('tunings'), toCare: () => { careTab = 'guide'; go('care'); }, toNotes: () => { careTab = 'maintenance'; go('care'); requestAnimationFrame(() => $('careNotes')?.focus()); },
   openBench: () => openSheet(benchHtml(), 'Instrument care'), openOptions: () => tab('settings'),
   backup: () => openSheet(`<h2>Back up and restore</h2>
-    <p class="hint">Your journal, setlists, gig lists, string records and settings live only on this phone. Android also backs them up to your Google account if backup is on in your phone’s settings.</p>
+    <p class="hint">Your practice log, string records, notes and settings live only on this phone. Android also backs them up to your Google account if backup is on in your phone’s settings.</p>
     <div class="rows">${row('backupSave', ICON.check, 'Save a backup file', 'Keep it in Drive, email or a chat')}${row('backupLoad', ICON.wave, 'Restore from a backup file', 'Replaces what is on this phone')}</div>
     <input type="file" id="backupFile" accept="application/json,.json" hidden>`, 'Back up and restore'),
   backupSave: async () => {
@@ -2335,38 +2165,8 @@ function playScale() {
   [...ivs, 12].forEach((iv, i) => pluck(start + iv, i * .3));
 }
 
-// Fretboard note trainer: a mark appears, you name the note
-const ft = { s: 0, f: 0, streak: 0, said: '' };
-function ftNext() { const n = openMidis().length; ft.s = Math.floor(Math.random() * n); ft.f = Math.floor(Math.random() * 13); ft.said = ''; }
-function trainerHtml() {
-  const open = openMidis(), answer = spell(open[ft.s] + ft.f);
-  const mark = { s: ft.s, f: ft.f, q: !ft.said, root: ft.said === answer };
-  return `<h2>Fretboard Trainer</h2><p class="hint">Name the marked note on your ${esc(fullName(inst).toLowerCase())}. Streak ${ft.streak} · best ${room.fretBest}</p>
-    <div class="fwrap">${fretboardSvg(open, [mark])}</div>
-    <p class="reading" aria-live="polite">${ft.said ? (ft.said === answer ? `Yes, ${answer}.` : `That one is ${answer}.`) : 'Which note is it?'}</p>
-    <div class="notegrid">${SHARP.map((n, i) => `<button class="chip" data-act="ftSay" data-n="${n}">${n === FLAT[i] ? n : `${n}/${FLAT[i]}`}</button>`).join('')}</div>
-    ${ft.said ? `<button class="cta" data-act="ftGo">Next note</button>` : ''}`;
-}
-
-// Capo and transposer
-const cp = { shape: 'G', capo: 2, want: 'A', text: 'G  D/F#  Em  C', by: 2, flats: false };
-function capoHtml() {
-  const need = ((pcOf(cp.want) - pcOf(cp.shape)) % 12 + 12) % 12;
-  return `<h2>Capo &amp; Transposer</h2>
-    <h3>Capo</h3><div class="pair"><label>Chord shapes in<select class="field" id="cpShape">${options(KEY_NAMES, cp.shape)}</select></label>
-      <label>Capo on fret<select class="field" id="cpCapo">${options([...Array(12).keys()].map(String), String(cp.capo))}</select></label></div>
-    <p class="reading">Sounds in <b>${capoSounds(cp.shape, cp.capo)}</b></p>
-    <div class="pair"><label>To sound in<select class="field" id="cpWant">${options(KEY_NAMES, cp.want)}</select></label><span class="hint">${need ? `put the capo on fret ${need} and play ${esc(cp.shape)} shapes` : `play ${esc(cp.shape)} shapes, no capo`}</span></div>
-    <h3>Transpose chords</h3><textarea class="field" id="cpText" rows="3" aria-label="Chords to transpose">${esc(cp.text)}</textarea>
-    <div class="acts"><button class="chip" data-act="cpBy" data-d="-1" aria-label="Down a semitone">− 1</button><span class="by">${cp.by > 0 ? '+' : ''}${cp.by} semitones</span><button class="chip" data-act="cpBy" data-d="1" aria-label="Up a semitone">+ 1</button>
-      <button class="chip" data-act="cpFlats" aria-pressed="${cp.flats}">Flats</button></div>
-    <pre class="field out" id="cpOut">${esc(cpOut())}</pre>`;
-}
-const cpOut = () => cp.text.split('\n').map(l => transposeLine(l, cp.by, cp.flats)).join('\n');
-
 // The library: the reference shelf
-const libraryHtml = () => `<h2>The Library</h2><div class="rows">${row('deskChords', ICON.chords, 'Chord library', '156 guitar chords and more')}${row('deskScales', ICON.bars, 'Scales & arpeggios', `${Object.keys(SCALES).length} shapes on any instrument`)}
-  ${row('deskCapo', ICON.peg, 'Capo & transposer', 'Find the key, move the chords')}${row('deskTrainer', ICON.target, 'Fretboard trainer', 'Learn every note on the neck')}${row('toTunings', ICON.wave, 'Alternate tunings', `${Object.keys(TUNINGS[inst]).length} for the ${fullName(inst).toLowerCase()}`)}</div>`;
+const libraryHtml = () => `<h2>The Library</h2><div class="rows">${row('deskChords', ICON.chords, 'Chord library', '156 guitar chords and more')}${row('deskScales', ICON.bars, 'Scales & arpeggios', `${Object.keys(SCALES).length} shapes on any instrument`)}${row('toTunings', ICON.wave, 'Alternate tunings', `${Object.keys(TUNINGS[inst]).length} for the ${fullName(inst).toLowerCase()}`)}</div>`;
 
 // Practice timer: start, play, stop; the session goes into the journal, so the streak and the fire follow it
 let timerTick = 0;
@@ -2378,35 +2178,10 @@ function renderPractice() {
   clearInterval(timerTick); if (on && !$('practice').hidden) timerTick = setInterval(() => $('practice').hidden || document.hidden ? clearInterval(timerTick) : renderPractice(), 1000);
 }
 
-// Setlists: songs with key, capo and tuning, in the gig corner
-let setOpen = '';
-function setlistHtml() {
-  const l = room.setlists.find(x => x.id === setOpen); if (!l) return '<h2>Setlist</h2><p class="empty">This setlist was deleted.</p>';
-  return `<h2>Setlist</h2><input class="field name" id="slName" maxlength="80" value="${esc(l.name)}" aria-label="Setlist name">
-    <ol class="songs">${l.songs.map((x, i) => `<li data-id="${esc(x.id)}"><span class="n">${i + 1}</span><span class="txt"><b>${esc(x.title)}</b><small class="plain">${[x.key && `Key ${x.key}`, x.capo && `capo ${x.capo}`, x.tuning].filter(Boolean).map(esc).join(' · ') || 'No key set'}</small></span>
-      ${i ? `<button class="x" data-act="songUp" aria-label="Move ${esc(x.title)} up">${ICON.arrow}</button>` : ''}<button class="x" data-act="songDel" aria-label="Delete ${esc(x.title)}">${ICON.close}</button></li>`).join('')}</ol>
-    ${l.songs.length ? '' : '<p class="empty">No songs yet. Add the first one below.</p>'}
-    <div class="panel compose"><input class="field" id="sgTitle" maxlength="120" placeholder="Song title" aria-label="Song title">
-      <div class="pair"><label>Key<select class="field" id="sgKey"><option value="">None</option>${options(KEY_NAMES)}</select></label>
-        <label>Capo<select class="field" id="sgCapo">${options([...Array(12).keys()].map(String), '0')}</select></label></div>
-      <input class="field" id="sgTuning" maxlength="40" value="${esc(tuning)}" aria-label="Tuning"><button class="add" data-act="songAdd">${ICON.plus} Add song</button></div>
-    <div class="acts"><button class="chip danger" data-act="setDel">Delete setlist</button></div>`;
-}
-
 Object.assign(ACTIONS, {
   deskScales: () => openSheet(scalesHtml(), 'Scales and arpeggios'),
-  deskTrainer: () => { ftNext(); openSheet(trainerHtml(), 'Fretboard trainer'); },
-  deskCapo: () => openSheet(capoHtml(), 'Capo and transposer'),
   openLibrary: () => openSheet(libraryHtml(), 'The library'),
   scalePlay: playScale,
-  ftSay: b => {
-    if (ft.said) return; ft.said = b.dataset.n; const right = ft.said === spell(openMidis()[ft.s] + ft.f);
-    ft.streak = right ? ft.streak + 1 : 0; if (ft.streak > room.fretBest) { room.fretBest = ft.streak; saveRoom(); }
-    $('sheetBody').innerHTML = trainerHtml();
-  },
-  ftGo: () => { ftNext(); $('sheetBody').innerHTML = trainerHtml(); },
-  cpBy: b => { cp.by = Math.max(-11, Math.min(11, cp.by + +b.dataset.d)); $('sheetBody').innerHTML = capoHtml(); },
-  cpFlats: () => { cp.flats = !cp.flats; $('sheetBody').innerHTML = capoHtml(); },
   practiceStart: () => { room.practiceStart = Date.now(); saveRoom(); renderPractice(); },
   practiceStop: () => {
     if (!room.practiceStart) return;   // a second tap after stopping logs nothing
@@ -2416,23 +2191,11 @@ Object.assign(ACTIONS, {
     else toast('Under a minute, so nothing was logged');
     saveRoom(); renderPractice();
   },
-  setNew: () => { const l = R.addSetlist(room, 'New setlist'); saveRoom(); setOpen = l.id; renderGig(); openSheet(setlistHtml(), 'Setlist'); },
-  setOpen: b => { setOpen = b.dataset.id; openSheet(setlistHtml(), 'Setlist'); },
-  songAdd: () => {
-    const l = room.setlists.find(x => x.id === setOpen); if (!l) return;
-    if (!R.addSong(l, $('sgTitle').value, $('sgKey').value, +$('sgCapo').value, $('sgTuning').value)) return $('sgTitle').focus();
-    saveRoom(); $('sheetBody').innerHTML = setlistHtml(); renderGig(); $('sgTitle').focus();
-  },
-  songUp: b => { const l = room.setlists.find(x => x.id === setOpen), i = l?.songs.findIndex(x => x.id === b.closest('li').dataset.id); if (!(i > 0)) return; l.songs.splice(i - 1, 0, ...l.songs.splice(i, 1)); saveRoom(); $('sheetBody').innerHTML = setlistHtml(); },
-  songDel: b => { const l = room.setlists.find(x => x.id === setOpen); if (l) removeWithUndo(l.songs, b.closest('li').dataset.id, 'Song', () => { if (!$('sheet').hidden) $('sheetBody').innerHTML = setlistHtml(); renderGig(); }); },
-  setDel: () => { closeSheet(); removeWithUndo(room.setlists, setOpen, 'Setlist', renderGig); },
 });
 // form fields in the sheets redraw what depends on them
 $('sheetBody').onchange = e => {
   const id = e.target.id, v = e.target.value;
   if (id === 'scRoot' || id === 'scKind') { sc[id === 'scRoot' ? 'root' : 'kind'] = v; $('sheetBody').innerHTML = scalesHtml(); }
-  if (id === 'cpShape' || id === 'cpCapo' || id === 'cpWant') { cp[{ cpShape: 'shape', cpCapo: 'capo', cpWant: 'want' }[id]] = id === 'cpCapo' ? +v : v; $('sheetBody').innerHTML = capoHtml(); }
-  if (id === 'slName') { const l = room.setlists.find(x => x.id === setOpen); if (l) { l.name = clip(v, 80).trim() || l.name; saveRoom(); renderGig(); } }
 };
 
 $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b && !b.matches('[aria-current="page"]')) tab(b.dataset.tab); };
@@ -2449,9 +2212,8 @@ const PLACES = [
   { id: 'room', name: 'The common room', u: .5, v: .5, z: 1, open: 'Explore', go: () => movePlace(1) },
   { id: 'wall', name: 'Instrument wall', u: .12, v: .31, z: .36, hit: [0, .14, .25, .43], open: 'Choose an instrument', go: () => tab('gallery') },
   { id: 'care', name: 'Care bench', u: .15, v: .57, z: .36, hit: [0, .43, .29, .7], open: 'Look after an instrument', go: () => ACTIONS.openBench() },
-  { id: 'hearth', name: 'The hearth', u: .5, v: .54, z: .44, hit: [.27, .36, .7, .69], open: 'Open the journal', go: () => tab('journal') },
+  { id: 'hearth', name: 'The hearth', u: .5, v: .54, z: .44, hit: [.27, .36, .7, .69], open: 'Open the practice log', go: () => tab('journal') },
   { id: 'library', name: 'The library', u: .92, v: .28, z: .36, hit: [.84, .06, 1, .4], open: 'Browse the library', go: () => ACTIONS.openLibrary() },
-  { id: 'gig', name: 'Gig corner', u: .87, v: .5, z: .36, hit: [.76, .32, 1, .6], open: 'Pack for a gig', go: () => go('gig') },
   { id: 'stand', name: 'Music stand', u: .84, v: .7, z: .34, hit: [.68, .58, 1, .8], open: 'Practise', go: () => tab('practice') },
 ];
 const IMG_ASPECT = 1024 / 1536, FIRE = [.565, .455];
@@ -2463,10 +2225,9 @@ function sceneLine(id) {
   if (id === 'room') { const n = activeStreak(room, t); return n > 1 ? `${n} days playing in a row. The fire is roaring.` : n ? 'You played today. The fire is warm.' : 'The fire is low. Tune up and it will catch.'; }
   if (id === 'wall') { const dusty = INSTRUMENTS.filter(k => room.tuned[k] && ago(room.tuned[k]) > 14).length; return `${INSTRUMENTS.length} instruments. ${fullName(inst)} hangs at the front${dusty ? `; ${dusty} gathering dust` : ''}.`; }
   if (id === 'care') { const c = room.care[inst]?.changes[0]; return c ? `${fullName(inst)} strings changed ${ago(c.date)} days ago.` : `No string changes logged for the ${fullName(inst).toLowerCase()} yet.`; }
-  if (id === 'hearth') { const g = room.journal.find(e => e.kind === 'goal' && !e.done); return g ? `Today’s goal: ${g.title || g.text}` : 'Sit by the fire and write today’s notes.'; }
-  if (id === 'library') return `Chords, ${Object.keys(SCALES).length} scales, capo and transposer, ${Object.values(TUNINGS).reduce((n, x) => n + Object.keys(x).length, 0)} tunings.`;
-  if (id === 'gig') { const l = room.lists[0], sl = room.setlists[0]; if (!l && !sl) return 'No setlists or packing lists yet.'; return [sl && `${sl.name}: ${sl.songs.length} songs`, l && `${l.name}: ${l.items.filter(i => i.done).length} of ${l.items.length} packed`].filter(Boolean).join('. ') + '.'; }
-  return `Metronome last at ${metro.bpm} BPM. Pitch pipe, chords and ear training too.`;
+  if (id === 'hearth') { const g = room.journal.find(e => e.kind === 'goal' && !e.done); return g ? `Today’s goal: ${g.title || g.text}` : 'Sit by the fire and set today’s goal.'; }
+  if (id === 'library') return `Chords, ${Object.keys(SCALES).length} scales and ${Object.values(TUNINGS).reduce((n, x) => n + Object.keys(x).length, 0)} tunings.`;
+  return `Metronome last at ${metro.bpm} BPM. Pitch pipe, scales and chords too.`;
 }
 function renderPlace() {
   const p = PLACES[scene.place];
