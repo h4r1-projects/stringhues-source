@@ -69,7 +69,7 @@ h2 { margin: 20px 16px 8px; font: 600 1.25rem/1.2 var(--serif); color: var(--bra
 /* Tuner */
 .tuner { padding: 0 16px; }
 .tuner .bar { display: flex; align-items: center; gap: 10px; padding: 16px 0 8px; }
-.pick { flex: 1; min-height: 52px; padding: 0 14px; border-radius: 14px; background: var(--panel-2); border: 2px solid var(--edge); display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
+.pick { flex: 1; min-height: 52px; padding: 0 4px; display: flex; align-items: center; font: 600 1.5rem/1.1 var(--serif); } .pick small { font: 400 1rem var(--font); color: var(--muted); }
 .pick small { color: var(--muted); font-weight: 400; margin-left: 8px; }
 .tunebar { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr; gap: 8px; } .tunebar button { min-height: 56px; padding: 6px 10px; text-align: left; border-radius: 14px; background: var(--panel-2); border: 2px solid var(--edge); display: grid; align-content: center; } .tunebar small { color: var(--muted); font-size: .8rem; } .tunebar b { font-weight: 500; }
 .dialbox { position: relative; margin: 8px auto 0; width: min(100%, 340px); }
@@ -129,13 +129,13 @@ const INST = {
   '12-string guitar': { k: 'guitar', cx: 12, by: 17, rx: 7, ry: 6, col: 'C27A2A', neck: 11, strings: 12 },
   'Baritone': { k: 'guitar', cx: 12, by: 18, rx: 7, ry: 6, col: '8A4F2A', neck: 12, strings: 6 },
   'Bass': { k: 'guitar', cx: 12, by: 18, rx: 6, ry: 5, col: 'A33C2B', neck: 13, strings: 4 },
-  'Double bass': { k: 'violin', cx: 12, by: 17, rx: 8, ry: 8, col: '6E3A1A', neck: 9, strings: 4 },
+  'Double Bass': { k: 'violin', cx: 12, by: 17, rx: 8, ry: 8, col: '6E3A1A', neck: 9, strings: 4 },
   'Ukulele': { k: 'guitar', cx: 12, by: 19, rx: 5, ry: 4, col: 'E2B25E', neck: 7, strings: 4 },
   'Violin': { k: 'violin', cx: 12, by: 17, rx: 6, ry: 6, col: 'B2561F', neck: 9, strings: 4 },
   'Viola': { k: 'violin', cx: 12, by: 17, rx: 7, ry: 6, col: '974A1A', neck: 9, strings: 4 },
   'Cello': { k: 'violin', cx: 12, by: 17, rx: 8, ry: 7, col: '803D14', neck: 10, strings: 4 },
   'Banjo': { k: 'round', cx: 12, by: 18, rx: 6, ry: 6, col: 'E8DDC0', neck: 12, strings: 5 },
-  'Tenor banjo': { k: 'round', cx: 12, by: 18, rx: 5, ry: 5, col: 'E8DDC0', neck: 12, strings: 4 },
+  'Tenor Banjo': { k: 'round', cx: 12, by: 18, rx: 5, ry: 5, col: 'E8DDC0', neck: 12, strings: 4 },
   'Mandolin': { k: 'mando', cx: 12, by: 18, rx: 6, ry: 6, col: 'C07A2C', neck: 9, strings: 8 },
 };
 function drawInst(canvas, name) {
@@ -218,13 +218,14 @@ const ROOMPAL = null;
 
 // ---------- app ----------
 const q = new URLSearchParams(location.search);
-const state = { screen: q.get('s') || 'home', inst: q.get('i') || 'Guitar', last: q.get('last') || '', sheet: q.get('sheet') === '1', tune: 'sharp', string: 0, timer: 0, running: false, tab: 'strings', tgl: { sound: true, chime: true, haptic: true, startTuner: false, rm: q.get('rm') === '1' }, recent: ['Guitar', 'Ukulele', 'Violin'] };
+const state = { screen: q.get('s') || 'home', inst: q.get('i') || 'Guitar', last: q.get('last') || '', sheet: +q.get('sheet') || false, tune: 'sharp', string: 0, tuning: '', a4: 440, timer: 0, running: false, tab: 'strings', tgl: { sound: true, chime: true, haptic: true, startTuner: false, rm: q.get('rm') === '1' }, recent: ['Guitar', 'Ukulele', 'Violin'] };
 document.documentElement.style.setProperty('--scale', q.get('scale') || 1);
 if (state.tgl.rm) document.body.classList.add('rm');
 const reduced = () => state.tgl.rm || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const app = document.getElementById('app');
-const TUN = { 'Guitar': ['E', 'A', 'D', 'G', 'B', 'E'], '12-string guitar': ['E', 'A', 'D', 'G', 'B', 'E'], 'Baritone': ['B', 'E', 'A', 'D', 'F#', 'B'], 'Bass': ['E', 'A', 'D', 'G'], 'Double bass': ['E', 'A', 'D', 'G'], 'Ukulele': ['G', 'C', 'E', 'A'], 'Violin': ['G', 'D', 'A', 'E'], 'Viola': ['C', 'G', 'D', 'A'], 'Cello': ['C', 'G', 'D', 'A'], 'Banjo': ['G', 'D', 'G', 'B', 'D'], 'Tenor banjo': ['C', 'G', 'D', 'A'], 'Mandolin': ['G', 'D', 'A', 'E'] };
-const NAMES = Object.keys(INST), arrow = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+const REAL = {"Guitar": {"first": "Standard", "notes": ["E", "A", "D", "G", "B", "E"], "names": ["Standard", "Drop D", "Open G", "Open D", "DADGAD", "Open E", "Open A", "Open C", "Open B", "Open F", "Open C6", "Open D minor", "Open G minor", "Open E minor", "Open A minor", "Open C minor", "DADEAD", "Double drop D", "Half step down", "Full step down", "C standard", "B standard", "Drop C#", "Drop C", "Drop B", "Drop A", "Nashville", "All fourths", "Major thirds", "New standard", "Lute", "7-string", "7-string Drop A", "8-string"]}, "12-string guitar": {"first": "Standard", "notes": ["E", "E", "A", "A", "D", "D", "G", "G", "B", "B", "E", "E"], "names": ["Standard", "Drop D", "Half step down"]}, "Baritone": {"first": "B standard", "notes": ["B", "E", "A", "D", "F#", "B"], "names": ["B standard", "A standard", "C standard"]}, "Bass": {"first": "Standard", "notes": ["E", "A", "D", "G"], "names": ["Standard", "Drop D", "Half step down", "D standard", "Drop C", "C standard", "B standard", "Tenor", "Piccolo", "5-string", "5-string Drop A", "5-string high C", "6-string"]}, "Double Bass": {"first": "Orchestral", "notes": ["E", "A", "D", "G"], "names": ["Orchestral", "Solo", "5-string", "Fifths"]}, "Ukulele": {"first": "Standard", "notes": ["G", "C", "E", "A"], "names": ["Standard", "Low G", "Baritone", "D tuning", "Bb tuning", "Slack key", "U-Bass"]}, "Violin": {"first": "Standard", "notes": ["G", "D", "A", "E"], "names": ["Standard", "Cross A (fiddle)", "Cross G (fiddle)", "Calico"]}, "Viola": {"first": "Standard", "notes": ["C", "G", "D", "A"], "names": ["Standard"]}, "Cello": {"first": "Standard", "notes": ["C", "G", "D", "A"], "names": ["Standard", "Kodály scordatura"]}, "Banjo": {"first": "Open G", "notes": ["G", "D", "G", "B", "D"], "names": ["Open G", "Double C", "Open D", "G modal", "Open C", "Drop C", "Double D"]}, "Tenor Banjo": {"first": "Standard", "notes": ["C", "G", "D", "A"], "names": ["Standard", "Irish", "Chicago"]}, "Mandolin": {"first": "Standard", "notes": ["G", "D", "A", "E"], "names": ["Standard", "Cross A", "Open G", "Mandola"]}};   // copied from the app's TUNINGS table; the strings row shows each tuning's note names
+const TUN_OLD = { 'Guitar': ['E', 'A', 'D', 'G', 'B', 'E'], '12-string guitar': ['E', 'A', 'D', 'G', 'B', 'E'], 'Baritone': ['B', 'E', 'A', 'D', 'F#', 'B'], 'Bass': ['E', 'A', 'D', 'G'], 'Double Bass': ['E', 'A', 'D', 'G'], 'Ukulele': ['G', 'C', 'E', 'A'], 'Violin': ['G', 'D', 'A', 'E'], 'Viola': ['C', 'G', 'D', 'A'], 'Cello': ['C', 'G', 'D', 'A'], 'Banjo': ['G', 'D', 'G', 'B', 'D'], 'Tenor Banjo': ['C', 'G', 'D', 'A'], 'Mandolin': ['G', 'D', 'A', 'E'] };
+const TUN = Object.fromEntries(Object.entries(REAL).map(([k, v]) => [k, k === '12-string guitar' ? v.notes.filter((_, i) => i % 2 === 0) : v.notes])), TNAME = k => REAL[k].first, NAMES = Object.keys(INST), arrow = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 
 function head(title, sub, back) { return `<div class="top">${back ? `<button class="back" data-go="${back}" aria-label="Back">${arrow}</button>` : ''}<div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div>`; }
 function render() {
@@ -268,12 +269,16 @@ const tool = (ic, t, s, go) => `<button class="tool" data-go="${go}"><canvas dat
 const row = (ic, t, s) => `<button class="card" style="text-align:left;display:flex;align-items:center;gap:14px;min-height:72px"><canvas data-i="${ic}" style="width:36px;height:36px"></canvas><span><b>${t}</b><small>${s}</small></span></button>`;
 const sw = (k, t, s) => `<button class="card sw" role="switch" aria-checked="${state.tgl[k]}" data-sw="${k}"><span><b>${t}</b><small>${s}</small></span><span class="switch"></span></button>`;
 const fmt = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
-function sheetHtml() { return `<div class="scrim" data-sheet="0"></div><div class="sheet" role="dialog" aria-label="Choose an instrument"><div class="grab"></div><h3>Choose an instrument</h3><p>Tap one to tune it.</p><div class="igrid">${NAMES.map(n => `<button class="icard" data-pick="${n}" aria-pressed="${n === state.inst}"><canvas data-inst-art="${n}"></canvas>${n}</button>`).join('')}</div></div>`; }
+function sheetHtml() {
+  if (state.sheet === 2) { const r = REAL[state.inst], shown = r.names.slice(0, 6); return `<div class="scrim" data-sheet="0"></div><div class="sheet" role="dialog" aria-label="Tuning"><div class="grab"></div><h3>Tuning</h3><p>${state.inst}: ${r.names.length} tuning${r.names.length > 1 ? 's' : ''} in the app.</p><div class="list" style="padding:0">${shown.map(n => `<button class="card link" data-tn="${n}" aria-pressed="${n === (state.tuning || r.first)}"><span><b>${n}</b></span></button>`).join('')}</div>${r.names.length > 6 ? `<p style="margin-top:10px">and ${r.names.length - 6} more, shown in the full list.</p>` : ''}</div>`; }
+  if (state.sheet === 3) return `<div class="scrim" data-sheet="0"></div><div class="sheet" role="dialog" aria-label="Reference pitch"><div class="grab"></div><h3>Reference pitch</h3><p>Concert A. 440 Hz is standard; many orchestras tune to 442.</p><div class="card"><div class="row"><button class="btn" data-a4="-1" aria-label="Lower A4" style="min-width:56px">−</button><b style="font-size:1.5rem">${state.a4} Hz</b><button class="btn" data-a4="1" aria-label="Raise A4" style="min-width:56px">+</button></div></div></div>`;
+  return `<div class="scrim" data-sheet="0"></div><div class="sheet" role="dialog" aria-label="Choose an instrument"><div class="grab"></div><h3>Choose an instrument</h3><p>Tap one to tune it.</p><div class="igrid">${NAMES.map(n => `<button class="icard" data-pick="${n}" aria-pressed="${n === state.inst}"><canvas data-inst-art="${n}"></canvas>${n}</button>`).join('')}</div></div>`;
+}
 function tunerHtml() {
   const t = state.tune, cents = t === 'in' ? 0 : t === 'flat' ? -18 : 14, ang = cents * 1.5, tuned = t === 'in', S = TUN[state.inst];
   const ticks = Array.from({ length: 21 }, (_, i) => { const a = (i - 10) * 6 * Math.PI / 180, L = i % 5 === 0 ? 16 : 9, r1 = 128, r2 = r1 - L; return `<line x1="${150 + Math.sin(a) * r1}" y1="${150 - Math.cos(a) * r1}" x2="${150 + Math.sin(a) * r2}" y2="${150 - Math.cos(a) * r2}" stroke="${i === 10 ? '#e0bd72' : '#cdbf9f'}" stroke-width="${i % 5 === 0 ? 3 : 2}"/>`; }).join('');
-  return `<div class="tuner ${tuned ? 'in' : ''}"><div class="bar"><button class="back" data-go="home" aria-label="Back to home">${arrow}</button><button class="pick" data-sheet="1" aria-label="Instrument: ${state.inst}. Change"><span>${state.inst}<small>Standard</small></span><span aria-hidden="true">▾</span></button></div>
-    <div class="tunebar"><button data-sheet="1"><small>Instrument</small><b>${state.inst} ▾</b></button><button><small>Tuning</small><b>Standard ▾</b></button><button><small>Reference</small><b>A4 440 Hz</b></button></div>
+  return `<div class="tuner ${tuned ? 'in' : ''}"><div class="bar"><button class="back" data-go="home" aria-label="Back to home">${arrow}</button><div class="pick" style="cursor:default"><span>${state.inst}<small>${state.tuning || TNAME(state.inst)}</small></span></div></div>
+    <div class="tunebar"><button data-sheet="1"><small>Instrument</small><b>${state.inst} ▾</b></button><button data-sheet="2"><small>Tuning</small><b>${state.tuning || TNAME(state.inst)} ▾</b></button><button data-sheet="3"><small>Reference</small><b>A4 ${state.a4} Hz</b></button></div>
     <div class="dialbox"><svg viewBox="0 0 300 175" role="img" aria-label="Tuning dial, ${tuned ? 'in tune' : Math.abs(cents) + ' cents ' + (cents < 0 ? 'flat' : 'sharp')}"><path d="M22 150 A128 128 0 0 1 278 150" fill="none" stroke="${tuned ? '#7fe0a6' : '#5a4326'}" stroke-width="${tuned ? 8 : 4}" ${tuned ? 'style="filter:drop-shadow(0 0 6px #7fe0a6)"' : ''}/>${ticks}
       <g style="transform-origin:150px 150px;transform:rotate(${ang}deg);${reduced() ? '' : 'transition:transform .35s ease-out'}"><line x1="150" y1="150" x2="150" y2="40" stroke="${tuned ? '#7fe0a6' : '#f4ead2'}" stroke-width="4" stroke-linecap="square"/></g><circle cx="150" cy="150" r="9" fill="${tuned ? '#7fe0a6' : '#f4ead2'}"/>
       <text x="20" y="172" fill="#cdbf9f" font-size="15" font-family="Jost">Flat</text><text x="280" y="172" fill="#cdbf9f" font-size="15" text-anchor="end" font-family="Jost">Sharp</text></svg></div>
@@ -292,8 +297,10 @@ setInterval(() => { if (state.running) { state.timer++; const t = document.getEl
 app.addEventListener('click', e => {
   const t = e.target.closest('button, .scrim'); if (!t) return; const d = t.dataset;
   if (d.go) { state.screen = d.go; state.sheet = false; }
-  else if (d.sheet) state.sheet = d.sheet === '1';
-  else if (d.pick) { state.inst = d.pick; state.last = d.pick; state.recent = [d.pick, ...state.recent.filter(n => n !== d.pick)]; state.string = 0; state.sheet = false; state.screen = 'tuner'; }
+  else if (d.sheet) state.sheet = +d.sheet || false;
+  else if (d.tn) { state.tuning = d.tn; state.sheet = false; }
+  else if (d.a4) state.a4 = Math.max(415, Math.min(466, state.a4 + +d.a4));
+  else if (d.pick) { state.inst = d.pick; state.last = d.pick; state.recent = [d.pick, ...state.recent.filter(n => n !== d.pick)]; state.string = 0; state.tuning = ''; state.sheet = false; state.screen = 'tuner'; }
   else if (d.inst) { state.inst = d.inst; state.screen = 'tuner'; state.string = 0; }
   else if (d.str) state.string = +d.str; else if (d.tune) state.tune = d.tune; else if (d.tab) state.tab = d.tab;
   else if (d.sw) { state.tgl[d.sw] = !state.tgl[d.sw]; if (d.sw === 'rm') document.body.classList.toggle('rm', state.tgl.rm); }
