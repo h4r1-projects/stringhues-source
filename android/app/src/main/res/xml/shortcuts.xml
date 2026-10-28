@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="tune" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_tune" android:shortcutLongLabel="@string/shortcut_tune_long">
+        <intent android:action="com.emberluth.app.TUNE" android:targetPackage="com.emberluth.app" android:targetClass="com.tunerrific.app.MainActivity" />
+    </shortcut>
+</shortcuts>

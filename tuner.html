@@ -2507,7 +2507,13 @@ $('roomMenu').onclick = () => openSheet(menuHtml(), 'The common room');
 $('roomOptions').onclick = () => tab('settings');
 $('soundBtn').onclick = () => { room.sound = room.sound === false; saveRoom(); $('soundBtn').setAttribute('aria-pressed', room.sound); room.sound ? startAmbience() : stopAmbience(); };
 applyTheme();
+// The launcher's Tune shortcut goes straight to the tuner, whether the app was closed or already open
+async function shortcutTune() {
+  if (!onboarded || !cap?.isPluginAvailable?.('Look')) return;
+  try { if ((await cap.nativePromise('Look', 'launch')).tune) { endIntro(); closeSheet(); tab('room'); go('tuner'); } } catch {}
+}
 if (onboarded) enterRoom(); else showScreen('welcome');
+shortcutTune();
 </script>
 </body>
 </html>

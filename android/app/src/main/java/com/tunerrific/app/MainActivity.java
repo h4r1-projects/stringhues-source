@@ -31,6 +31,21 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
 public class MainActivity extends BridgeActivity {
+    // The launcher's "Tune" shortcut: the page asks for it once it is ready (cold start), or is told at once (already open)
+    static boolean tuneRequested = false;
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (askedToTune(intent)) getBridge().getWebView().evaluateJavascript("window.shortcutTune && shortcutTune()", null);
+    }
+
+    private static boolean askedToTune(Intent intent) {
+        if (intent == null || !"com.emberluth.app.TUNE".equals(intent.getAction())) return false;
+        tuneRequested = true;
+        return true;
+    }
+
     @Override
     @SuppressWarnings("deprecation")
     public void onCreate(Bundle savedInstanceState) {
@@ -52,6 +67,7 @@ public class MainActivity extends BridgeActivity {
         // Android 15+ lets a view ask for high: the dial, river and carousel then run at 90/120 Hz
         if (Build.VERSION.SDK_INT >= 35) getBridge().getWebView().setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);
 
+        askedToTune(getIntent());
         paintBehindSystemBars(getResources().getConfiguration());
 
         // Back asks the page first (close a sheet, leave the tuner); only when it has nothing to undo does Android take over
@@ -110,6 +126,15 @@ public class MainActivity extends BridgeActivity {
             MainActivity activity = (MainActivity) getActivity();
             activity.runOnUiThread(() -> activity.paintBehindSystemBars(activity.getResources().getConfiguration()));
             call.resolve();
+        }
+
+        // Whether the app was opened by the launcher's Tune shortcut; asking clears it
+        @PluginMethod
+        public void launch(PluginCall call) {
+            JSObject result = new JSObject();
+            result.put("tune", tuneRequested);
+            tuneRequested = false;
+            call.resolve(result);
         }
 
         // The daily reminder: on or off, its time, and the last day the page saw you play. `ask` may show the notification prompt.

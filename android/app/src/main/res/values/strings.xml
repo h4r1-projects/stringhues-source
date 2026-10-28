@@ -4,4 +4,6 @@
     <string name="title_activity_main">Emberluth</string>
     <string name="package_name">com.emberluth.app</string>
     <string name="custom_url_scheme">com.emberluth.app</string>
+    <string name="shortcut_tune">Tune</string>
+    <string name="shortcut_tune_long">Open the tuner</string>
 </resources>
