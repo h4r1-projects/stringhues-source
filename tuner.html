@@ -160,6 +160,8 @@
   .zone:focus-visible { outline: 2px solid #e8c67e; outline-offset: -2px; } .zone.fire { border-radius: 50%; }
   .statuscard { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: 8px; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 16px; text-align: left;
     color: #f1e6cc; font-size: 14.5px; line-height: 1.3; background: linear-gradient(180deg, rgba(20, 15, 10, .86), rgba(9, 7, 5, .92)); border: 1px solid rgba(212, 180, 110, .4); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+  #status { flex: 1; min-width: 0; min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: none; border: 0; padding: 0; color: inherit; text-align: left; font: inherit; }
+  #played { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #e8c67e; color: #1b1308; font-weight: 500; }
   #statusDots { display: flex; gap: 6px; flex: none; } #statusDots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(241, 230, 204, .25); } #statusDots i.on { background: #e8c67e; box-shadow: 0 0 8px rgba(255, 190, 90, .8); }
   .room-top { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: grid; grid-template-columns: 94px minmax(0, 1fr) 94px; align-items: start; gap: 4px;
     padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 28px; background: linear-gradient(180deg, rgba(5, 4, 3, .72), transparent); pointer-events: none; }
@@ -459,7 +461,7 @@
     <canvas id="scene" aria-hidden="true"></canvas>
     <img id="sceneStill" src="art/room.jpg" alt="" aria-hidden="true" hidden>
     <div id="zones"></div>
-    <button class="statuscard" id="status"><span id="statusText"></span><span id="statusDots" aria-hidden="true"></span></button>
+    <div class="statuscard"><button id="status"><span id="statusText"></span><span id="statusDots" aria-hidden="true"></span></button><button id="played">I played</button></div>
   </div>
   <div class="room-top">
     <button class="rbtn" id="roomMenu" aria-label="All places and tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -1715,7 +1717,7 @@ function cleanRoom(raw) {
   const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: DAY_RE.test(e.date) ? e.date : isoDay(),
     kind: JOURNAL_KINDS.includes(e.kind) ? e.kind : 'note', title: clip(e.title, 80), inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
   return { v: ROOM_V, intro: r.intro === true, goalDays: Number.isInteger(r.goalDays) && r.goalDays >= 1 && r.goalDays <= 7 ? r.goalDays : 0, goalAsked: r.goalAsked === true,
-    remindAt: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.remindAt) ? r.remindAt : '', startTuner: r.startTuner === true, backedUp: DAY_RE.test(r.backedUp) ? r.backedUp : '', sound: r.sound !== false, practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
+    remindAt: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.remindAt) ? r.remindAt : '', startTuner: r.startTuner === true, lite: r.lite === true, backedUp: DAY_RE.test(r.backedUp) ? r.backedUp : '', sound: r.sound !== false, practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
     journal: arr(r.journal, 1000, entry), care, tuned };
 }
 const R = {
@@ -2233,6 +2235,7 @@ function buildZones() {
 function renderStatus() {
   const g = room.goalDays, n = weekPlayed(room, isoDay());
   $('statusText').textContent = !g ? 'Set a weekly goal to keep the fire lit.' : n >= g ? `Goal met: ${n} of ${g} days this week. The fire roars.` : `This week: ${n} of ${g} days. ${g - n} to go.`;
+  $('played').hidden = playedDays(room).has(isoDay());   // the tuner can't hear you play: one tap says you did
   $('statusDots').innerHTML = g ? Array.from({ length: g }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('') : '';
 }
 const goalHtml = first => `<h2>${first ? 'What brings you here?' : 'Weekly goal'}</h2>
@@ -2242,8 +2245,9 @@ const goalHtml = first => `<h2>${first ? 'What brings you here?' : 'Weekly goal'
   ${first ? '<div class="acts"><button class="chip" data-act="goalLater">Maybe later</button></div>' : room.goalDays ? '<div class="acts"><button class="chip" data-act="setGoal" data-n="0">No goal</button></div>' : ''}`;
 const reminderHtml = () => `<h2>Daily reminder</h2><p class="hint">One gentle nudge a day, only on days you have not played yet. It never sends anything off your phone.</p>
   <div class="rows"><button class="row glass" role="switch" aria-checked="${!!room.remindAt}" data-act="remindToggle"><span class="ico">${ICON.bell}</span><span class="txt"><b>Remind me</b><small class="plain">${room.remindAt ? 'Every day' : 'Off'}</small></span><span class="switch"></span></button></div>
-  ${room.remindAt ? `<label class="lbl" for="remindTime">At</label><input class="field" type="time" id="remindTime" value="${room.remindAt}">` : ''}`;
+  ${room.remindAt ? `<label class="lbl" for="remindTime">At</label><input class="field" type="time" id="remindTime" value="${room.remindAt}"><p class="hint">Battery savers on Xiaomi, Oppo, Vivo, OnePlus and Samsung phones can hold reminders back. If one doesn’t arrive, open Emberluth’s app settings and set battery to Unrestricted, or allow Autostart.</p><div class="rows">${row('openAppSettings', ICON.gear, 'Open app settings', 'Battery and notifications')}</div>` : ''}`;
 const practiceRows = () => `<h3>Practice</h3><div class="rows">${row('openGoal', ICON.target, 'Weekly goal', room.goalDays ? `${room.goalDays} days a week` : 'Not set')}${row('openReminder', ICON.bell, 'Daily reminder', room.remindAt ? `Every day at ${room.remindAt}` : 'Off')}
+  <button class="row glass" role="switch" aria-checked="${room.lite}" data-act="lite"><span class="ico">${ICON.wave}</span><span class="txt"><b>Lighter room</b><small class="plain">Smoother and cooler on older phones. It turns on by itself if the room stutters</small></span><span class="switch"></span></button>
   <button class="row glass" role="switch" aria-checked="${room.startTuner}" data-act="startTuner"><span class="ico">${ICON.wave}</span><span class="txt"><b>Start on the tuner</b><small class="plain">Open the tuner when the app starts</small></span><span class="switch"></span></button></div>`;
 // The native side owns the alarm, so the reminder survives the app being closed; it stays quiet on days you already played
 async function syncReminder(ask) {
@@ -2264,6 +2268,8 @@ Object.assign(ACTIONS, {
     else { room.remindAt = '19:00'; saveRoom(); if (!await syncReminder(true)) { room.remindAt = ''; saveRoom(); await syncReminder(false); toast('Allow notifications for Emberluth in your phone’s settings'); } }
     $('sheetBody').innerHTML = reminderHtml(); refreshPractice();
   },
+  lite: () => { room.lite = !room.lite; scene.scale = 1; saveRoom(); refreshPractice(); },
+  openAppSettings: () => micSettings('open'),
   startTuner: () => { room.startTuner = !room.startTuner; saveRoom(); refreshPractice(); },
 });
 
@@ -2408,8 +2414,10 @@ function frame(now) {
   if (scene.introT >= 0) { scene.introT += dt; scene.reveal = Math.min(1, scene.introT / 3.2); if (scene.introT > 3.8) endIntro(); }
   if (scene.still) return;
   const gl = scene.gl; if (!gl || !scene.ready) return wakeScene();
+  if (room.lite && scene.introT < 0 && now - (scene.drawn || 0) < 30) return wakeScene();   // lighter room: about 30 frames a second
+  scene.drawn = now;
   const cv = $('scene'), vw = cv.clientWidth, vh = cv.clientHeight, [u, v, hw, hh] = camAt();
-  const px = Math.min(devicePixelRatio || 1, 3) * scene.scale, W = Math.round(vw * px), H = Math.round(vh * px);
+  const px = Math.min(devicePixelRatio || 1, room.lite ? 1.5 : 3) * scene.scale, W = Math.round(vw * px), H = Math.round(vh * px);
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   gl.viewport(0, 0, W, H);
   const month = new Date().getMonth(), season = month === 11 || month === 0 ? 1 : month === 9 || month === 10 ? 2 : 0;
@@ -2423,14 +2431,14 @@ function frame(now) {
   gl.uniform3f(P.u.uGrade, ...grade);
   gl.bindBuffer(gl.ARRAY_BUFFER, scene.quad); const ap = gl.getAttribLocation(P.p, 'aPos'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  if (!still) {
+  if (!still && !room.lite) {
     const Q = scene.parts; gl.useProgram(Q.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.uniform2f(Q.u.uCam, u, v); gl.uniform2f(Q.u.uHalf, hw, hh); gl.uniform1f(Q.u.uT, t); gl.uniform1f(Q.u.uFire, fireNow * scene.reveal); gl.uniform1f(Q.u.uSpark, scene.spark); gl.uniform1f(Q.u.uPx, px * (.5 / hh) * .5);
     gl.bindBuffer(gl.ARRAY_BUFFER, scene.seeds); const as = gl.getAttribLocation(Q.p, 'aSeed'); gl.enableVertexAttribArray(as); gl.vertexAttribPointer(as, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.POINTS, 0, scene.nSeeds);
   }
   // keep frames smooth: if the phone falls behind, draw at a lower resolution
-  scene.frames++; if (dt > .024) scene.slow++; if (scene.frames === 90) { if (scene.slow > 30 && scene.scale > .6) scene.scale -= .2; scene.frames = scene.slow = 0; }
+  scene.frames++; if (dt > .024 && !room.lite) scene.slow++; if (scene.frames === 90) { if (scene.slow > 30) { if (scene.scale > .6) scene.scale -= .2; else if (!room.lite) { room.lite = true; saveRoom(); } } scene.frames = scene.slow = 0; }   // still slow at the lowest resolution: switch to the lighter room
   if (!still || scene.introT >= 0) wakeScene();
 }
 // The camera is fixed on the whole painting; only the opening moves it, drawing back from the hearth
@@ -2502,6 +2510,7 @@ setTuning();
 initScene(); buildZones();
 $('room').addEventListener('pointerdown', () => startAmbience());   // sound may only start after a touch
 $('status').onclick = () => openSheet(goalHtml(false), 'Weekly goal');
+$('played').onclick = () => { R.addEntry(room, 'practice', inst, `Played the ${fullName(inst).toLowerCase()}.`, 'Played today'); scene.flarePending = true; saveRoom(); renderRoom(); toast('Logged. The fire is lit.'); if (room.remindAt) syncReminder(false); };
 if (room.remindAt) syncReminder(false);
 $('roomMenu').onclick = () => openSheet(menuHtml(), 'The common room');
 $('roomOptions').onclick = () => tab('settings');
