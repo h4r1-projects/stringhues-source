@@ -149,47 +149,33 @@
   .screen:not([hidden]) { animation: screen-in .5s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes screen-in { from { opacity: 0; transform: translateY(14px); } }
 
-  /* The common room: one painting, alive in WebGL; a still image stands in without it */
-  #room { position: fixed; inset: 0; z-index: 1; background: #070504; overflow: hidden; touch-action: none; }
-  /* One fixed painting, as tall as the screen allows and centred; labelled zones sit over the things you can use */
-  #stage { position: absolute; left: 50%; top: var(--room-top); bottom: var(--tabs-h); width: calc((100dvh - var(--room-top) - var(--tabs-h)) * 2 / 3); transform: translateX(-50%); }
-  #scene, #sceneStill { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  #zones { position: absolute; inset: 0; }
-  .zone { position: absolute; display: grid; place-items: start center; padding: 5% 0 0; background: none; border: 0; border-radius: 14px; }
-  .zone span { font: 500 11.5px/1 var(--font); color: #f1e6cc; padding: 6px 9px; border-radius: 999px; white-space: nowrap; background: rgba(14, 10, 7, .74); border: 1px solid rgba(212, 180, 110, .55); box-shadow: 0 0 12px rgba(232, 180, 90, .35); }
-  .zone:focus-visible { outline: 2px solid #e8c67e; outline-offset: -2px; } .zone.fire { border-radius: 50%; }
-  .statuscard { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: calc(var(--tabs-h) + 10px); max-width: 460px; margin: 0 auto; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 16px; text-align: left;
-    color: #f1e6cc; font-size: 14.5px; line-height: 1.3; background: linear-gradient(180deg, rgba(20, 15, 10, .86), rgba(9, 7, 5, .92)); border: 1px solid rgba(212, 180, 110, .4); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
-  #status { flex: 1; min-width: 0; min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: none; border: 0; padding: 0; color: inherit; text-align: left; font: inherit; }
-  #played { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; background: #e8c67e; color: #1b1308; font-weight: 500; }
-  #statusDots { display: flex; gap: 6px; flex: none; } #statusDots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(241, 230, 204, .25); } #statusDots i.on { background: #e8c67e; box-shadow: 0 0 8px rgba(255, 190, 90, .8); }
-  .room-top { position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: var(--room-top); display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "menu . tools" "title title title"; align-content: start; row-gap: 5px;
-    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 0; background: linear-gradient(180deg, #070504 84%, rgba(7, 5, 4, 0)); pointer-events: none; }
-  .room-top > * { pointer-events: auto; }
-  #roomMenu { grid-area: menu; justify-self: start; } .rtools { grid-area: tools; }
-  .room-top hgroup { grid-area: title; text-align: center; pointer-events: none; }
-  .room-top h1 { font: 600 22px/1 var(--serif); letter-spacing: .1em; text-indent: .1em; text-transform: uppercase; color: #e8c67e; margin: 0; text-shadow: 0 2px 10px rgba(0, 0, 0, .8); }
-  .room-top p { margin: 4px 0 0; white-space: nowrap; font: 500 13px/1.2 var(--serif); color: #f1e6cc; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
-  .rtools { display: flex; gap: 6px; justify-content: flex-end; }
-  .rbtn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #e8c67e; background: rgba(12, 10, 7, .62); border: 1px solid rgba(212, 180, 110, .45); }
-  .rbtn svg { width: 20px; height: 20px; }
-  #soundBtn[aria-pressed="true"] .mute, #soundBtn[aria-pressed="false"] .wave { display: none; }
-  /* Opening: a title card over the dark room, then the fire catches and the camera draws back */
-  #intro { position: fixed; inset: 0; z-index: 20; pointer-events: auto; }
-  /* while the fire catches, only the room shows; the controls arrive once it is lit */
-  .room-top, .zone, .statuscard, #tabs { transition: opacity .8s ease; }
-  body.introing .room-top, body.introing .zone, body.introing .statuscard, body.introing #tabs { opacity: 0; pointer-events: none; }
-  .splash { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px;
-    background: radial-gradient(60% 40% at 50% 40%, #16302a, #070d0b); animation: splash-out .8s ease 1.4s forwards; }
-  .splash svg { width: 120px; height: 120px; }
-  .splash h1 { margin: 6px 0 0; font: 600 34px/1 var(--serif); letter-spacing: .14em; color: #e8c67e; text-transform: uppercase; }
-  .splash p { margin: 0; font: 500 16px/1.3 var(--serif); color: #f1e6cc; }
-  .splash small { margin-top: 26px; color: rgba(241, 230, 204, .7); font-size: 14px; }
-  @keyframes splash-out { to { opacity: 0; visibility: hidden; } }
-  .intro-cap { position: absolute; left: 0; right: 0; top: 38%; margin: 0; text-align: center; color: #f1e6cc; font: 500 22px/1.3 var(--serif); text-shadow: 0 2px 14px #000; opacity: 0; animation: cap 3s ease 2s forwards; }
-  @keyframes cap { 20%, 70% { opacity: 1; } 100% { opacity: 0; } }
-  .intro-skip { position: absolute; right: 18px; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); padding: 10px 18px; min-height: 44px; border-radius: 999px; color: #cfc6b6; border: 1px solid rgba(215, 188, 133, .4); background: rgba(8, 6, 4, .5); font-size: 14px; }
-  @media (prefers-reduced-motion: reduce) { .splash, .intro-cap { animation: none; } .pdots i { transition: none; } }
+  /* Home: a compact pixel room as a frame. It is decoration; every control below it is an ordinary labelled button. */
+  #room { position: fixed; inset: 0; z-index: 1; background: #0e0a07; overflow-y: auto; padding-bottom: calc(var(--tabs-h) + 16px); }
+  .home { max-width: 480px; margin: 0 auto; }
+  .frame { padding-top: env(safe-area-inset-top, 0px); background: #1d150e; } .frame canvas { display: block; width: 100%; height: auto; aspect-ratio: 96 / 40; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .homebar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 8px 16px; background: #1d150e; border-top: 3px solid var(--edge); border-bottom: 3px solid var(--edge); }
+  .homebar h1 { margin: 0; font: 600 24px/1 var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .sndbtn { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: var(--accent); background: var(--glass-lo); border: 2px solid var(--edge); }
+  .sndbtn svg { width: 22px; height: 22px; } #soundBtn[aria-pressed="true"] .mute, #soundBtn[aria-pressed="false"] .wave { display: none; }
+  .hh { margin: 20px 16px 4px; font: 600 24px/1.2 var(--serif); color: var(--text); } .hsub { margin: 0 16px 12px; color: var(--muted); font-size: 16px; }
+  .lastbtn { width: calc(100% - 32px); margin: 0 16px 12px; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 4px 14px; text-align: left; border-radius: 16px; background: var(--glass); border: 2px solid var(--accent); }
+  .lastbtn canvas { width: 32px; height: 40px; flex: none; } .lastbtn span { flex: 1; } .lastbtn small { display: block; color: var(--muted); font-size: 14px; } .lastbtn b { font-weight: 500; font-size: 18px; }
+  .lastbtn svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 2.4; }
+  .igrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 16px; }
+  .icard { min-height: 124px; padding: 8px 4px; display: grid; justify-items: center; align-content: center; gap: 6px; text-align: center; font-size: 16px; line-height: 1.2; border-radius: 14px; background: var(--glass); border: 2px solid var(--edge); }
+  .icard canvas { width: 64px; height: 80px; image-rendering: pixelated; }
+  .hstatus { margin: 16px 16px 0; padding: 10px 12px 10px 14px; display: flex; align-items: center; gap: 10px; border-radius: 16px; background: var(--glass); border: 2px solid var(--edge); }
+  #status { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; color: var(--text); font-size: 16px; line-height: 1.3; }
+  #played { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 500; font-size: 16px; }
+  #statusDots { display: flex; gap: 6px; flex: none; } #statusDots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(241, 230, 204, .25); } #statusDots i.on { background: var(--accent); box-shadow: 0 0 8px rgba(255, 190, 90, .7); }
+  .hrows { padding: 0 16px; } .hrows .row { min-height: 64px; } .pxico { width: 36px; height: 36px; flex: none; image-rendering: pixelated; }
+  /* Tuner: instrument, tuning and reference pitch, always in reach */
+  .tunebar { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr; gap: 8px; margin: 4px 0 0; }
+  .tunebar button { min-height: 56px; padding: 6px 10px; text-align: left; border-radius: 14px; background: var(--glass-lo); border: 2px solid var(--edge); display: grid; align-content: center; }
+  .tunebar small { color: var(--muted); font-size: 12.5px; line-height: 1.1; } .tunebar b { font-weight: 500; font-size: 16px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tunebar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pickgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; } .pickgrid .icard[aria-pressed="true"] { border-color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { .pdots i { transition: none; } }
 
   /* Hub, gig station, checklist and journal: plain, readable screens in the app's own theme */
   .panel { margin-top: 22px; padding: 18px 16px; border-radius: 22px; background: var(--glass); border: 1px solid var(--edge); }
@@ -456,29 +442,17 @@
 <div class="bg" aria-hidden="true">
   <i class="aura a1"></i><i class="aura a2"></i><i class="aura a3"></i>
 </div>
-<div id="intro" hidden aria-label="Entering the common room. Tap to skip.">
-  <div class="splash" aria-hidden="true">
-    <svg viewBox="0 0 120 120"><g fill="none" stroke="#e8c67e" stroke-width="2" stroke-linecap="round"><path d="M18 96A46 46 0 0 1 102 96"/><path d="M60 20V74"/>
-      <circle cx="60" cy="86" r="16"/><circle cx="60" cy="86" r="5"/><path d="M52 20h16M54 26h12"/></g><g fill="#e8c67e"><circle cx="30" cy="54" r="1.6"/><circle cx="90" cy="50" r="1.4"/><circle cx="42" cy="34" r="1.2"/><circle cx="80" cy="30" r="1.6"/></g></svg>
-    <h1>Emberluth</h1><p>The Musician’s Common Room</p><small>Tune, practise and prepare by the fire.</small>
-  </div>
-  <p class="intro-cap" aria-hidden="true">Step in by the fire.</p>
-  <button class="intro-skip" id="introSkip">Skip</button>
-</div>
-<section id="room" hidden aria-label="The common room">
-  <div id="stage">
-    <canvas id="scene" aria-hidden="true"></canvas>
-    <img id="sceneStill" src="art/room.jpg" alt="" aria-hidden="true" hidden>
-    <div id="zones"></div>
-  </div>
-  <div class="statuscard"><button id="status"><span id="statusText"></span><span id="statusDots" aria-hidden="true"></span></button><button id="played">I played</button></div>
-  <div class="room-top">
-    <button class="rbtn" id="roomMenu" aria-label="All places and tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <hgroup><h1>Emberluth</h1><p>The Musician’s Common Room</p></hgroup>
-    <div class="rtools">
-      <button class="rbtn" id="soundBtn" aria-pressed="true" aria-label="Fire and rain sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9l6 6M22 9l-6 6"/></svg></button>
-      <button class="rbtn" id="roomOptions" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
-    </div>
+<section id="room" hidden aria-label="Home">
+  <div class="home">
+    <div class="frame"><canvas id="roomArt" width="96" height="40" aria-hidden="true"></canvas></div>
+    <div class="homebar"><h1>Emberluth</h1><button class="sndbtn" id="soundBtn" aria-pressed="true" aria-label="Fire and rain sounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9l6 6M22 9l-6 6"/></svg></button></div>
+    <h2 class="hh">Choose your instrument</h2>
+    <p class="hsub">Tap the one in your hands. You go straight to its tuner.</p>
+    <div id="homeLast"></div>
+    <div class="igrid" id="homeGrid"></div>
+    <div class="hstatus"><button id="status"><span id="statusText"></span><span id="statusDots" aria-hidden="true"></span></button><button id="played">I played</button></div>
+    <h2 class="hh">Practice tools</h2>
+    <div class="rows hrows" id="homeTools"></div>
   </div>
 </section>
 
@@ -553,9 +527,10 @@
   <section id="tuner" class="screen" hidden>
     <header class="bar">
       <button class="icon-btn glass" id="back" aria-label="Back"></button>
-      <button class="title" id="titleBtn" aria-label="Change tuning"></button>
+      <div class="title" id="titleBtn"></div>
       <button class="icon-btn glass" id="more" aria-label="Options"></button>
     </header>
+    <div class="tunebar"><button id="chInst"></button><button id="chTuning"></button><button id="chA4"></button></div>
     <div class="dial idle" id="dial">
       <svg class="aurora" viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true">
         <defs>
@@ -1161,7 +1136,9 @@ const fullName = k => k === '12-String' ? '12-string guitar' : k; // where there
 
 
 function renderHeader() {
-  $('titleBtn').innerHTML = `<span>${fullName(inst)}${ICON.down}</span><small>${tuning} ${notesOf(inst, tuning)}</small>`;
+  $('titleBtn').innerHTML = `<span>${fullName(inst)}</span><small>${tuning} ${notesOf(inst, tuning)}</small>`;
+  $('chInst').innerHTML = `<small>Instrument</small><b>${esc(fullName(inst))} ▾</b>`; $('chTuning').innerHTML = `<small>Tuning</small><b>${esc(tuning)} ▾</b>`; $('chA4').innerHTML = `<small>Reference</small><b>A4 ${a4} Hz</b>`;
+  $('chInst').setAttribute('aria-label', `Instrument: ${fullName(inst)}. Change`); $('chTuning').setAttribute('aria-label', `Tuning: ${tuning}. Change`); $('chA4').setAttribute('aria-label', `Reference pitch A4 ${a4} hertz. Change`);
 }
 
 // Peg positions on a headstock drawn in a 300-wide box. Low strings climb the left side, then the rest run down the right,
@@ -1641,7 +1618,7 @@ const ACTIONS = {
   headView: () => { headView = !headView; save(); renderStrings(); refreshOptions(); },
   lefty: () => { lefty = !lefty; save(); renderStrings(); refreshOptions(); },
   sens: b => { sensitivity = b.dataset.v; save(); refreshOptions(); },
-  a4: b => { a4 = Math.max(415, Math.min(466, a4 + +b.dataset.d)); save(); pluck(69, 0, undefined, 2); refreshOptions(); },
+  a4: b => { a4 = Math.max(415, Math.min(466, a4 + +b.dataset.d)); save(); pluck(69, 0, undefined, 2); renderHeader(); if ($('sheetBody').querySelector('[data-ref]')) $('sheetBody').innerHTML = refHtml(); else refreshOptions(); },
   bpm: b => { metro.bpm = Math.max(30, Math.min(240, metro.bpm + +b.dataset.d)); $('bpmVal').textContent = $('bpmRange').value = metro.bpm; save(); },
   sig: b => { metro.beats = +b.dataset.n; metro.beat = 0; $('sheetBody').innerHTML = metroHtml(); },
   metro: () => { metro.on ? metroStop() : metroStart(); $('metroBtn').textContent = metro.on ? 'Stop' : 'Start'; },
@@ -1678,7 +1655,7 @@ $('allowMic').onclick = async () => {
   finishWelcome();
 };
 $('skipMic').onclick = finishWelcome;
-$('titleBtn').onclick = () => openSheet(presetsHtml(), 'Tuning preset');
+$('chInst').onclick = () => { openSheet(pickerHtml(), 'Choose an instrument'); paintHome(); }; $('chTuning').onclick = () => openSheet(presetsHtml(), 'Tuning preset'); $('chA4').onclick = () => openSheet(refHtml(), 'Reference pitch');
 $('more').onclick = () => openSheet(optionsHtml(), 'Options');
 $('chromaBtn').onclick = () => { ACTIONS.chromatic(); };
 $('modeBtn').onclick = () => { if (mode === 'chromatic') ACTIONS.chromatic(); else ACTIONS.auto(); }; // Auto ⇄ Manual (leaves chromatic)
@@ -1726,7 +1703,7 @@ function cleanRoom(raw) {
   const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: DAY_RE.test(e.date) ? e.date : isoDay(),
     kind: JOURNAL_KINDS.includes(e.kind) ? e.kind : 'note', title: clip(e.title, 80), inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
   return { v: ROOM_V, intro: r.intro === true, goalDays: Number.isInteger(r.goalDays) && r.goalDays >= 1 && r.goalDays <= 7 ? r.goalDays : 0, goalAsked: r.goalAsked === true,
-    remindAt: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.remindAt) ? r.remindAt : '', startTuner: r.startTuner === true, lite: r.lite === true, backedUp: DAY_RE.test(r.backedUp) ? r.backedUp : '', sound: r.sound !== false, practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
+    remindAt: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.remindAt) ? r.remindAt : '', startTuner: r.startTuner === true, lite: r.lite === true, lastInst: typeof r.lastInst === 'string' && r.lastInst.length < 40 ? r.lastInst : '', backedUp: DAY_RE.test(r.backedUp) ? r.backedUp : '', sound: r.sound !== false, practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
     journal: arr(r.journal, 1000, entry), care, tuned };
 }
 const R = {
@@ -1914,11 +1891,15 @@ function removeWithUndo(a, id, what, redraw) {
 }
 
 function renderRoom() {
-  $('room').dataset.tod = dayPart();
   const today = isoDay(); scene.fire = fireLevel(room, today); scene.rain = rainyDay(today) ? 1 : 0;
+  if ($('room').hidden) return;
   $('soundBtn').setAttribute('aria-pressed', room.sound !== false);
-  if (scene.flarePending) { scene.flarePending = false; scene.flare = scene.spark = (performance.now() - scene.t0) / 1000 + .6; }
-  renderStatus(); wakeScene(); startAmbience();
+  const last = INSTRUMENTS.includes(room.lastInst) ? room.lastInst : '';
+  $('homeLast').innerHTML = last ? `<button class="lastbtn" data-act="tuneLast"><canvas data-art="${esc(last)}" aria-hidden="true"></canvas><span><small>Last used</small><b>Tune ${esc(fullName(last))}</b></span>${ICON.right}</button>` : '';
+  $('homeGrid').innerHTML = INSTRUMENTS.map(k => `<button class="icard" data-act="pickInst" data-inst="${esc(k)}"><canvas data-art="${esc(k)}" aria-hidden="true"></canvas><span>${esc(fullName(k))}</span></button>`).join('');
+  $('homeTools').innerHTML = [['deskMetro', 'metronome', 'Metronome', '30 to 240 BPM'], ['deskPipe', 'pipe', 'Pitch pipe', 'Hear each open string'], ['deskChords', 'chords', 'Chord library', '156 guitar chords'], ['deskScales', 'scales', 'Scales', 'On your instrument’s neck'], ['toPractice', 'timer', 'Practice timer', 'Time a session for your log']]
+    .map(([a, ic, t, sub]) => `<button class="row glass" data-act="${a}"><canvas class="pxico" data-px="${ic}" aria-hidden="true"></canvas><span class="txt"><b>${t}</b><small class="plain">${sub}</small></span>${ICON.right}</button>`).join('');
+  renderStatus(); paintHome(); startAmbience();
 }
 
 // Painted instruments (generated without strings) and the strings drawn over them, so the strings can move.
@@ -2085,7 +2066,7 @@ $('jBody').onclick = e => {
 
 // Settings: the tuner options as a screen, plus the look, data and about
 function renderSettings() {
-  $('setBody').innerHTML = optionsHtml().replace(/^<h2>Options<\/h2>/, '') + practiceRows() + `<h3>More</h3><div class="rows">${row('backup', ICON.check, 'Back up and restore', 'Keep your journal, lists and settings safe')}${row('replayIntro', ICON.wave, 'Replay the opening', 'Step into the room again')}${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About Emberluth', 'Version, privacy, feedback')}</div>`;
+  $('setBody').innerHTML = optionsHtml().replace(/^<h2>Options<\/h2>/, '') + practiceRows() + `<h3>More</h3><div class="rows">${row('backup', ICON.check, 'Back up and restore', 'Keep your journal, lists and settings safe')}${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About Emberluth', 'Version, privacy, feedback')}</div>`;
 }
 function refreshOptions() { if (!$('settings').hidden) renderSettings(); else $('sheetBody').innerHTML = optionsHtml(); }
 const dataHtml = () => `<h2>Data and storage</h2><p class="hint">Everything stays on this phone and is never sent to us. Android backs it up to your own Google account if backup is on in your phone’s settings, and you can save a backup file any time from Settings › Back up and restore.</p>
@@ -2140,7 +2121,6 @@ Object.assign(ACTIONS, {
     };
     input.click();
   },
-  replayIntro: () => { tab('room'); if (stillRoom()) return toast('The opening is off while Reduce motion is on'); room.intro = false; openIntro(); },
   dataInfo: () => openSheet(dataHtml(), 'Data and storage'), about: () => openSheet(aboutHtml(), 'About'),
 });
 for (const id of ['hubActs', 'hubQuick', 'tunList', 'practiceBody']) $(id).onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
@@ -2222,19 +2202,68 @@ for (const e of document.querySelectorAll('[data-ico]')) e.innerHTML = ICON[e.da
 for (const e of document.querySelectorAll('#room [data-art]')) e.innerHTML = instrumentSvg(e.dataset.art);
 
 const stillRoom = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-// The living room: one painting drawn by WebGL 2. Its life is in the shader (fire, candlelight, windows, ivy, chandelier,
-// metronome, music) and in GPU particles (embers, sparks, dust). Without WebGL 2 the still painting stands in.
-// Zones are rectangles over the painting [left, top, right, bottom], 0 to 1: tap one to use what hangs there.
-const ZONES = [
-  { label: 'Instruments', rect: [0, .14, .26, .4], go: () => tab('gallery') },
-  { label: 'Care', rect: [0, .42, .18, .66], go: () => ACTIONS.openBench() },
-  { label: 'Practice log', rect: [.2, .52, .62, .76], go: () => tab('journal') },
-  { label: 'Library', rect: [.84, .06, 1, .38], go: () => ACTIONS.openLibrary() },
-  { label: 'Practice', rect: [.68, .6, 1, .82], go: () => tab('practice') },
-  { label: '', aria: 'Poke the fire', fire: true, rect: [.46, .38, .68, .5], go: () => { scene.spark = (performance.now() - scene.t0) / 1000; tick('MEDIUM'); wakeScene(); } },
-];
-const FIRE = [.565, .455];
-const scene = { gl: null, raf: 0, t0: performance.now(), spark: -9, reveal: 1, introT: -1, scale: 1, slow: 0, frames: 0 };
+const scene = { fire: 1, rain: 0 };   // what the ambience sounds read: how lively the fire is, and whether it rains
+
+// Pixel art: the room frame, instrument sprites and icons are drawn here from small shapes and grids. Original work, atmosphere only.
+const PX = { k: '#120e0a', a: '#2b1d12', b: '#4a3220', c: '#6d4a2b', d: '#8f6a3e', e: '#e0bd72', f: '#f4ead2', o: '#f0a94a', y: '#f7d27a', w: '#fff1c4', g: '#2f5a45', n: '#26364a', N: '#3f5f86', s: '#7aa6d4', r: '#7a2e2a', R: '#b04a3a', m: '#8a8f93', M: '#5d6266' };
+const pxr = (x, c, X, Y, w = 1, h = 1) => { x.fillStyle = PX[c] || c; x.fillRect(X, Y, w, h); };
+const SPRITE = { Guitar: ['guitar', 17, 7, 6, 'D6892F', 11], '12-String': ['guitar', 17, 7, 6, 'C27A2A', 11], Baritone: ['guitar', 18, 7, 6, '8A4F2A', 12], Bass: ['guitar', 18, 6, 5, 'A33C2B', 13], 'Double Bass': ['violin', 17, 8, 8, '6E3A1A', 9],
+  Ukulele: ['guitar', 19, 5, 4, 'E2B25E', 7], Violin: ['violin', 17, 6, 6, 'B2561F', 9], Viola: ['violin', 17, 7, 6, '974A1A', 9], Cello: ['violin', 17, 8, 7, '803D14', 10], Banjo: ['round', 18, 6, 6, 'E8DDC0', 12], 'Tenor Banjo': ['round', 18, 5, 5, 'E8DDC0', 12], Mandolin: ['mando', 18, 6, 6, 'C07A2C', 9] };
+function drawInstrument(canvas, name) {
+  const [kind, by0, rx0, ry0, col, neck0] = SPRITE[name] || SPRITE.Guitar, F = 1.4, cx = 16, by = Math.round(by0 * F) - 1, rx = rx0 * F, ry = ry0 * F, W = 32, H = 40;
+  canvas.width = W; canvas.height = H; const x = canvas.getContext('2d'); x.clearRect(0, 0, W, H);
+  const inb = (X, Y) => { const dx = X - cx, dy = Y - by;
+    if (kind === 'guitar') return ((dx / (rx * .78)) ** 2 + ((Y - (by - ry * .95)) / (ry * .8)) ** 2) <= 1 || ((dx / rx) ** 2 + ((Y - (by + ry * .25)) / (ry * 1.05)) ** 2) <= 1;
+    if (kind === 'violin') return ((dx / rx) ** 2 + (dy / (ry * 1.35)) ** 2) <= 1 && !(Math.abs(dx) > rx * .62 && Math.abs(dy) < ry * .32);
+    if (kind === 'round') return (dx / rx) ** 2 + (dy / ry) ** 2 <= 1;
+    return (dx / rx) ** 2 + (dy / (ry * 1.15)) ** 2 <= 1 && Y > by - ry * 1.1 - Math.abs(dx) * .3; };
+  const inside = (X, Y) => X >= 0 && Y >= 0 && X < W && Y < H && inb(X, Y), top = Math.max(3, by - ry * (kind === 'guitar' ? 1.6 : 1.3) - Math.round(neck0 * F) + 2);
+  pxr(x, 'a', cx - 1, top, 3, by - top); pxr(x, 'k', cx - 2, top, 1, by - top); pxr(x, 'k', cx + 2, top, 1, by - top); pxr(x, 'k', cx - 2, Math.max(1, top - 3), 5, 4); pxr(x, 'b', cx - 1, Math.max(1, top - 2), 3, 3);
+  for (const [dx, dy] of [[-3, -2], [3, -2], [-3, 0], [3, 0]]) pxr(x, 'e', cx + dx, top + dy, 1, 1);
+  const lighten = h => '#' + [0, 2, 4].map(i => Math.min(255, parseInt(h.substr(i, 2), 16) + 46).toString(16).padStart(2, '0')).join('');
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if (inside(X, Y)) {
+    const edge = !inside(X - 1, Y) || !inside(X + 1, Y) || !inside(X, Y - 1) || !inside(X, Y + 1);
+    x.fillStyle = edge ? PX.k : (!inside(X - 2, Y) || !inside(X, Y - 2) ? lighten(col) : '#' + col); x.fillRect(X, Y, 1, 1);
+    if (kind === 'round' && !edge && (X + Y) % 5 === 0) pxr(x, '#fffaf0', X, Y);
+  }
+  if (kind === 'violin') { pxr(x, 'k', cx - 2, by - 2, 1, 4); pxr(x, 'k', cx + 2, by - 2, 1, 4); } else if (kind !== 'round') { pxr(x, 'k', cx - 1, by - 1, 3, 3); pxr(x, 'a', cx, by, 1, 1); }
+  pxr(x, 'f', cx, top, 1, by - top + 2);
+}
+const PXICON = { metronome: ['....kkkk....', '...kddddk...', '..kdddddk...', '..kddoddk...', '.kdddoddk...', '.kddodddk...', '.kdodddddk..', '.kdoddddk...', 'kdddddddk...', 'kddddddddk..', 'kkkkkkkkkkk.'], pipe: ['............', '..kkkkkkkk..', '.kddddddddk.', '.kdkdkdkdkk.', '.kddddddddk.', '..kkkkkkkk..', '............', '.e.e.e.e.e..'],
+  chords: ['kkkkkkkkkkk.', 'kddkddkddkk.', 'kkkkkkkkkkk.', 'kdokddkddkk.', 'kkkkkkkkkkk.', 'kddkdokddkk.', 'kkkkkkkkkkk.', 'kddkddkdokk.', 'kkkkkkkkkkk.'], scales: ['.........e..', '........ee..', '.......eee..', '.....e.eee..', '....ee.eee..', '...eee.eee..', '.e.eee.eee..', 'eeeeeeeeee..', 'kkkkkkkkkk..'],
+  timer: ['.kkkkkkkkk..', '.kfffffffk..', '..kfoooofk..', '...kfoook...', '....kfok....', '.....ko.....', '....kooook..', '...koooook..', '..kooooook..', '.kkkkkkkkkk.'] };
+function drawPxIcon(canvas, name) {
+  canvas.width = 12; canvas.height = 12; const x = canvas.getContext('2d'); x.clearRect(0, 0, 12, 12);
+  PXICON[name].forEach((r, y) => [...r.padEnd(12, '.')].forEach((ch, i) => { if (ch !== '.') pxr(x, ch === 'd' ? 'e' : ch, i, y); }));
+}
+// The room frame: window, hearth with a two-frame flame, shelf, rug, and a small ember sprite. 96x40 pixels.
+function drawRoomArt(c, frame = 0) {
+  const x = c.getContext('2d'), f = frame % 2; x.clearRect(0, 0, 96, 40);
+  pxr(x, 'a', 0, 0, 96, 40); for (let i = 0; i < 96; i += 8) pxr(x, 'k', i, 0, 1, 26);
+  pxr(x, 'b', 0, 0, 96, 3); pxr(x, 'k', 0, 3, 96, 1); for (let i = 6; i < 96; i += 24) { pxr(x, 'b', i, 3, 3, 4); pxr(x, 'k', i + 3, 3, 1, 4); }
+  pxr(x, 'b', 0, 26, 96, 14); for (let y = 28; y < 40; y += 4) pxr(x, 'a', 0, y, 96, 1); for (let i = 0; i < 96; i += 12) pxr(x, 'a', i + (i / 12 % 2) * 6, 26, 1, 14);
+  pxr(x, 'k', 6, 6, 22, 19); pxr(x, 'c', 7, 7, 20, 17); pxr(x, 'n', 8, 8, 8, 15); pxr(x, 'n', 18, 8, 8, 15); for (let y = 8; y < 13; y++) { pxr(x, 'N', 8, y, 8, 1); pxr(x, 'N', 18, y, 8, 1); }
+  [[10, 10], [13, 14], [21, 11], [24, 16], [11, 19]].forEach(([a, b]) => pxr(x, 'f', a, b)); pxr(x, 's', 22, 9, 2, 2); pxr(x, 'd', 6, 25, 22, 2); pxr(x, 'k', 6, 27, 22, 1);
+  for (let y = 27; y < 40; y++) for (let i = 20; i < 78; i++) if ((i + y) % 2 === 0 && Math.abs(i - 49) < 24 - (y - 27) * 1.4) pxr(x, 'c', i, y);
+  pxr(x, 'k', 36, 9, 26, 29); pxr(x, 'm', 37, 10, 24, 27); for (let y = 10; y < 37; y += 4) for (let i = 37; i < 61; i += 6) pxr(x, 'M', i + ((y / 4) % 2) * 3, y, 3, 1);
+  pxr(x, 'k', 33, 8, 32, 3); pxr(x, 'c', 34, 9, 30, 2); pxr(x, 'k', 41, 20, 16, 17); pxr(x, 'k', 42, 19, 14, 1);
+  pxr(x, 'r', 44, 33, 10, 3); pxr(x, 'o', 43, 31, 12, 3); pxr(x, 'o', 46, 27 + f, 6, 5); pxr(x, 'y', 47, 25 + f, 4, 6); pxr(x, 'w', 48, 27 + f, 2, 4); pxr(x, 'o', 45 + f, 24, 2, 3); pxr(x, 'y', 51 - f, 23, 2, 3);
+  ['..o..', '.oyo.', 'oyfyo', 'oykyo', '.ooo.'].forEach((r, y) => [...r].forEach((ch, i) => { if (ch !== '.') pxr(x, ch, 47 + i, 3 + y); })); pxr(x, 'k', 48, 6); pxr(x, 'k', 50, 6);
+  pxr(x, 'k', 68, 8, 24, 2); pxr(x, 'c', 68, 9, 24, 1); [[69, 'R', 5], [74, 'g', 4], [78, 'e', 4], [82, 'N', 5], [87, 'r', 4]].forEach(([a, col, h]) => { pxr(x, 'k', a, 8 - h, 4, h); pxr(x, col, a + 1, 8 - h + 1, 2, h - 1); });
+  pxr(x, 'k', 68, 19, 24, 2); pxr(x, 'c', 68, 20, 24, 1); pxr(x, 'e', 71, 14, 3, 5); pxr(x, 'k', 70, 14, 1, 5); pxr(x, 'f', 76, 16, 5, 3); pxr(x, 'k', 76, 15, 5, 1); pxr(x, 'k', 76, 19, 5, 1); pxr(x, 'y', 84, 13, 4, 6); pxr(x, 'k', 84, 12, 4, 1);
+  pxr(x, 'r', 34, 33, 30, 6); pxr(x, 'R', 35, 34, 28, 4); for (let i = 36; i < 62; i += 3) pxr(x, 'e', i, 36, 1, 1); pxr(x, 'k', 34, 39, 30, 1);
+}
+let roomFrame = 0;
+function paintHome() {
+  drawRoomArt($('roomArt'), roomFrame);
+  document.querySelectorAll('canvas[data-art]').forEach(c => drawInstrument(c, c.dataset.art));
+  document.querySelectorAll('canvas[data-px]').forEach(c => drawPxIcon(c, c.dataset.px));
+}
+setInterval(() => { if ($('room').hidden || document.hidden || stillRoom()) return; drawRoomArt($('roomArt'), ++roomFrame); }, 600);   // two flame frames, off with Reduce motion
+
+// One list of the instruments the tuner supports: on Home and in the tuner's Change instrument sheet
+const pickerHtml = () => `<h2>Choose an instrument</h2><p class="hint">Tap one to tune it.</p><div class="pickgrid">${INSTRUMENTS.map(k => `<button class="icard" data-act="pickInst" data-inst="${esc(k)}" aria-pressed="${k === inst}"><canvas data-art="${esc(k)}" aria-hidden="true"></canvas><span>${esc(fullName(k))}</span></button>`).join('')}</div>`;
+const refHtml = () => `<h2>Reference pitch</h2><p class="hint">Concert A. 440 Hz is standard; many orchestras tune to 442.</p><div class="row glass col" data-ref><span class="stepper"><button class="step glass" data-act="a4" data-d="-1" aria-label="Lower A4">−</button><b>${a4} Hz</b><button class="step glass" data-act="a4" data-d="1" aria-label="Raise A4">+</button></span></div>`;
 
 function themeSelect(sel) {
   sel.dataset.themed = '1'; sel.hidden = true;
@@ -2258,23 +2287,6 @@ function themeSelect(sel) {
 }
 new MutationObserver(() => document.querySelectorAll('select.field:not([data-themed])').forEach(themeSelect)).observe(document.body, { childList: true, subtree: true });
 
-function buildZones() {
-  $('zones').innerHTML = ZONES.map((z, i) => `<button class="zone${z.fire ? ' fire' : ''}" data-z="${i}" aria-label="${esc(z.aria || z.label)}" style="top:${z.rect[1] * 100}%;height:${(z.rect[3] - z.rect[1]) * 100}%">${z.label ? `<span>${esc(z.label)}</span>` : ''}</button>`).join('');
-  $('zones').onclick = e => { const b = e.target.closest('[data-z]'); if (b) ZONES[b.dataset.z].go(); };
-  layoutZones();
-}
-// On a tall phone the painting is wider than the screen; each zone is trimmed to what shows, so its label never hangs off the edge
-function layoutZones() {
-  const st = $('stage').getBoundingClientRect(), vw = $('room').clientWidth;
-  if (!st.width) return;
-  $('zones').querySelectorAll('.zone').forEach(b => {
-    const z = ZONES[b.dataset.z], min = z.label ? 100 : 0, lo = 6 - st.left, hi = vw - 6 - st.left;
-    let l = Math.max(z.rect[0] * st.width, lo), r = Math.min(z.rect[2] * st.width, hi);
-    if (r - l < min) { if (z.rect[0] < .5) r = Math.min(hi, l + min); else l = Math.max(lo, r - min); }   // a label needs room: slide the zone inward
-    b.hidden = r - l < 36; b.style.left = `${l}px`; b.style.width = `${Math.max(0, r - l)}px`;
-  });
-}
-addEventListener('resize', () => layoutZones());
 // The status card: this week against the goal, and the way to set one
 function renderStatus() {
   const g = room.goalDays, n = weekPlayed(room, isoDay());
@@ -2291,7 +2303,6 @@ const reminderHtml = () => `<h2>Daily reminder</h2><p class="hint">One gentle nu
   <div class="rows"><button class="row glass" role="switch" aria-checked="${!!room.remindAt}" data-act="remindToggle"><span class="ico">${ICON.bell}</span><span class="txt"><b>Remind me</b><small class="plain">${room.remindAt ? 'Every day' : 'Off'}</small></span><span class="switch"></span></button></div>
   ${room.remindAt ? `<label class="lbl" for="remindTime">At</label><input class="field" type="time" id="remindTime" value="${room.remindAt}"><p class="hint">Battery savers on Xiaomi, Oppo, Vivo, OnePlus and Samsung phones can hold reminders back. If one doesn’t arrive, open Emberluth’s app settings and set battery to Unrestricted, or allow Autostart.</p><div class="rows">${row('openAppSettings', ICON.gear, 'Open app settings', 'Battery and notifications')}</div>` : ''}`;
 const practiceRows = () => `<h3>Practice</h3><div class="rows">${row('openGoal', ICON.target, 'Weekly goal', room.goalDays ? `${room.goalDays} days a week` : 'Not set')}${row('openReminder', ICON.bell, 'Daily reminder', room.remindAt ? `Every day at ${room.remindAt}` : 'Off')}
-  <button class="row glass" role="switch" aria-checked="${room.lite}" data-act="lite"><span class="ico">${ICON.wave}</span><span class="txt"><b>Lighter room</b><small class="plain">Smoother and cooler on older phones. It turns on by itself if the room stutters</small></span><span class="switch"></span></button>
   <button class="row glass" role="switch" aria-checked="${room.startTuner}" data-act="startTuner"><span class="ico">${ICON.wave}</span><span class="txt"><b>Start on the tuner</b><small class="plain">Open the tuner when the app starts</small></span><span class="switch"></span></button></div>`;
 // The native side owns the alarm, so the reminder survives the app being closed; it stays quiet on days you already played
 async function syncReminder(ask) {
@@ -2299,7 +2310,7 @@ async function syncReminder(ask) {
   const [hour, minute] = (room.remindAt || '00:00').split(':').map(Number), today = isoDay(), last = [...playedDays(room)].filter(d => d <= today).sort().pop() || '';
   try { return (await cap.nativePromise('Look', 'remind', { on: !!room.remindAt, hour, minute, last, ask: !!ask })).granted !== false; } catch { return false; }
 }
-function maybeAskGoal() { if (room.goalAsked || $('intro').hidden === false || !onboarded) return; room.goalAsked = true; saveRoom(); openSheet(goalHtml(true), 'Weekly goal'); }
+function maybeAskGoal() { if (room.goalAsked || !onboarded) return; room.goalAsked = true; saveRoom(); openSheet(goalHtml(true), 'Weekly goal'); }
 const refreshPractice = () => { renderStatus(); if (!$('settings').hidden) renderSettings(); };
 Object.assign(ACTIONS, {
   openGoal: () => openSheet(goalHtml(false), 'Weekly goal'),
@@ -2312,193 +2323,13 @@ Object.assign(ACTIONS, {
     else { room.remindAt = '19:00'; saveRoom(); if (!await syncReminder(true)) { room.remindAt = ''; saveRoom(); await syncReminder(false); toast('Allow notifications for Emberluth in your phone’s settings'); } }
     $('sheetBody').innerHTML = reminderHtml(); refreshPractice();
   },
-  lite: () => { room.lite = !room.lite; scene.scale = 1; saveRoom(); refreshPractice(); },
+  pickInst: b => { selectInst(b.dataset.inst); room.lastInst = inst; saveRoom(); closeSheet(); if ($('tuner').hidden) go('tuner'); },
+  tuneLast: () => { if (INSTRUMENTS.includes(room.lastInst)) selectInst(room.lastInst); go('tuner'); },
   openAppSettings: () => micSettings('open'),
   startTuner: () => { room.startTuner = !room.startTuner; saveRoom(); refreshPractice(); },
 });
 
-const VERT = `#version 300 es
-in vec2 aPos; out vec2 vSt; void main() { vSt = vec2(aPos.x * .5 + .5, .5 - aPos.y * .5); gl_Position = vec4(aPos, 0, 1); }`;
-const FRAG = `#version 300 es
-precision highp float;
-in vec2 vSt; out vec4 o;
-uniform sampler2D uImg, uLight;
-uniform vec2 uCam, uHalf; uniform float uT, uFire, uReveal, uRain, uBpm, uDay, uSeason; uniform vec3 uGrade;
-float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
-float fbm(vec2 p) { return .5 * n(p) + .25 * n(p * 2.1) + .125 * n(p * 4.3); }
-float box(vec2 p, vec4 r, float s) { return smoothstep(r.x - s, r.x + s, p.x) * smoothstep(r.z + s, r.z - s, p.x) * smoothstep(r.y - s, r.y + s, p.y) * smoothstep(r.w + s, r.w - s, p.y); }
-vec2 rot(vec2 p, vec2 c, float a) { p -= c; return c + mat2(cos(a), -sin(a), sin(a), cos(a)) * p; }
-void main() {
-  vec2 uv = uCam + (vSt - .5) * 2. * uHalf;
-  float t = uT;
-  uv = mix(uv, rot(uv, vec2(.56, -.02), .006 * sin(t * .8)), box(uv, vec4(.42, 0., .7, .17), .03));   // chandelier sways on its chain
-  uv = mix(uv, rot(uv, vec2(.814, .697), .32 * sin(t * uBpm / 60. * 3.14159)), box(uv, vec4(.802, .625, .826, .69), .004)); // metronome
-  float page = smoothstep(.85, 1., sin(t * .7)) ; uv.y += .004 * sin(uv.x * 60. + t * 6.) * page * box(uv, vec4(.84, .59, .99, .66), .01);  // a page lifts
-  uv.x += .0018 * (n(vec2(uv.y * 40. - t * 3., t)) - .5) * box(uv, vec4(.48, .3, .66, .41), .02);     // heat shimmer above the fire
-  vec4 c = texture(uImg, uv);
-  float green = clamp((c.g - max(c.r, c.b)) * 6., 0., 1.);
-  if (green > .01) { uv.x += green * .0022 * sin(t * 1.1 + uv.y * 28. + uv.x * 9.); c = texture(uImg, uv); }   // ivy and leaves stir
-  vec3 col = c.rgb;
-  vec4 L = texture(uLight, uv);                                    // r: candle glow, g: its flicker phase, b: firelight reach
-  float fl = .5 + .5 * sin(t * (9. + L.g * 7.) + L.g * 40.) * n(vec2(t * 3., L.g * 9.));
-  col *= 1. + L.r * (fl - .55) * .9;
-  float fire = box(uv, vec4(.475, .395, .66, .5), .01) * smoothstep(.45, .8, dot(c.rgb, vec3(.5, .4, .1)));
-  float f = fbm(vec2(uv.x * 34., uv.y * 22. + t * 2.6));
-  col *= 1. + fire * (f - .45) * .9 * uFire;
-  float flick = .92 + .08 * n(vec2(t * 5., 1.)) + .06 * (uFire - 1.);
-  col *= mix(1., flick, L.b);
-  // windows: stars, rain, and the sky by time of day
-  float win = (box(uv, vec4(.30, .09, .42, .34), .005) + box(uv, vec4(.735, .09, .835, .34), .005)) * smoothstep(.1, -.05, c.r - c.b) * smoothstep(.45, .2, dot(c.rgb, vec3(.33)));
-  vec2 sp = floor(uv * vec2(260., 390.)); float star = step(.993, h(sp)) * (.5 + .5 * sin(t * 2. + h(sp) * 50.));
-  col += win * star * .6 * (1. - uDay);
-  float rain = step(.965, fract(uv.y * 26. + t * 2.3 + h(vec2(floor(uv.x * 120.), 3.)) * 9.)) * step(.5, h(vec2(floor(uv.x * 120.), 7.)));
-  col += win * rain * .22 * uRain * step(uSeason, .5);
-  vec2 sn = vec2(uv.x * 90. + sin(uv.y * 30. + t) * .6, uv.y * 60. - t * 1.2); float flake = step(.985, h(floor(sn))) * smoothstep(.5, .1, length(fract(sn) - .5));
-  col += win * flake * .55 * uRain * step(.5, uSeason) * step(uSeason, 1.5);                       // winter: snow instead of rain
-  vec2 lf = vec2(uv.x * 40. - t * .35, uv.y * 30. - t * .9); float leaf = step(.992, h(floor(lf))) * smoothstep(.45, .1, length(fract(lf) - .5));
-  col = mix(col, vec3(.85, .42, .12), win * leaf * .8 * step(1.5, uSeason));                       // autumn: leaves drift past
-  vec3 sky = mix(vec3(.88, .52, .36), mix(vec3(.45, .65, .9), vec3(.86, .9, .95), clamp((uv.y - .1) * 4., 0., 1.)), smoothstep(.4, .9, uDay));
-  col = mix(col, sky * (.55 + .45 * uDay), win * uDay * .75);
-  col *= uGrade;
-  // the opening: darkness, then the firelight spreads out across the room
-  float r = distance(uv * vec2(1., 1.5), FIREPOS * vec2(1., 1.5));
-  col *= smoothstep(uReveal * 1.6, uReveal * 1.6 - .35, r) * (.4 + .6 * uReveal) + fire * (1. - uReveal) * .3;
-  col *= 1. - .35 * pow(length(vSt - .5) * 1.25, 2.4);
-  o = vec4(col, 1);
-}`.replace('FIREPOS', `vec2(${FIRE[0]}, ${FIRE[1]})`).replace('FIREPOS', `vec2(${FIRE[0]}, ${FIRE[1]})`);
-
-// Particles: each is a seed; the vertex shader works out where it is from the time, so nothing is updated on the CPU
-const PVERT = `#version 300 es
-in vec2 aSeed; uniform vec2 uCam, uHalf; uniform float uT, uFire, uSpark, uPx; out float vA; out vec3 vC;
-float h(float x) { return fract(sin(x * 91.7) * 43758.5); }
-void main() {
-  float k = aSeed.x, kind = aSeed.y; vec2 p; float a, s;
-  if (kind < .5) { float life = fract(uT * (.18 + .1 * h(k)) + h(k + 1.)); p = vec2(.565 + (h(k + 2.) - .5) * .09 + sin(uT * 1.7 + k) * .012, .47 - life * (.16 + .06 * h(k + 3.)));
-    a = (1. - life) * smoothstep(0., .1, life) * clamp(uFire, .3, 1.3); s = 3.; vC = vec3(1., .62, .22); }
-  else if (kind < 1.5) { float age = uT - uSpark; vec2 dir = vec2(h(k) - .5, -.6 - h(k + 4.)); p = vec2(.565, .45) + dir * age * .16 + vec2(0, age * age * .09);
-    a = step(0., age) * (1. - smoothstep(.2, 1.1, age)); s = 3.5; vC = vec3(1., .8, .35); }
-  else { p = vec2(h(k), .15 + .7 * h(k + 9.)) + .02 * vec2(sin(uT * .13 + k), cos(uT * .11 + k * 1.3)); a = .22 * (.5 + .5 * sin(uT * .4 + k)); s = 2.; vC = vec3(1., .9, .7); }
-  vec2 st = (p - uCam) / (2. * uHalf) + .5; gl_Position = vec4(st.x * 2. - 1., 1. - st.y * 2., 0, 1); gl_PointSize = s * uPx; vA = a;
-}`;
-const PFRAG = `#version 300 es
-precision mediump float; in float vA; in vec3 vC; out vec4 o;
-void main() { float d = length(gl_PointCoord - .5); o = vec4(vC * vA * smoothstep(.5, 0., d), 0.); }`;
-
-function glProgram(gl, vs, fs) {
-  const p = gl.createProgram();
-  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s);
-  }
-  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
-  const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); }
-  return { p, u };
-}
-function glTexture(gl, src, mip) {
-  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  if (mip) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
-  else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  return t;
-}
-// Light map, made once from the painting: every bright warm point (candles, lanterns) gets a soft glow and its own flicker phase
-function lightMap(img) {
-  const w = 128, h = 192, c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
-  const px = x.getImageData(0, 0, w, h).data, lum = i => (px[i] * .5 + px[i + 1] * .4 + px[i + 2] * .1) / 255, pts = [];
-  for (let y = 2; y < h - 2; y++) for (let xx = 2; xx < w - 2; xx++) {
-    const i = (y * w + xx) * 4, l = lum(i), u = xx / w, v = y / h;
-    if (l < .82 || px[i] < px[i + 2] + 60 || (u > .46 && u < .67 && v > .38 && v < .51)) continue;
-    let peak = true; for (let dy = -2; dy <= 2 && peak; dy++) for (let dx = -2; dx <= 2; dx++) if ((dx || dy) && lum(((y + dy) * w + xx + dx) * 4) > l) { peak = false; break; }
-    if (peak) pts.push([u, v, l]);
-  }
-  pts.sort((a, b) => b[2] - a[2]); const lights = pts.slice(0, 40);
-  const o = x.createImageData(w, h);
-  for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
-    const u = xx / w, v = y / h, j = (y * w + xx) * 4; let best = 0, phase = 0;
-    lights.forEach(([lu, lv], k) => { const g = Math.exp(-(((u - lu) / .03) ** 2 + ((v - lv) / .02) ** 2)); if (g > best) { best = g; phase = (k * 37 % 40) / 40; } });
-    const fr = Math.exp(-Math.hypot((u - FIRE[0]) * 1.4, v - FIRE[1]) * 3.2);
-    o.data[j] = best * 255; o.data[j + 1] = phase * 255; o.data[j + 2] = fr * 255; o.data[j + 3] = 255;
-  }
-  x.putImageData(o, 0, 0); scene.lights = lights.length; return c;
-}
-
-function initScene() {
-  const cv = $('scene'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: false });
-  if (!gl) return stillScene();
-  try {
-    scene.paint = glProgram(gl, VERT, FRAG); scene.parts = glProgram(gl, PVERT, PFRAG);
-    const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    scene.quad = quad;
-    const seeds = []; for (let i = 0; i < 26; i++) seeds.push(i + .5, 0); for (let i = 0; i < 24; i++) seeds.push(i + 40.5, 1); for (let i = 0; i < 46; i++) seeds.push(i + 90.5, 2);
-    scene.seeds = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, scene.seeds); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(seeds), gl.STATIC_DRAW); scene.nSeeds = seeds.length / 2;
-  } catch (err) { console.warn(err); return stillScene(); }
-  scene.gl = gl;
-  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  load('art/room.jpg').then(img => {
-    scene.img = glTexture(gl, img, true); scene.light = glTexture(gl, lightMap(img), false);
-    scene.ready = true; scene.res = img.naturalHeight; wakeScene();
-    // the 4K-wide painting (4096x6144) replaces it where the GPU and memory can hold it: sharp edge to edge on a big screen
-    if (!room.lite && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 6144 && (navigator.deviceMemory || 8) >= 6) load('art/room-4k.jpg').then(big => {
-      if (scene.gl !== gl || room.lite) return;
-      const t = glTexture(gl, big, true); gl.deleteTexture(scene.img); scene.img = t; scene.res = big.naturalHeight; wakeScene();
-    }).catch(() => {});
-  }).catch(() => stillScene());
-  if (!scene.listening) {   // once: a lost context is rebuilt from scratch
-    scene.listening = true;
-    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); scene.ready = false; });
-    cv.addEventListener('webglcontextrestored', () => { scene.gl = null; initScene(); });
-  }
-}
-function stillScene() { scene.still = true; $('scene').hidden = true; $('sceneStill').hidden = false; wakeScene(); }
-
-function frame(now) {
-  scene.raf = 0;
-  if ($('room').hidden || document.hidden) return stopAmbience();   // nothing runs, and nothing plays, while the room is out of sight
-  const dt = Math.min(.05, (now - (scene.last || now)) / 1000); scene.last = now;
-  const t = (now - scene.t0) / 1000, still = stillRoom();
-  if (scene.introT >= 0) { scene.introT += dt; scene.reveal = Math.min(1, scene.introT / 3.2); if (scene.introT > 3.8) endIntro(); }
-  if (scene.still) return;
-  const gl = scene.gl; if (!gl || !scene.ready) return wakeScene();
-  if (room.lite && scene.introT < 0 && now - (scene.drawn || 0) < 30) return wakeScene();   // lighter room: about 30 frames a second
-  scene.drawn = now;
-  const cv = $('scene'), vw = cv.clientWidth, vh = cv.clientHeight, [u, v, hw, hh] = camAt();
-  const px = Math.min(devicePixelRatio || 1, room.lite ? 1.5 : 3) * scene.scale, W = Math.round(vw * px), H = Math.round(vh * px);
-  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  gl.viewport(0, 0, W, H);
-  const month = new Date().getMonth(), season = month === 11 || month === 0 ? 1 : month === 9 || month === 10 ? 2 : 0;
-  // no flare until a string is tuned; a missing time must give 0, never NaN, or the whole painting renders black
-  const flareK = scene.flare != null && t > scene.flare ? .8 * Math.exp(-(t - scene.flare) / 1.8) : 0, fireNow = scene.fire * (1 + flareK), tod = $('room').dataset.tod, day = { morning: .7, day: 1, dusk: .45, night: 0 }[tod] ?? 0;
-  const grade = { morning: [1.04, 1, .96], day: [1.03, 1.03, 1.04], dusk: [1.06, .96, .9], night: [1, 1, 1] }[tod] || [1, 1, 1];
-  const P = scene.paint; gl.useProgram(P.p); gl.disable(gl.BLEND);
-  [[scene.img, 'uImg'], [scene.light, 'uLight']].forEach(([tex, name], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(P.u[name], i); });
-  gl.uniform2f(P.u.uCam, u, v); gl.uniform2f(P.u.uHalf, hw, hh);
-  gl.uniform1f(P.u.uT, still ? 0 : t); gl.uniform1f(P.u.uFire, fireNow); gl.uniform1f(P.u.uReveal, scene.reveal); gl.uniform1f(P.u.uRain, scene.rain); gl.uniform1f(P.u.uBpm, still ? 0 : metro.bpm); gl.uniform1f(P.u.uDay, day); gl.uniform1f(P.u.uSeason, season);
-  gl.uniform3f(P.u.uGrade, ...grade);
-  gl.bindBuffer(gl.ARRAY_BUFFER, scene.quad); const ap = gl.getAttribLocation(P.p, 'aPos'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  if (!still && !room.lite) {
-    const Q = scene.parts; gl.useProgram(Q.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    gl.uniform2f(Q.u.uCam, u, v); gl.uniform2f(Q.u.uHalf, hw, hh); gl.uniform1f(Q.u.uT, t); gl.uniform1f(Q.u.uFire, fireNow * scene.reveal); gl.uniform1f(Q.u.uSpark, scene.spark); gl.uniform1f(Q.u.uPx, px * (.5 / hh) * .5);
-    gl.bindBuffer(gl.ARRAY_BUFFER, scene.seeds); const as = gl.getAttribLocation(Q.p, 'aSeed'); gl.enableVertexAttribArray(as); gl.vertexAttribPointer(as, 2, gl.FLOAT, false, 0, 0);
-    gl.drawArrays(gl.POINTS, 0, scene.nSeeds);
-  }
-  // keep frames smooth: if the phone falls behind, draw at a lower resolution
-  scene.frames++; if (dt > .024 && !room.lite) scene.slow++; if (scene.frames === 90) { if (scene.slow > 30) { if (scene.scale > .6) scene.scale -= .2; else if (!room.lite) { room.lite = true; saveRoom(); } } scene.frames = scene.slow = 0; }   // still slow at the lowest resolution: switch to the lighter room
-  if (!still || scene.introT >= 0) wakeScene();
-}
-// The camera is fixed on the whole painting; only the opening moves it, drawing back from the hearth
-function camAt() {
-  let u = .5, v = .5, z = 1;
-  if (scene.introT >= 0) { const k = Math.min(1, scene.introT / 3.6), s = 1 - (1 - k) ** 3; u = FIRE[0] + (.5 - FIRE[0]) * s; v = FIRE[1] + (.5 - FIRE[1]) * s; z = .16 + .84 * s; }
-  return [Math.min(1 - z / 2, Math.max(z / 2, u)), Math.min(1 - z / 2, Math.max(z / 2, v)), z / 2, z / 2];
-}
-function wakeScene() { if (!scene.raf && !$('room').hidden && !document.hidden) scene.raf = requestAnimationFrame(frame); }
-
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopAmbience(); else if (!$('room').hidden) { wakeScene(); startAmbience(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopAmbience(); else if (!$('room').hidden) startAmbience(); });
 
 // Ambience: a fire that crackles and, on rainy days, rain against the windows. Made from noise, so nothing is downloaded
 const amb = { on: false };
@@ -2536,39 +2367,24 @@ function stopAmbience() {
   setTimeout(() => { amb.nodes.forEach(n => n.stop()); out.disconnect(); }, 600);
 }
 
-// The opening, first entry only: a title card over the dark room, then the fire catches and the camera draws back
-// from the hearth to the whole room. A tap skips it, and it finishes itself if anything interrupts it.
-function openIntro() {
-  $('intro').hidden = false; document.body.classList.add('introing'); scene.reveal = 0; scene.introT = -1;
-  setTimeout(() => { if (scene.introT < 0 && !$('intro').hidden) { scene.introT = 0; wakeScene(); } }, 1500);
-  $('intro').onclick = endIntro;
-  setTimeout(endIntro, 9000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) endIntro(); }, { once: true });
-}
-function endIntro() {
-  if ($('intro').hidden && scene.introT < 0) return;
-  $('intro').hidden = true; document.body.classList.remove('introing'); scene.introT = -1; scene.reveal = 1; room.intro = true; saveRoom(); wakeScene(); maybeAskGoal();
-}
 function enterRoom() {
   tab('room');
-  if (opensDoor(room, stillRoom())) openIntro();
-  else { if (!room.intro) { room.intro = true; saveRoom(); } if (room.startTuner) go('tuner'); else maybeAskGoal(); }
+  if (!room.intro) { room.intro = true; saveRoom(); }
+  if (room.startTuner) go('tuner'); else maybeAskGoal();
 }
 
 setTuning();
-initScene(); buildZones();
 $('room').addEventListener('pointerdown', () => startAmbience());   // sound may only start after a touch
+$('room').onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
 $('status').onclick = () => openSheet(goalHtml(false), 'Weekly goal');
 $('played').onclick = () => { R.addEntry(room, 'practice', inst, `Played the ${fullName(inst).toLowerCase()}.`, 'Played today'); scene.flarePending = true; saveRoom(); renderRoom(); toast('Logged. The fire is lit.'); if (room.remindAt) syncReminder(false); };
 if (room.remindAt) syncReminder(false);
-$('roomMenu').onclick = () => openSheet(menuHtml(), 'The common room');
-$('roomOptions').onclick = () => tab('settings');
 $('soundBtn').onclick = () => { room.sound = room.sound === false; saveRoom(); $('soundBtn').setAttribute('aria-pressed', room.sound); room.sound ? startAmbience() : stopAmbience(); };
 applyTheme();
 // The launcher's Tune shortcut goes straight to the tuner, whether the app was closed or already open
 async function shortcutTune() {
   if (!onboarded || !cap?.isPluginAvailable?.('Look')) return;
-  try { if ((await cap.nativePromise('Look', 'launch')).tune) { endIntro(); closeSheet(); tab('room'); go('tuner'); } } catch {}
+  try { if ((await cap.nativePromise('Look', 'launch')).tune) { closeSheet(); tab('room'); go('tuner'); } } catch {}
 }
 if (onboarded) enterRoom(); else showScreen('welcome');
 shortcutTune();

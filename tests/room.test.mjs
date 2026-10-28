@@ -155,7 +155,7 @@ function load(store = {}) {
   assert.equal(m.cleanRoom(null).sound, true, 'fire and rain sounds are on until turned off');
   assert.deepEqual([m.cleanRoom(null).goalDays, m.cleanRoom({ goalDays: 4 }).goalDays, m.cleanRoom({ goalDays: 9 }).goalDays, m.cleanRoom({ goalDays: 2.5 }).goalDays], [0, 4, 0, 0]);
   assert.deepEqual([m.cleanRoom({ remindAt: '07:30' }).remindAt, m.cleanRoom({ remindAt: '25:00' }).remindAt, m.cleanRoom({ remindAt: 7 }).remindAt], ['07:30', '', '']);
-  assert.equal(m.cleanRoom({ lite: true }).lite, true); assert.equal(m.cleanRoom({ lite: 1 }).lite, false); assert.equal(m.cleanRoom({ startTuner: true }).startTuner, true); assert.equal(m.cleanRoom({ startTuner: 'yes' }).startTuner, false); assert.equal(m.cleanRoom({ goalAsked: true }).goalAsked, true);
+  assert.equal(m.cleanRoom({ lastInst: 'Violin' }).lastInst, 'Violin'); assert.equal(m.cleanRoom({ lastInst: 7 }).lastInst, ''); assert.equal(m.cleanRoom({ lite: true }).lite, true); assert.equal(m.cleanRoom({ lite: 1 }).lite, false); assert.equal(m.cleanRoom({ startTuner: true }).startTuner, true); assert.equal(m.cleanRoom({ startTuner: 'yes' }).startTuner, false); assert.equal(m.cleanRoom({ goalAsked: true }).goalAsked, true);
   assert.equal(m.cleanRoom({ sound: false }).sound, false);
 }
 

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emberluth pixel redesign prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Pixel art is atmosphere only. Every control is a normal labelled button in readable type. */
+:root {
+  --ink: #120e0a; --wood-1: #1d150e; --wood-2: #2b1d12; --wood-3: #4a3220;
+  --panel: #1a130d; --panel-2: #241a11; --edge: #5a4326;
+  --text: #f4ead2; --muted: #cdbf9f;            /* 14.9:1 and 9.7:1 on --panel */
+  --brass: #e0bd72; --ember: #f0a94a; --moss: #2f5a45; --moss-hi: #3d7459; --tuned: #7fe0a6;
+  --font: "Jost", system-ui, sans-serif; --serif: "Cormorant Garamond", Georgia, serif;
+  --tabs: 68px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { font-size: calc(16px * var(--scale, 1)); }
+body { margin: 0; background: var(--ink); color: var(--text); font: 400 1rem/1.4 var(--font); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+#app { max-width: 480px; margin: 0 auto; min-height: 100dvh; padding-bottom: calc(var(--tabs) + 16px + env(safe-area-inset-bottom)); position: relative; }
+canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+
+/* Home header: a compact pixel room, nothing in it is tappable */
+.room { position: relative; border-bottom: 3px solid var(--edge); background: var(--wood-1); }
+.room canvas { width: 100%; height: auto; aspect-ratio: 96 / 40; }
+.room .brand { padding: 10px 16px 12px; font: 600 1.5rem/1 var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--brass); background: var(--wood-1); }
+.top { display: flex; align-items: center; gap: 12px; padding: 16px 16px 8px; }
+.top h1 { margin: 0; font: 600 1.75rem/1.1 var(--serif); }
+.top p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
+.back { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: var(--panel-2); border: 2px solid var(--edge); }
+.back svg { width: 22px; height: 22px; stroke: var(--text); fill: none; stroke-width: 2.4; }
+
+.hh { margin: 20px 16px 4px; font: 600 1.5rem/1.2 var(--serif); } .hsub { margin: 0 16px 12px; color: var(--muted); }
+.lastbtn { width: calc(100% - 32px); margin: 0 16px 12px; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 4px 14px; text-align: left; border-radius: 16px; background: var(--panel); border: 2px solid var(--brass); }
+.lastbtn span:nth-child(2) { flex: 1; } .lastbtn small { display: block; color: var(--muted); } .lastbtn b { font-weight: 500; font-size: 1.15rem; }
+.tunecard { margin: 16px; padding: 16px; border-radius: 18px; background: var(--panel); border: 2px solid var(--edge); display: grid; gap: 12px; }
+.tunecard .who { display: flex; align-items: center; gap: 14px; }
+.tunecard .who canvas { width: 64px; height: 80px; flex: none; }
+.tunecard b { display: block; font: 600 1.375rem/1.15 var(--serif); }
+.tunecard small { color: var(--muted); font-size: .95rem; }
+.cta { min-height: 60px; border-radius: 16px; font-weight: 500; font-size: 1.25rem; background: var(--moss); color: var(--text); border: 2px solid var(--brass); box-shadow: 0 4px 0 #0c1c14; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.cta:active { transform: translateY(2px); box-shadow: 0 2px 0 #0c1c14; }
+.change { min-height: 52px; border-radius: 14px; background: var(--panel-2); border: 2px solid var(--edge); font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.recent { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.recent span { color: var(--muted); font-size: .9rem; }
+.chip { min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--panel-2); border: 2px solid var(--edge); font-size: .95rem; }
+h2 { margin: 20px 16px 8px; font: 600 1.25rem/1.2 var(--serif); color: var(--brass); }
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 10px; padding: 0 16px; }   /* two columns, one when text is large */
+.tool { min-height: 76px; padding: 10px 12px; border-radius: 16px; background: var(--panel); border: 2px solid var(--edge); display: flex; align-items: center; gap: 12px; text-align: left; }
+.tool canvas { width: 36px; height: 36px; flex: none; }
+.tool b { display: block; font-weight: 500; font-size: 1.05rem; line-height: 1.2; } .tool small { display: block; color: var(--muted); font-size: .85rem; line-height: 1.25; }
+.tool.wide { grid-column: 1 / -1; }
+.link { width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+.link::after { content: "›"; font-size: 1.75rem; color: var(--brass); line-height: 1; }
+
+/* Instrument picker */
+.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .66); z-index: 20; }
+.sheet { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: min(480px, 100%); max-height: 88dvh; overflow-y: auto; z-index: 21; padding: 12px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--panel); border: 2px solid var(--edge); border-bottom: 0; }
+.sheet .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--edge); margin: 0 auto 12px; }
+.sheet h3 { margin: 0 0 4px; font: 600 1.5rem/1.15 var(--serif); } .sheet p { margin: 0 0 12px; color: var(--muted); }
+.igrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.icard { min-height: 136px; padding: 8px 4px; border-radius: 14px; background: var(--panel-2); border: 2px solid var(--edge); display: grid; justify-items: center; align-content: center; gap: 4px; font-size: .95rem; line-height: 1.2; text-align: center; }
+.icard canvas { width: 64px; height: 80px; }
+.icard[aria-pressed="true"] { border-color: var(--brass); background: #3a2b17; }
+
+/* Tuner */
+.tuner { padding: 0 16px; }
+.tuner .bar { display: flex; align-items: center; gap: 10px; padding: 16px 0 8px; }
+.pick { flex: 1; min-height: 52px; padding: 0 14px; border-radius: 14px; background: var(--panel-2); border: 2px solid var(--edge); display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
+.pick small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+.tunebar { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr; gap: 8px; } .tunebar button { min-height: 56px; padding: 6px 10px; text-align: left; border-radius: 14px; background: var(--panel-2); border: 2px solid var(--edge); display: grid; align-content: center; } .tunebar small { color: var(--muted); font-size: .8rem; } .tunebar b { font-weight: 500; }
+.dialbox { position: relative; margin: 8px auto 0; width: min(100%, 340px); }
+.dialbox svg { width: 100%; display: block; }
+.readout { text-align: center; margin-top: -8px; }
+.note { font: 500 5rem/1 var(--serif); } .note sub { font-size: 1.75rem; }
+.state { font-size: 1.25rem; font-weight: 500; margin-top: 4px; min-height: 1.6em; }
+.cents { color: var(--muted); }
+.in .state, .in .note { color: var(--tuned); }
+.strings { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 16px; }
+.str { min-height: 56px; border-radius: 14px; background: var(--panel-2); border: 2px solid var(--edge); font-weight: 500; font-size: 1.1rem; }
+.str[aria-pressed="true"] { background: var(--brass); color: #17110a; border-color: var(--brass); }
+.demo { margin-top: 14px; display: flex; gap: 8px; align-items: center; justify-content: center; color: var(--muted); font-size: .9rem; }
+.demo .chip { min-height: 44px; }
+
+/* Lists and cards on inner screens */
+.list { padding: 0 16px; display: grid; gap: 10px; }
+.card { padding: 14px 16px; border-radius: 16px; background: var(--panel); border: 2px solid var(--edge); }
+.card b { font-weight: 500; font-size: 1.05rem; } .card small, .card p { color: var(--muted); font-size: .95rem; margin: 2px 0 0; display: block; }
+.card .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.timer { font: 500 2.25rem/1 var(--serif); }
+.btn { min-height: 48px; padding: 0 18px; border-radius: 14px; background: var(--moss); border: 2px solid var(--brass); font-weight: 500; }
+.btn.alt { background: var(--panel-2); border-color: var(--edge); }
+.seg { display: grid; grid-auto-flow: column; gap: 8px; padding: 0 16px 12px; }
+.seg button { min-height: 48px; border-radius: 12px; background: var(--panel-2); border: 2px solid var(--edge); font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--brass); color: #17110a; border-color: var(--brass); }
+details.card summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-weight: 500; cursor: pointer; list-style: none; }
+details.card summary::after { content: "+"; font-size: 1.5rem; color: var(--brass); } details[open] summary::after { content: "–"; }
+details.card ul { margin: 6px 0 0; padding-left: 20px; color: var(--muted); }
+.sw { width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
+.switch { flex: none; width: 52px; height: 30px; border-radius: 16px; background: #3b2f21; border: 2px solid var(--edge); position: relative; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform .15s; }
+[aria-checked="true"] .switch { background: var(--moss-hi); border-color: var(--brass); } [aria-checked="true"] .switch::after { transform: translateX(22px); background: #fff; }
+
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; height: calc(var(--tabs) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--wood-1); border-top: 3px solid var(--edge); }
+nav.tabs div { max-width: 480px; margin: 0 auto; height: var(--tabs); display: grid; grid-template-columns: repeat(5, 1fr); }
+nav.tabs button { display: grid; justify-items: center; align-content: center; gap: 2px; color: var(--muted); font-size: .8rem; min-height: 56px; }
+nav.tabs canvas { width: 28px; height: 28px; opacity: .8; }
+nav.tabs button[aria-current="page"] { color: var(--brass); } nav.tabs button[aria-current="page"] canvas { opacity: 1; }
+@media (prefers-reduced-motion: reduce), (hover: none) and (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+body.rm * { animation: none !important; transition: none !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---------- pixel engine: tiny hand-built sprites, drawn from small grids and shapes ----------
+const P = { k: '#120e0a', a: '#2b1d12', b: '#4a3220', c: '#6d4a2b', d: '#8f6a3e', e: '#e0bd72', f: '#f4ead2', o: '#f0a94a', y: '#f7d27a', w: '#fff1c4',
+  g: '#2f5a45', G: '#4f8a6a', n: '#26364a', N: '#3f5f86', s: '#7aa6d4', r: '#7a2e2a', R: '#b04a3a', m: '#8a8f93', M: '#5d6266' };
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+const px = (x, c, X, Y, w = 1, h = 1) => { x.fillStyle = P[c] || c; x.fillRect(X, Y, w, h); };
+function grid(rows, x0 = 0, y0 = 0, x) { rows.forEach((r, y) => [...r].forEach((ch, i) => { if (ch !== '.') px(x, ch, x0 + i, y0 + y); })); }
+
+// Instruments, drawn from shapes: body kind, size, colour. Original, not copied from anywhere.
+const INST = {
+  'Guitar': { k: 'guitar', cx: 12, by: 17, rx: 7, ry: 6, col: 'D6892F', neck: 11, strings: 6 },
+  '12-string guitar': { k: 'guitar', cx: 12, by: 17, rx: 7, ry: 6, col: 'C27A2A', neck: 11, strings: 12 },
+  'Baritone': { k: 'guitar', cx: 12, by: 18, rx: 7, ry: 6, col: '8A4F2A', neck: 12, strings: 6 },
+  'Bass': { k: 'guitar', cx: 12, by: 18, rx: 6, ry: 5, col: 'A33C2B', neck: 13, strings: 4 },
+  'Double bass': { k: 'violin', cx: 12, by: 17, rx: 8, ry: 8, col: '6E3A1A', neck: 9, strings: 4 },
+  'Ukulele': { k: 'guitar', cx: 12, by: 19, rx: 5, ry: 4, col: 'E2B25E', neck: 7, strings: 4 },
+  'Violin': { k: 'violin', cx: 12, by: 17, rx: 6, ry: 6, col: 'B2561F', neck: 9, strings: 4 },
+  'Viola': { k: 'violin', cx: 12, by: 17, rx: 7, ry: 6, col: '974A1A', neck: 9, strings: 4 },
+  'Cello': { k: 'violin', cx: 12, by: 17, rx: 8, ry: 7, col: '803D14', neck: 10, strings: 4 },
+  'Banjo': { k: 'round', cx: 12, by: 18, rx: 6, ry: 6, col: 'E8DDC0', neck: 12, strings: 5 },
+  'Tenor banjo': { k: 'round', cx: 12, by: 18, rx: 5, ry: 5, col: 'E8DDC0', neck: 12, strings: 4 },
+  'Mandolin': { k: 'mando', cx: 12, by: 18, rx: 6, ry: 6, col: 'C07A2C', neck: 9, strings: 8 },
+};
+function drawInst(canvas, name) {
+  const b0 = INST[name], F = 1.4, o = { ...b0, cx: 16, by: Math.round(b0.by * F) - 1, rx: b0.rx * F, ry: b0.ry * F, neck: Math.round(b0.neck * F) }, W = 32, H = 40; canvas.width = W; canvas.height = H; const x = canvas.getContext('2d'); x.clearRect(0, 0, W, H);
+  const inb = (X, Y) => {
+    const dx = (X - o.cx), dy = (Y - o.by);
+    if (o.k === 'guitar') { const up = ((dx / (o.rx * .78)) ** 2 + ((Y - (o.by - o.ry * .95)) / (o.ry * .8)) ** 2) <= 1, lo = ((dx / o.rx) ** 2 + ((Y - (o.by + o.ry * .25)) / (o.ry * 1.05)) ** 2) <= 1; return up || lo; }
+    if (o.k === 'violin') { const e = ((dx / o.rx) ** 2 + (dy / (o.ry * 1.35)) ** 2) <= 1, waist = Math.abs(dx) > o.rx * .62 && Math.abs(dy) < o.ry * .32; return e && !waist; }
+    if (o.k === 'round') return (dx / o.rx) ** 2 + (dy / o.ry) ** 2 <= 1;
+    return ((dx / o.rx) ** 2 + ((Y - o.by - (X < o.cx ? 0 : 0)) / (o.ry * 1.15)) ** 2) <= 1 && Y > o.by - o.ry * 1.1 - Math.abs(dx) * .3;
+  };
+  const inside = (X, Y) => X >= 0 && Y >= 0 && X < W && Y < H && inb(X, Y);
+  // neck and head
+  const nTop = o.by - o.ry * (o.k === 'guitar' ? 1.6 : 1.3) - o.neck + 2;
+  px(x, 'a', o.cx - 1, Math.max(3, nTop), 3, o.by - Math.max(3, nTop)); px(x, 'k', o.cx - 2, Math.max(3, nTop), 1, o.by - Math.max(3, nTop)); px(x, 'k', o.cx + 2, Math.max(3, nTop), 1, o.by - Math.max(3, nTop));
+  px(x, 'k', o.cx - 2, Math.max(1, nTop - 3), 5, 4); px(x, 'b', o.cx - 1, Math.max(1, nTop - 2), 3, 3);
+  px(x, 'e', o.cx - 3, Math.max(1, nTop - 2), 1, 1); px(x, 'e', o.cx + 3, Math.max(1, nTop - 2), 1, 1); px(x, 'e', o.cx - 3, Math.max(1, nTop), 1, 1); px(x, 'e', o.cx + 3, Math.max(1, nTop), 1, 1);
+  // body: outline, fill, light edge
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if (inside(X, Y)) {
+    const edge = !inside(X - 1, Y) || !inside(X + 1, Y) || !inside(X, Y - 1) || !inside(X, Y + 1);
+    x.fillStyle = edge ? '#120e0a' : (!inside(X - 2, Y) || !inside(X, Y - 2) ? lighten(o.col) : '#' + o.col); x.fillRect(X, Y, 1, 1);
+  }
+  if (o.k === 'round') { for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if (inside(X, Y) && inside(X - 1, Y) && inside(X + 1, Y) && inside(X, Y - 1) && inside(X, Y + 1) && ((X + Y) % 5 === 0)) px(x, '#fffaf0', X, Y); }
+  else if (o.k === 'guitar' || o.k === 'mando') { px(x, 'k', o.cx - 1, o.by - 1, 3, 3); px(x, 'a', o.cx, o.by, 1, 1); }
+  else { px(x, 'k', o.cx - 2, o.by - 2, 1, 4); px(x, 'k', o.cx + 2, o.by - 2, 1, 4); }
+  px(x, 'f', o.cx, Math.max(3, nTop), 1, o.by - Math.max(3, nTop) + 2);   // strings
+  px(x, 'a', o.cx - 2, o.by + o.ry + 1, 5, 1);                              // bridge shadow
+}
+const lighten = h => '#' + [0, 2, 4].map(i => Math.min(255, parseInt(h.substr(i, 2), 16) + 46).toString(16).padStart(2, '0')).join('');
+
+// Tool and tab icons: 12x12 grids
+const ICONS = {
+  metronome: ['....kkkk....', '...kddddk...', '..kdddddk...', '..kddoddk...', '.kdddoddk...', '.kddodddk...', '.kdodddddk..', '.kdoddddk...', 'kdddddddk...', 'kddddddddk..', 'kkkkkkkkkkk.', '............'],
+  pipe: ['............', '..kkkkkkkk..', '.kddddddddk.', '.kdkdkdkdkk.', '.kddddddddk.', '..kkkkkkkk..', '............', '.e.e.e.e.e..', '............', '............', '............', '............'],
+  chords: ['kkkkkkkkkkk.', 'kddkddkddkk.', 'kkkkkkkkkkk.', 'kdokddkddkk.', 'kkkkkkkkkkk.', 'kddkdokddkk.', 'kkkkkkkkkkk.', 'kddkddkdokk.', 'kkkkkkkkkkk.', '............', '............', '............'],
+  scales: ['............', '.........e..', '........ee..', '.......eee..', '.....e.eee..', '....ee.eee..', '...eee.eee..', '.e.eee.eee..', 'eeeeeeeeee..', 'kkkkkkkkkk..', '............', '............'],
+  timer: ['.kkkkkkkkk..', '.kfffffffk..', '..kfoooofk..', '...kfooo k..', '....kfok....', '.....ko.....', '....kooo k..', '...koooook..', '..kooooook..', '.kkkkkkkkkk.', '............', '............'],
+  log: ['.kkkkkkkkk..', 'kddddddddk..', 'kdfffffddk..', 'kdddddddddk.', 'kdfffffddk..', 'kdddddddddk.', 'kdfffffddk..', 'kdddddddddk.', 'kkkkkkkkkkk.', '............', '............', '............'],
+  care: ['.....kk.....', '....kffk....', '...kffffk...', '..kffffffk..', '..kfffffok..', '..kffffoook.', '..kfffoook..', '...kkkkkk...', '............', '............', '............', '............'],
+  home: ['.....kk.....', '....kddk....', '...kddddk...', '..kddddddk..', '.kddkkkkddk.', '.kddkooddk..', '.kddkooddk..', '.kkkkkkkkkk.', '............', '............', '............', '............'],
+  gear: ['....kkkk....', '.kk.kddk.kk.', '.kddkddkddk.', '..kdkkkkdk..', 'kkdkdddkdkk.', 'kddkdoodkddk', 'kkdkdddkdkk.', '..kdkkkkdk..', '.kddkddkddk.', '.kk.kddk.kk.', '....kkkk....', '............'],
+};
+function icon(name, size = 12, col) {
+  const [c, x] = cv(size, size); const rows = ICONS[name].map(r => r.replace(/ /g, '.').padEnd(12, '.'));
+  rows.forEach((r, y) => [...r].forEach((ch, i) => { if (ch !== '.') { px(x, ch === 'd' ? (col || 'e') : ch === 'f' ? 'f' : ch, i, y); } })); return c;
+}
+
+// The room: warm window, hearth, shelf, rug and a small ember sprite. 96x40 pixels, two flame frames.
+function drawRoom(c, frame = 0) {
+  const x = c.getContext('2d'); x.clearRect(0, 0, 96, 40);
+  px(x, 'a', 0, 0, 96, 40);
+  for (let i = 0; i < 96; i += 8) px(x, 'k', i, 0, 1, 26);                     // wall boards
+  px(x, 'b', 0, 0, 96, 3); px(x, 'k', 0, 3, 96, 1);                              // beam
+  for (let i = 6; i < 96; i += 24) { px(x, 'b', i, 3, 3, 4); px(x, 'k', i + 3, 3, 1, 4); }
+  px(x, 'b', 0, 26, 96, 14); for (let y = 28; y < 40; y += 4) px(x, 'a', 0, y, 96, 1); // floor
+  for (let i = 0; i < 96; i += 12) px(x, 'a', i + (i / 12 % 2) * 6, 26, 1, 14);
+  // window with night sky and a warm sill glow
+  px(x, 'k', 6, 6, 22, 19); px(x, 'c', 7, 7, 20, 17); px(x, 'n', 8, 8, 8, 15); px(x, 'n', 18, 8, 8, 15);
+  for (let y = 8; y < 23; y++) { const t = y < 13 ? 'N' : 'n'; px(x, t, 8, y, 8, 1); px(x, t, 18, y, 8, 1); }
+  [[10, 10], [13, 14], [21, 11], [24, 16], [11, 19]].forEach(([a, b]) => px(x, 'f', a, b)); px(x, 's', 22, 9, 2, 2);
+  px(x, 'd', 6, 25, 22, 2); px(x, 'k', 6, 27, 22, 1);
+  // warm light on the floor first, so the hearth and rug sit on top of it
+  for (let y = 27; y < 40; y++) for (let i = 20; i < 78; i++) if ((i + y) % 2 === 0 && Math.abs(i - 49) < 24 - (y - 27) * 1.4) px(x, 'c', i, y);
+  // hearth
+  px(x, 'k', 36, 9, 26, 29); px(x, 'm', 37, 10, 24, 27); for (let y = 10; y < 37; y += 4) for (let i = 37; i < 61; i += 6) px(x, 'M', i + ((y / 4) % 2) * 3, y, 3, 1);
+  px(x, 'k', 33, 8, 32, 3); px(x, 'c', 34, 9, 30, 2);                           // mantel
+  px(x, 'k', 41, 20, 16, 17); px(x, 'k', 42, 19, 14, 1);                        // firebox
+  const f = frame % 2;
+  px(x, 'r', 44, 33, 10, 3); px(x, 'o', 43, 31, 12, 3); px(x, 'o', 46, 27 + f, 6, 5); px(x, 'y', 47, 25 + f, 4, 6); px(x, 'w', 48, 27 + f, 2, 4); px(x, 'o', 45 + f, 24, 2, 3); px(x, 'y', 51 - f, 23, 2, 3);
+  px(x, 'o', 45, 21, 1, 1); px(x, 'y', 53 - f, 21, 1, 1);
+  // ember: a tiny flame sprite sitting on the mantel
+  grid(['..o..', '.oyo.', 'oyfyo', 'oykyo', '.ooo.'], 47, 3, x); px(x, 'k', 48, 6); px(x, 'k', 50, 6);
+  // shelf with books on the right, and a hanging guitar
+  px(x, 'k', 68, 8, 24, 2); px(x, 'c', 68, 9, 24, 1); [[69, 'R', 5], [74, 'G', 4], [78, 'e', 4], [82, 'N', 5], [87, 'r', 4]].forEach(([a, col, h]) => { px(x, 'k', a, 8 - h, 4, h); px(x, col, a + 1, 8 - h + 1, 2, h - 1); });
+  px(x, 'k', 68, 19, 24, 2); px(x, 'c', 68, 20, 24, 1); px(x, 'e', 71, 14, 3, 5); px(x, 'k', 70, 14, 1, 5); px(x, 'f', 76, 16, 5, 3); px(x, 'k', 76, 15, 5, 1); px(x, 'k', 76, 19, 5, 1); px(x, 'y', 84, 13, 4, 6); px(x, 'k', 84, 12, 4, 1);
+  // rug and warm light spill (dithered)
+  px(x, 'r', 34, 33, 30, 6); px(x, 'R', 35, 34, 28, 4); for (let i = 36; i < 62; i += 3) px(x, 'e', i, 36, 1, 1); px(x, 'k', 34, 39, 30, 1);
+}
+const ROOMPAL = null;
+
+// ---------- app ----------
+const q = new URLSearchParams(location.search);
+const state = { screen: q.get('s') || 'home', inst: q.get('i') || 'Guitar', last: q.get('last') || '', sheet: q.get('sheet') === '1', tune: 'sharp', string: 0, timer: 0, running: false, tab: 'strings', tgl: { sound: true, chime: true, haptic: true, startTuner: false, rm: q.get('rm') === '1' }, recent: ['Guitar', 'Ukulele', 'Violin'] };
+document.documentElement.style.setProperty('--scale', q.get('scale') || 1);
+if (state.tgl.rm) document.body.classList.add('rm');
+const reduced = () => state.tgl.rm || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const app = document.getElementById('app');
+const TUN = { 'Guitar': ['E', 'A', 'D', 'G', 'B', 'E'], '12-string guitar': ['E', 'A', 'D', 'G', 'B', 'E'], 'Baritone': ['B', 'E', 'A', 'D', 'F#', 'B'], 'Bass': ['E', 'A', 'D', 'G'], 'Double bass': ['E', 'A', 'D', 'G'], 'Ukulele': ['G', 'C', 'E', 'A'], 'Violin': ['G', 'D', 'A', 'E'], 'Viola': ['C', 'G', 'D', 'A'], 'Cello': ['C', 'G', 'D', 'A'], 'Banjo': ['G', 'D', 'G', 'B', 'D'], 'Tenor banjo': ['C', 'G', 'D', 'A'], 'Mandolin': ['G', 'D', 'A', 'E'] };
+const NAMES = Object.keys(INST), arrow = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+
+function head(title, sub, back) { return `<div class="top">${back ? `<button class="back" data-go="${back}" aria-label="Back">${arrow}</button>` : ''}<div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div></div>`; }
+function render() {
+  const s = state.screen;
+  let h = '';
+  if (s === 'home') h = `<div class="room"><canvas id="room" width="96" height="40" aria-hidden="true"></canvas><div class="brand">Emberluth</div></div>
+    <h2 class="hh">Choose your instrument</h2><p class="hsub">Tap the one in your hands. You go straight to its tuner.</p>
+    ${state.last ? `<button class="lastbtn" data-pick="${state.last}"><canvas data-inst-art="${state.last}" style="width:32px;height:40px"></canvas><span><small>Last used</small><b>Tune ${state.last}</b></span><span aria-hidden="true">›</span></button>` : ''}
+    <div class="igrid" style="padding:0 16px">${NAMES.map(n => `<button class="icard" data-pick="${n}"><canvas data-inst-art="${n}"></canvas>${n}</button>`).join('')}</div>
+    <h2>Practice tools</h2>
+    <div class="tools">
+      ${tool('metronome', 'Metronome', '30–240 BPM', 'practice')}${tool('pipe', 'Pitch pipe', 'Hear each open string', 'practice')}
+      ${tool('chords', 'Chord library', '156 guitar chords', 'practice')}${tool('scales', 'Scales', 'On your instrument’s neck', 'practice')}
+      <button class="tool wide" data-go="practice">${'<canvas data-i="timer"></canvas>'}<span><b>Practice timer</b><small>Time a session and add it to your log</small></span></button>
+    </div>`;
+  if (s === 'tuner') h = tunerHtml();
+  if (s === 'practice') h = head('Practice tools', 'Everything for a session', 'home') + `<div class="list">
+    <div class="card"><div class="row"><div><b>Practice timer</b><small>Sessions go to your practice log</small></div><div class="timer" id="tm">${fmt(state.timer)}</div></div><div class="row" style="margin-top:12px"><button class="btn" data-act="timer" style="flex:1">${state.running ? 'Stop and log' : 'Start session'}</button></div></div>
+    ${row('metronome', 'Metronome', '30–240 BPM, 2/4 to 6/8')}${row('pipe', 'Pitch pipe', 'Hear each open string')}${row('chords', 'Chord library', '156 guitar chords, with diagrams')}${row('scales', 'Scales', 'Eleven scales and arpeggios on the neck')}</div>`;
+  if (s === 'log') h = head('Practice log', 'Sessions, goals and notes') + `<div class="seg" role="tablist"><button aria-pressed="true">All</button><button aria-pressed="false">Sessions</button><button aria-pressed="false">Goals</button><button aria-pressed="false">Notes</button></div>
+    <div class="list"><button class="btn" style="min-height:56px">New entry</button>
+    <div class="card"><div class="row"><b>Practice session</b><small style="margin:0">Today</small></div><small>Guitar · 25 minutes</small></div>
+    <div class="card"><div class="row"><b>Clean barre chords</b><small style="margin:0">Today</small></div><small>Goal · F major at 70 BPM</small><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn alt">Mark achieved</button></div></div>
+    <div class="card"><div class="row"><b>String change</b><small style="margin:0">12 Oct</small></div><small>Guitar · Elixir 12s</small></div></div>`;
+  if (s === 'care') h = head('Instrument care', state.inst) + `<div class="seg"><button data-tab="guide" aria-pressed="${state.tab === 'guide'}">Guide</button><button data-tab="strings" aria-pressed="${state.tab === 'strings'}">Strings</button><button data-tab="notes" aria-pressed="${state.tab === 'notes'}">Notes</button></div><div class="list">${state.tab === 'guide' ? `
+    <details class="card" open><summary>Cleaning</summary><ul><li>Wipe the strings and neck with a dry cloth after playing.</li><li>Never use household polish on the finish.</li></ul></details>
+    <details class="card"><summary>String care</summary><ul><li>Change strings when they sound dull or will not hold pitch.</li></ul></details>
+    <details class="card"><summary>Humidity and storage</summary><ul><li>Keep the case closed in dry weather, away from heaters.</li></ul></details>
+    <details class="card"><summary>When to see a technician</summary><ul><li>Buzzing that a new set of strings does not fix.</li></ul></details>` : state.tab === 'strings' ? `
+    <div class="card"><b>Last changed 12 Oct</b><small>Elixir 12s · 16 days ago</small></div><button class="btn" style="min-height:56px">Log a string change</button><div class="card"><b>5 Aug</b><small>D’Addario EJ16</small></div>` : `<div class="card"><b>Notes</b><small>Saved on this phone. Nothing leaves it.</small></div>`}</div>`;
+  if (s === 'settings') h = head('Settings', 'Tuner, practice and data') + `<div class="list">
+    ${sw('chime', 'In-tune chime', 'A soft bell when a string locks in')}${sw('haptic', 'Haptic feedback', 'A tap when a string locks in')}${sw('sound', 'Room sounds', 'Fire and rain in the room')}
+    ${lnk('Weekly goal', '4 days a week')}${lnk('Daily reminder', 'Off')}${sw('startTuner', 'Start on the tuner', 'Open the tuner when the app starts')}
+    ${sw('rm', 'Reduce motion', 'Stops every animation in the app, whatever your phone says')}${lnk('Back up and restore', 'Save a backup file you keep')}${lnk('About Emberluth', 'Version, privacy, feedback')}</div>`;
+  const nav = [['home', 'Home', 'home'], ['practice', 'Practice', 'timer'], ['log', 'Log', 'log'], ['care', 'Care', 'care'], ['settings', 'Settings', 'gear']];
+  app.innerHTML = h + (state.sheet ? sheetHtml() : '') + `<nav class="tabs" aria-label="Main"><div>${nav.map(([id, l, ic]) => `<button data-go="${id}" aria-current="${state.screen === id || (state.screen === 'tuner' && id === 'home') ? 'page' : 'false'}"><canvas data-i="${ic}"></canvas>${l}</button>`).join('')}</div></nav>`;
+  paint();
+}
+const lnk = (t, s) => `<button class="card link"><span><b>${t}</b><small>${s}</small></span></button>`;
+const tool = (ic, t, s, go) => `<button class="tool" data-go="${go}"><canvas data-i="${ic}"></canvas><span><b>${t}</b><small>${s}</small></span></button>`;
+const row = (ic, t, s) => `<button class="card" style="text-align:left;display:flex;align-items:center;gap:14px;min-height:72px"><canvas data-i="${ic}" style="width:36px;height:36px"></canvas><span><b>${t}</b><small>${s}</small></span></button>`;
+const sw = (k, t, s) => `<button class="card sw" role="switch" aria-checked="${state.tgl[k]}" data-sw="${k}"><span><b>${t}</b><small>${s}</small></span><span class="switch"></span></button>`;
+const fmt = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+function sheetHtml() { return `<div class="scrim" data-sheet="0"></div><div class="sheet" role="dialog" aria-label="Choose an instrument"><div class="grab"></div><h3>Choose an instrument</h3><p>Tap one to tune it.</p><div class="igrid">${NAMES.map(n => `<button class="icard" data-pick="${n}" aria-pressed="${n === state.inst}"><canvas data-inst-art="${n}"></canvas>${n}</button>`).join('')}</div></div>`; }
+function tunerHtml() {
+  const t = state.tune, cents = t === 'in' ? 0 : t === 'flat' ? -18 : 14, ang = cents * 1.5, tuned = t === 'in', S = TUN[state.inst];
+  const ticks = Array.from({ length: 21 }, (_, i) => { const a = (i - 10) * 6 * Math.PI / 180, L = i % 5 === 0 ? 16 : 9, r1 = 128, r2 = r1 - L; return `<line x1="${150 + Math.sin(a) * r1}" y1="${150 - Math.cos(a) * r1}" x2="${150 + Math.sin(a) * r2}" y2="${150 - Math.cos(a) * r2}" stroke="${i === 10 ? '#e0bd72' : '#cdbf9f'}" stroke-width="${i % 5 === 0 ? 3 : 2}"/>`; }).join('');
+  return `<div class="tuner ${tuned ? 'in' : ''}"><div class="bar"><button class="back" data-go="home" aria-label="Back to home">${arrow}</button><button class="pick" data-sheet="1" aria-label="Instrument: ${state.inst}. Change"><span>${state.inst}<small>Standard</small></span><span aria-hidden="true">▾</span></button></div>
+    <div class="tunebar"><button data-sheet="1"><small>Instrument</small><b>${state.inst} ▾</b></button><button><small>Tuning</small><b>Standard ▾</b></button><button><small>Reference</small><b>A4 440 Hz</b></button></div>
+    <div class="dialbox"><svg viewBox="0 0 300 175" role="img" aria-label="Tuning dial, ${tuned ? 'in tune' : Math.abs(cents) + ' cents ' + (cents < 0 ? 'flat' : 'sharp')}"><path d="M22 150 A128 128 0 0 1 278 150" fill="none" stroke="${tuned ? '#7fe0a6' : '#5a4326'}" stroke-width="${tuned ? 8 : 4}" ${tuned ? 'style="filter:drop-shadow(0 0 6px #7fe0a6)"' : ''}/>${ticks}
+      <g style="transform-origin:150px 150px;transform:rotate(${ang}deg);${reduced() ? '' : 'transition:transform .35s ease-out'}"><line x1="150" y1="150" x2="150" y2="40" stroke="${tuned ? '#7fe0a6' : '#f4ead2'}" stroke-width="4" stroke-linecap="square"/></g><circle cx="150" cy="150" r="9" fill="${tuned ? '#7fe0a6' : '#f4ead2'}"/>
+      <text x="20" y="172" fill="#cdbf9f" font-size="15" font-family="Jost">Flat</text><text x="280" y="172" fill="#cdbf9f" font-size="15" text-anchor="end" font-family="Jost">Sharp</text></svg></div>
+    <div class="readout"><div class="note">${S[state.string]}<sub>${state.inst === 'Guitar' ? [2, 2, 3, 3, 3, 4][state.string] : 3}</sub></div><div class="state">${tuned ? 'In tune!' : cents < 0 ? 'A little flat, tighten' : 'A little sharp, loosen'}</div><div class="cents">${tuned ? '0 cents' : Math.abs(cents) + ' cents ' + (cents < 0 ? 'flat' : 'sharp')}</div></div>
+    <div class="strings" style="grid-template-columns:repeat(${S.length},1fr)" role="group" aria-label="Strings">${S.map((n, i) => `<button class="str" data-str="${i}" aria-pressed="${i === state.string}" aria-label="String ${i + 1}, ${n}">${n}</button>`).join('')}</div>
+    <div class="demo"><span>Prototype:</span><button class="chip" data-tune="flat">Flat</button><button class="chip" data-tune="in">In tune</button><button class="chip" data-tune="sharp">Sharp</button></div></div>`;
+}
+function paint() {
+  const r = document.getElementById('room'); if (r) drawRoom(r, 0);
+  const cur = document.getElementById('cur'); if (cur) { drawInst(cur, state.inst); }
+  document.querySelectorAll('canvas[data-i]').forEach(c => { const n = c.dataset.i; const d = icon(n, 12); c.width = 12; c.height = 12; c.getContext('2d').drawImage(d, 0, 0); });
+  document.querySelectorAll('canvas[data-inst-art]').forEach(c => drawInst(c, c.dataset.instArt));
+}
+let ti = 0; setInterval(() => { if (reduced()) return; const r = document.getElementById('room'); if (r) drawRoom(r, ti++); }, 600);
+setInterval(() => { if (state.running) { state.timer++; const t = document.getElementById('tm'); if (t) t.textContent = fmt(state.timer); } }, 1000);
+app.addEventListener('click', e => {
+  const t = e.target.closest('button, .scrim'); if (!t) return; const d = t.dataset;
+  if (d.go) { state.screen = d.go; state.sheet = false; }
+  else if (d.sheet) state.sheet = d.sheet === '1';
+  else if (d.pick) { state.inst = d.pick; state.last = d.pick; state.recent = [d.pick, ...state.recent.filter(n => n !== d.pick)]; state.string = 0; state.sheet = false; state.screen = 'tuner'; }
+  else if (d.inst) { state.inst = d.inst; state.screen = 'tuner'; state.string = 0; }
+  else if (d.str) state.string = +d.str; else if (d.tune) state.tune = d.tune; else if (d.tab) state.tab = d.tab;
+  else if (d.sw) { state.tgl[d.sw] = !state.tgl[d.sw]; if (d.sw === 'rm') document.body.classList.toggle('rm', state.tgl.rm); }
+  else if (d.act === 'timer') { state.running = !state.running; if (!state.running) state.timer = 0; }
+  else return;
+  render(); scrollTo(0, 0);
+});
+render();
+</script>
+</body>
+</html>
