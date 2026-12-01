@@ -1,11 +1,12 @@
 {
-  "name": "tunerrific",
-  "version": "1.0.0",
+  "name": "stringhues",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "sync": "mkdir -p www && cp tuner.html www/index.html && rm -rf www/art && cp -R art www/art && npx cap sync",
     "apk": "npm run sync && cd android && ./gradlew assembleDebug",
-    "test": "node tests/pitch.test.mjs && node tests/phone.test.mjs && node tests/chords.test.mjs && node tests/lifecycle.test.mjs && node tests/room.test.mjs"
+    "test": "node tests/pitch.test.mjs && node tests/phone.test.mjs && node tests/chords.test.mjs && node tests/lifecycle.test.mjs && node tests/room.test.mjs && node tests/intonation.test.mjs",
+    "e2e": "cp tuner.html www/index.html && node tests/e2e/run.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
@@ -14,7 +15,6 @@
     "@capacitor/ios": "^8.5.3"
   },
   "devDependencies": {
-    "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.5.3"
   }
 }

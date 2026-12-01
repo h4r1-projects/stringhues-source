@@ -27,15 +27,17 @@ const el = (o = {}) => ({ hidden: false, textContent: '', classList: { add() {},
 
 // Leaving the app releases the audio output once the fades end, unless you come straight back
 {
+  let flushed = 0;
   const run = async comeBack => { let suspended = 0, handler;
     const document = { hidden: true, addEventListener: (_, fn) => { handler = fn; } }, ctx = { suspend: () => { suspended++; } };
-    new Function('document', 'ctx', '$', 'stopMic', 'metroStop', 'pipeStop', 'startMic', 'pipeHtml', 'micInSettings',
-      grab(/document\.addEventListener\('visibilitychange'[\s\S]*?\n\}\);\n/))(document, ctx, () => el(), () => {}, () => {}, () => {}, () => {}, () => '', false);
+    new Function('document', 'ctx', '$', 'stopMic', 'metroStop', 'pipeStop', 'startMic', 'pipeHtml', 'micInSettings', 'flushNotes',
+      grab(/document\.addEventListener\('visibilitychange'[\s\S]*?\n\}\);\n/))(document, ctx, () => el(), () => {}, () => {}, () => {}, () => {}, () => '', false, () => flushed++);
     handler();
     if (comeBack) { await new Promise(r => setTimeout(r, 100)); document.hidden = false; handler(); }
     await new Promise(r => setTimeout(r, 500));
     return suspended; };
   assert.equal(await run(false), 1, 'the audio output stays open after leaving the app');
   assert.equal(await run(true), 0, 'audio suspended although the app came straight back');
+  assert.equal(flushed, 2, 'a care note waiting to save was not saved when the app went to the background');
 }
 console.log('mic refusal and background tests pass');

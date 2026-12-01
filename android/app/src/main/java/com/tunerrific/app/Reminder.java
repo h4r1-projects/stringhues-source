@@ -51,14 +51,18 @@ public class Reminder {
             if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Daily reminder", NotificationManager.IMPORTANCE_DEFAULT));
             Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
             PendingIntent tap = PendingIntent.getActivity(c, 2, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            NotificationManagerCompat.from(c).notify(1, new NotificationCompat.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_stat_ember)
-                .setContentTitle("The fire is low").setContentText("A few minutes of playing will bring it back.").setContentIntent(tap).setAutoCancel(true).build());
+            NotificationManagerCompat.from(c).notify(1, new NotificationCompat.Builder(c, CHANNEL).setSmallIcon(R.drawable.ic_stat_bands)
+                .setContentTitle("Time to play").setContentText("A few minutes today keeps your week on track.").setContentIntent(tap).setAutoCancel(true).build());
         }
     }
 
     // Alarms are forgotten when the phone restarts or the app is updated
     public static class Boot extends BroadcastReceiver {
         @Override
-        public void onReceive(Context c, Intent i) { schedule(c); }
+        public void onReceive(Context c, Intent i) {
+            // exported for the system's broadcasts only: anything else sent to it is ignored
+            String a = i == null ? null : i.getAction();
+            if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) schedule(c);
+        }
     }
 }

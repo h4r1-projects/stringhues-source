@@ -41,7 +41,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private static boolean askedToTune(Intent intent) {
-        if (intent == null || !"com.emberluth.app.TUNE".equals(intent.getAction())) return false;
+        if (intent == null || !"com.stringhues.app.TUNE".equals(intent.getAction())) return false;
         tuneRequested = true;
         return true;
     }
@@ -86,7 +86,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     // Older WebViews sit inset from the status and navigation bars; paint that strip in the theme's background
-    // (Midnight Signal dark or light) instead of the default white. Theme changes arrive here, not as a restart.
+    // (the enclosure colour, dark or light) instead of the default white. Theme changes arrive here, not as a restart.
     @Override
     public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
@@ -114,7 +114,7 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    // The page's theme: the Common Room is always dark, whatever the phone's setting; null until the page says
+    // The page's theme (it follows the phone's light or dark setting); null until the page says
     static Boolean pageDark = null;
 
     // Lets the page tell Android whether it is dark, so the status and navigation bars match it
@@ -162,7 +162,7 @@ public class MainActivity extends BridgeActivity {
         // Hands a backup file to the share sheet, so the user can keep it in Drive, email or a chat
         @PluginMethod
         public void share(PluginCall call) {
-            String name = call.getString("name", "emberluth-backup.json"), text = call.getString("text", "");
+            String name = call.getString("name", "stringhues-backup.json"), text = call.getString("text", "");
             try {
                 File dir = new File(getContext().getCacheDir(), "backups");
                 dir.mkdirs();
@@ -171,7 +171,7 @@ public class MainActivity extends BridgeActivity {
                 Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);
                 Intent send = new Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, uri)
                     .putExtra(Intent.EXTRA_SUBJECT, name).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                getActivity().startActivity(Intent.createChooser(send, "Save your Emberluth backup"));
+                getActivity().startActivity(Intent.createChooser(send, "Save your StringHues backup"));
                 call.resolve();
             } catch (Exception e) {
                 call.reject("Could not create the backup file", e);
@@ -181,7 +181,7 @@ public class MainActivity extends BridgeActivity {
 
     private void paintBehindSystemBars(Configuration config) {
         boolean night = pageDark != null ? pageDark : (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        int color = night ? 0xFF0B1411 : 0xFFF2EBDD; // Common Room near-black green / Warm Rice
+        int color = night ? 0xFF1D1C1A : 0xFFE2DFD6; // the enclosure colour, dark or light, so the bars match the page
         getWindow().getDecorView().setBackgroundColor(color);
         View web = getBridge().getWebView();
         if (web.getParent() instanceof View) ((View) web.getParent()).setBackgroundColor(color);

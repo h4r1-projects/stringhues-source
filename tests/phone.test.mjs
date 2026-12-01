@@ -14,7 +14,7 @@ const grab = re => { const m = src.match(re); assert(m, `code block not found: $
 const app = new Function('performance', 'clock', `
   ${grab(/const NAMES[\s\S]*?\nconst NOTE_RE.*\n/)}${grab(/const midiOf[\s\S]*?function foldOctave[\s\S]*?\n}\n/)}
   const DIAL_DEG = 110, inTuneCents = () => fine ? 2 : 5, el = { classList: { add() {}, remove() {}, toggle() {} }, dataset: {}, style: { setProperty() {} } }, $ = () => el;
-  let inst = 'Guitar', mode = 'auto', sel = 0, tuned = new Set(), recent = [], wobble = [], hold = 0, silent = 0, smoothed = -Infinity, noteRef = -Infinity, stream = true, a4 = 440, fine = false;
+  let inst = 'Guitar', mode = 'auto', sel = 0, nextUp = -1, tuned = new Set(), recent = [], wobble = [], hold = 0, silent = 0, smoothed = -Infinity, noteRef = -Infinity, stream = true, a4 = 440, fine = false;
   let sensitivity = 'Normal', armed = true, chimeUntil = 0, needleTarget = 0, needleNow = 0, arcFull = false, color = '', locks = 0;
   const shown = {}, put = (id, html) => { shown[id] = html; if (id === 'note') shown.at = clock(); }, setColor = c => { color = c; }, renderStrings = () => {};
   const lockIn = () => { if (armed) { armed = false; locks++; } };
@@ -39,7 +39,7 @@ function replay(file) {
   }
 
   const midi = f => 69 + 12 * Math.log2(f / 440);
-  const noteShown = s => s.note && s.note !== '–' && !/Play|Listening/.test(s.state); // a note on screen, held or fresh
+  const noteShown = s => s.note && s.note !== '–' && !/Play|Pluck|Listening/.test(s.state); // a note on screen, held or fresh
   // Needle reversals: the needle target changing direction by more than 3 degrees, counted per second of display
   const reversals = fs => { let n = 0, dir = 0; for (let i = 1; i < fs.length; i++) { const d = fs[i].needle - fs[i - 1].needle; if (Math.abs(d) > 3) { if (dir && Math.sign(d) !== dir) n++; dir = Math.sign(d); } } return n; };
 
@@ -83,10 +83,10 @@ function replay(file) {
 
 const { report } = replay('./phone-session.json'), { report: report2 } = replay('./phone-session-2.json');
 // Session 3: singing held notes at a phone on a table, no guitar. Share of the time a note was on screen
-const sung = replay('./phone-session-3.json').steps.sing, onScreen = sung.filter(s => s.note && s.note !== '–' && !/Play|Listening/.test(s.state)).length;
+const sung = replay('./phone-session-3.json').steps.sing, onScreen = sung.filter(s => s.note && s.note !== '–' && !/Play|Pluck|Listening/.test(s.state)).length;
 report['singing: frames with a note on screen'] = `${onScreen} of ${sung.length}`;
 report['singing: frames shown in tune'] = sung.filter(s => s.green).length;
-report['singing: fresh readings shown'] = sung.filter(s => s.fresh && s.note && !/Play|Listening/.test(s.state)).length;
+report['singing: fresh readings shown'] = sung.filter(s => s.fresh && s.note && !/Play|Pluck|Listening/.test(s.state)).length;
 for (const [k, v] of Object.entries(report)) console.log(`phone ${k.padEnd(62)} ${v}`);
 for (const [k, v] of Object.entries(report2)) console.log(`phone 2 ${k.padEnd(60)} ${v}`);
 export { report, report2 };

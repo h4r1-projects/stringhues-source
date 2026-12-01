@@ -1,6 +1,6 @@
 {
-  "appId": "com.emberluth.app",
-  "appName": "Emberluth",
+  "appId": "com.stringhues.app",
+  "appName": "StringHues",
   "webDir": "www",
   "plugins": {
     "SystemBars": {

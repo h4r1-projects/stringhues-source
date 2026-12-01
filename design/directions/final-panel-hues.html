@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StringHues · Instrument panel</title>
+<meta name="description" content="Design mockup: StringHues home and tuner, instrument-panel direction with instrument colour bands.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500..900&family=Chivo+Mono:wght@400;600&family=Hanken+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Mockup only. Tokens and roles follow design/reference-lock.md. */
+:root {
+  --enclosure: #e2dfd6; --panel: #ebe8e0; --key: #f4f2ec; --key-edge: #b9b4a7; --key-shade: #a29d90; --rule: #cfcabd;
+  --ink: #1d1c19; --ink-2: #45433d; --engrave: #6b675d;
+  --lcd: #e2a43a; --lcd-ink: #2a1d07; --lcd-dim: #c38a2a; --lcd-glass: #1c1a16;
+  --action: #e8602a; --on-action: #fff8f2;
+  --state-low: #2f80d8; --state-ok: #2fae5a; --state-high: #e0452c; --lamp-off: #c8c3b6;
+  --focus: #2f80d8;
+  --font-dot: "Doto", ui-monospace, monospace; --font-engrave: "Chivo Mono", ui-monospace, monospace; --font-body: "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --r-key: 9px; --r-panel: 18px;
+  --hue-guitar:#e4572e; --hue-12:#f0a202; --hue-bari:#b5651d; --hue-bass:#3a86c8; --hue-dbass:#30638e; --hue-uke:#8fb339;
+  --hue-violin:#c2549d; --hue-viola:#8e6c8a; --hue-cello:#d1495b; --hue-banjo:#2bb39b; --hue-tbanjo:#00798c; --hue-mando:#edae49;
+}
+.dark {
+  --enclosure: #1d1c1a; --panel: #262522; --key: #302e2a; --key-edge: #46433d; --key-shade: #121110; --rule: #3a3833;
+  --ink: #eeebe3; --ink-2: #c9c5bb; --engrave: #a39f94; --lamp-off: #3b3934; --lcd-glass: #0c0b0a;
+  --state-low: #5aa2f0; --state-ok: #43c771; --state-high: #f0644b;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { overflow-x: clip; }
+body { font: 400 16px/1.45 var(--font-body); color: var(--ink); background: var(--enclosure); font-synthesis: none; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.screen { display: none; min-height: 100dvh; padding: 16px 16px 104px; }
+.screen.on { display: block; }
+.icon { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.engrave { font: 600 11px/1 var(--font-engrave); letter-spacing: 0.12em; text-transform: uppercase; color: var(--engrave); }
+h1, h2 { text-wrap: balance; }
+
+/* keys: raised hardware buttons; pressed = sunk */
+.key { background: var(--key); border: 1px solid var(--key-edge); border-radius: var(--r-key); box-shadow: 0 3px 0 var(--key-shade); transition: transform 80ms ease-out, box-shadow 80ms ease-out; }
+.key:active, .key[aria-pressed="true"] { transform: translateY(3px); box-shadow: 0 0 0 var(--key-shade), inset 0 2px 3px rgb(0 0 0 / .18); }
+.action { background: var(--action); color: var(--on-action); border-color: #b9461b; box-shadow: 0 3px 0 #9c3a15; }
+.led { width: 8px; height: 8px; border-radius: 50%; background: var(--lamp-off); box-shadow: inset 0 1px 1px rgb(0 0 0 / .25); }
+.led.ok { background: var(--state-ok); box-shadow: 0 0 6px var(--state-ok); }
+
+/* LCD: amber backlit glass, dot-matrix ink */
+.lcd { background: var(--lcd-glass); padding: 6px; border-radius: 14px; }
+.lcd-face { background: var(--lcd); color: var(--lcd-ink); border-radius: 9px; padding: 12px 14px 14px; position: relative; overflow: hidden;
+  background-image: linear-gradient(rgb(255 255 255 / .10), transparent 40%), radial-gradient(var(--lcd-dim) 0.6px, transparent 0.8px); background-size: auto, 4px 4px; }
+.lcd-row { display: flex; justify-content: space-between; font: 600 11px/1 var(--font-engrave); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lcd-ink); opacity: .78; }
+
+/* ---------- Home ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; height: 48px; }
+.wordmark { display: flex; align-items: center; gap: 10px; font: 700 21px/1 var(--font-body); letter-spacing: -0.02em; }
+.wordmark i { display: grid; grid-template-columns: repeat(6, 3px); gap: 2px; height: 18px; }
+.wordmark i b { border-radius: 1.5px; }
+.iconbtn { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; }
+.panel { background: var(--panel); border-radius: var(--r-panel); padding: 14px; box-shadow: inset 0 0 0 1px var(--rule); }
+.hero { margin-top: 12px; }
+.hero .lcd-face { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hero .last { font: 800 30px/1 var(--font-dot); letter-spacing: 0.02em; margin-top: 6px; }
+.hero .sub { font: 600 12px/1.2 var(--font-engrave); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 6px; opacity: .78; }
+.hero .go { margin-top: 12px; width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 18px/1 var(--font-body); }
+.h1 { font: 700 26px/1.15 var(--font-body); letter-spacing: -0.02em; margin: 24px 2px 4px; }
+.lede { color: var(--ink-2); margin: 0 2px 12px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.inst { min-height: 78px; padding: 10px; display: grid; align-content: space-between; text-align: left; }
+.inst .bar { width: 22px; height: 5px; border-radius: 3px; background: var(--h); }
+.inst b { font: 700 15px/1.15 var(--font-body); overflow-wrap: break-word; margin-top: 10px; }
+.inst small { font: 600 10.5px/1 var(--font-engrave); letter-spacing: 0.06em; text-transform: uppercase; color: var(--engrave); margin-top: 4px; }
+.sec { display: flex; align-items: baseline; justify-content: space-between; margin: 24px 2px 10px; }
+.sec h2 { font: 700 18px/1.2 var(--font-body); }
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tool { min-height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-weight: 600; text-align: left; }
+
+/* ---------- Tuner ---------- */
+.nav { display: flex; align-items: center; gap: 4px; height: 48px; }
+.nav .t { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.nav .t b { display: flex; align-items: center; gap: 8px; font: 700 18px/1.1 var(--font-body); }
+.nav .t b i { width: 18px; height: 5px; border-radius: 3px; background: var(--hue-guitar); }
+.nav .t small { font-size: 13px; color: var(--engrave); }
+.device { margin-top: 12px; }
+.lamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.lamp { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.lamp .led { width: 12px; height: 12px; }
+.lamp.low.on .led { background: var(--state-low); box-shadow: 0 0 10px var(--state-low); }
+.lamp.on .engrave { color: var(--ink); }
+.reading { display: grid; grid-template-columns: 1fr auto; align-items: end; margin-top: 10px; }
+.note { font: 900 112px/0.82 var(--font-dot); letter-spacing: -0.02em; }
+.note sub { font-size: 40px; vertical-align: baseline; margin-left: 2px; }
+.cents { text-align: right; font: 800 34px/1 var(--font-dot); }
+.cents small { display: block; font: 600 11px/1 var(--font-engrave); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 6px; opacity: .78; }
+.matrix { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; margin: 16px 0 6px; }
+.matrix i { aspect-ratio: 1; border-radius: 50%; background: rgb(42 29 7 / .16); }
+.matrix i.lit { background: var(--lcd-ink); }
+.matrix i.mark { background: none; position: relative; }
+.matrix i.mark::after { content: ""; position: absolute; left: 50%; top: -7px; bottom: -7px; width: 2px; margin-left: -1px; background: var(--lcd-ink); }
+.scale { display: flex; justify-content: space-between; font: 600 10.5px/1 var(--font-engrave); letter-spacing: 0.08em; text-transform: uppercase; opacity: .78; }
+.grille { display: grid; grid-template-columns: repeat(34, 1fr); gap: 3px; padding: 10px 4px 2px; }
+.grille i { aspect-ratio: 1; border-radius: 50%; background: var(--key-shade); opacity: .45; }
+.grille i.lv { background: var(--state-ok); opacity: 1; }
+.state { text-align: center; margin: 18px 0 2px; font: 700 24px/1.15 var(--font-body); color: var(--state-low); }
+.hint { text-align: center; color: var(--ink-2); }
+.strings-head { display: flex; justify-content: space-between; margin: 20px 2px 10px; }
+.strings { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.str { min-height: 72px; padding: 8px 0 10px; display: grid; justify-items: center; align-content: space-between; }
+.str .n { font: 600 10px/1 var(--font-engrave); letter-spacing: 0.06em; color: var(--engrave); }
+.str b { font: 700 22px/1 var(--font-body); }
+.str[aria-pressed="true"] { outline: 2px solid var(--state-low); outline-offset: 2px; }
+.dock { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; margin-top: 20px; }
+.dock .key { min-height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px; }
+
+/* ---------- Tab bar: the bottom edge of the device ---------- */
+.tabs[hidden] { display: none; }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--panel); box-shadow: 0 -1px 0 var(--rule); padding: 4px 4px max(6px, env(safe-area-inset-bottom)); }
+.tabs button { min-height: 60px; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 12px; color: var(--engrave); border-radius: 10px; }
+.tabs button[aria-current="page"] { color: var(--ink); font-weight: 700; }
+.tabs button[aria-current="page"] .led { background: var(--action); box-shadow: 0 0 6px var(--action); }
+.tabs .led { width: 6px; height: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-guitar" viewBox="0 0 24 24"><path d="m20 7 1-1-3-3-1 1m3 3-3-3m3 3-6 6m3-9-6 6"/><circle cx="8" cy="16" r="5"/></symbol>
+  <symbol id="i-practice" viewBox="0 0 24 24"><path d="M9 2h6l4 20H5zM12 16l5-10"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-metro" viewBox="0 0 24 24"><path d="M9 2h6l4 20H5zM12 16l5-10"/></symbol>
+  <symbol id="i-pipe" viewBox="0 0 24 24"><path d="M3 9h18v6H3zM7 9v6M11 9v6M15 9v6"/></symbol>
+  <symbol id="i-chords" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9 4v16M15 4v16M4 10h16M4 15h16"/></symbol>
+  <symbol id="i-scales" viewBox="0 0 24 24"><path d="M3 20h4v-4H3zM10 20h4v-9h-4zM17 20h4V4h-4z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12h3l3-7 4 14 3-7h3"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6m0-1V4a1.5 1.5 0 0 1 3 0v6m0-1V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4a1.5 1.5 0 0 1 2.5-1.5L8 14"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><path d="M2 12h3l3-8 4 16 4-12 2 4h4"/></symbol>
+</svg>
+
+<!-- HOME -->
+<main class="screen" id="home">
+  <div class="top">
+    <span class="wordmark"><i aria-hidden="true"><b style="background:var(--hue-guitar)"></b><b style="background:var(--hue-12)"></b><b style="background:var(--hue-uke)"></b><b style="background:var(--hue-banjo)"></b><b style="background:var(--hue-bass)"></b><b style="background:var(--hue-violin)"></b></i>StringHues</span>
+    <button class="iconbtn" aria-label="Fire and rain sounds"><svg class="icon"><use href="#i-sound"/></svg></button>
+  </div>
+  <section class="panel hero" aria-label="Last used">
+    <div class="lcd"><div class="lcd-face"><div><div class="lcd-row"><span>Last used</span></div><div class="last">GUITAR</div><div class="sub">Standard  E A D G B E</div></div></div></div>
+    <button class="key action go"><svg class="icon"><use href="#i-play"/></svg>Tune guitar</button>
+  </section>
+  <h1 class="h1">Choose your instrument</h1>
+  <p class="lede">You go straight to its tuner.</p>
+  <div class="grid">
+    <button class="key inst" style="--h:var(--hue-guitar)"><span class="bar"></span><span><b>Guitar</b><br><small>6 strings</small></span></button>
+    <button class="key inst" style="--h:var(--hue-12)"><span class="bar"></span><span><b>12-string</b><br><small>12 strings</small></span></button>
+    <button class="key inst" style="--h:var(--hue-bari)"><span class="bar"></span><span><b>Baritone</b><br><small>6 strings</small></span></button>
+    <button class="key inst" style="--h:var(--hue-bass)"><span class="bar"></span><span><b>Bass</b><br><small>4 strings</small></span></button>
+    <button class="key inst" style="--h:var(--hue-dbass)"><span class="bar"></span><span><b>Double bass</b><br><small>4 strings</small></span></button>
+    <button class="key inst" style="--h:var(--hue-uke)"><span class="bar"></span><span><b>Ukulele</b><br><small>4 strings</small></span></button>
+    <button class="key inst" style="--h:var(--hue-violin)"><span class="bar"></span><span><b>Violin</b><br><small>4 strings</small></span></button>
+    <button class="key inst" style="--h:var(--hue-viola)"><span class="bar"></span><span><b>Viola</b><br><small>4 strings</small></span></button>
+    <button class="key inst" style="--h:var(--hue-cello)"><span class="bar"></span><span><b>Cello</b><br><small>4 strings</small></span></button>
+    <button class="key inst" style="--h:var(--hue-banjo)"><span class="bar"></span><span><b>Banjo</b><br><small>5 strings</small></span></button>
+    <button class="key inst" style="--h:var(--hue-tbanjo)"><span class="bar"></span><span><b>Tenor banjo</b><br><small>4 strings</small></span></button>
+    <button class="key inst" style="--h:var(--hue-mando)"><span class="bar"></span><span><b>Mandolin</b><br><small>8 strings</small></span></button>
+  </div>
+  <div class="sec"><h2>Practice tools</h2></div>
+  <div class="tools">
+    <button class="key tool"><svg class="icon"><use href="#i-metro"/></svg>Metronome</button>
+    <button class="key tool"><svg class="icon"><use href="#i-pipe"/></svg>Pitch pipe</button>
+    <button class="key tool"><svg class="icon"><use href="#i-chords"/></svg>Chords</button>
+    <button class="key tool"><svg class="icon"><use href="#i-scales"/></svg>Scales</button>
+  </div>
+</main>
+
+<!-- TUNER -->
+<main class="screen" id="tuner">
+  <div class="nav">
+    <button class="iconbtn" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+    <div class="t"><b><i aria-hidden="true"></i>Guitar</b><small>Standard tuning, A4 440 Hz</small></div>
+    <button class="iconbtn" aria-label="Options"><svg class="icon"><use href="#i-more"/></svg></button>
+  </div>
+  <section class="panel device" aria-label="Tuner">
+    <div class="lamps" aria-hidden="true">
+      <span class="lamp low on"><span class="led"></span><span class="engrave">Low</span></span>
+      <span class="lamp"><span class="led"></span><span class="engrave">In tune</span></span>
+      <span class="lamp"><span class="led"></span><span class="engrave">High</span></span>
+    </div>
+    <div class="lcd"><div class="lcd-face">
+      <div class="lcd-row"><span>Target A2</span><span>Auto</span></div>
+      <div class="reading"><div class="note" aria-live="polite">A<sub>2</sub></div><div class="cents">−18<small>cents</small></div></div>
+      <div class="matrix" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="mark"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="scale"><span>Flat</span><span>Sharp</span></div>
+    </div></div>
+    <div class="grille" aria-label="Microphone level" role="img"><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </section>
+  <p class="state">Too low, tune up</p>
+  <p class="hint">Pluck the A string, or tap a string key</p>
+  <div class="strings-head"><span class="engrave">Strings</span><span class="engrave">Tuned 1 of 6</span></div>
+  <div class="strings">
+    <button class="key str"><span class="n">6</span><b>E</b><span class="led ok"></span></button>
+    <button class="key str" aria-pressed="true"><span class="n">5</span><b>A</b><span class="led"></span></button>
+    <button class="key str"><span class="n">4</span><b>D</b><span class="led"></span></button>
+    <button class="key str"><span class="n">3</span><b>G</b><span class="led"></span></button>
+    <button class="key str"><span class="n">2</span><b>B</b><span class="led"></span></button>
+    <button class="key str"><span class="n">1</span><b>E</b><span class="led"></span></button>
+  </div>
+  <div class="dock">
+    <button class="key" aria-pressed="true"><svg class="icon"><use href="#i-auto"/></svg>Auto</button>
+    <button class="key"><svg class="icon"><use href="#i-hand"/></svg>Manual</button>
+    <button class="key"><svg class="icon"><use href="#i-check"/></svg>Check playing</button>
+  </div>
+</main>
+
+<nav class="tabs" aria-label="Main">
+  <button aria-current="page"><span class="led"></span><svg class="icon"><use href="#i-home"/></svg>Home</button>
+  <button><span class="led"></span><svg class="icon"><use href="#i-guitar"/></svg>Instruments</button>
+  <button><span class="led"></span><svg class="icon"><use href="#i-practice"/></svg>Practice</button>
+  <button><span class="led"></span><svg class="icon"><use href="#i-log"/></svg>Log</button>
+  <button><span class="led"></span><svg class="icon"><use href="#i-settings"/></svg>Settings</button>
+</nav>
+<script>
+const p = new URLSearchParams(location.search);
+document.getElementById(p.get('screen') || 'home').classList.add('on');
+if (p.get('theme') === 'dark') document.documentElement.classList.add('dark');
+if (p.get('screen') === 'tuner') document.querySelector('.tabs').hidden = true;
+</script>
+</body>
+</html>

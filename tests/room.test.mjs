@@ -1,4 +1,4 @@
-// Common room: stored records, upgrades, care logs, the practice log, the door and Back. Run: npm test
+// Records: stored records, upgrades, care logs, the practice log, backup and Back. Run: npm test
 // Runs the app's own code from tuner.html with only localStorage, toast and the screens stubbed.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -11,12 +11,12 @@ const records = grab(/const ROOM_KEY = [\s\S]*?\/\/ Room records end/);
 function load(store = {}) {
   const calls = { set: [], toast: [] };
   const localStorage = { getItem: k => k in store ? store[k] : null, setItem: (k, v) => { calls.set.push(k); store[k] = String(v); } };
-  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, opensDoor, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY, dayPart, activeStreak, fireLevel, weekPlayed, rainyDay, SCALES, scaleMarks, makeBackup, readBackup };`)(
+  const m = new Function('INSTRUMENTS', 'localStorage', 'toast', `${records}\nlet room = loadRoom();\nreturn { cleanRoom, R, loadRoom, saveRoom: () => saveRoom(), get room() { return room; }, isoDay, ROOM_KEY, activeStreak, weekPlayed, SCALES, scaleMarks, makeBackup, readBackup };`)(
     INSTRUMENTS, localStorage, msg => calls.toast.push(msg));
   return { m, store, calls };
 }
 
-// A fresh install: valid empty records, the door still to play
+// A fresh install: valid empty records
 {
   const { m } = load();
   const r = m.room;
@@ -41,19 +41,19 @@ function load(store = {}) {
     care: { Violin: { changes: [{ id: 'c1', date: '2026-08-30', note: 'Dominants' }], checks: ['Wiped'], notes: 'Bridge leans' } }, tuned: { Violin: '2026-09-02' } };
   const { m, store } = load({ 'tunerrific-room': JSON.stringify(old) });
   const r = m.room;
-  assert.equal(r.intro, true, 'the door would play again after an upgrade');
+  assert.equal(r.intro, true, 'the intro flag was lost in the upgrade');
   assert.deepEqual(r.journal.map(e => [e.id, e.kind, e.inst, e.text, e.title, e.done]), [['j1', 'goal', 'Violin', 'Vibrato', '', true], ['j2', 'practice', '', 'Scales', '', false], ['j3', 'note', '', 'A riff', '', false]], 'old idea entries keep their text as notes');
   assert.deepEqual(r.care, { Violin: { changes: old.care.Violin.changes, notes: 'Bridge leans' } }, 'the maintenance ticks are dropped, the string records and notes stay'); assert.deepEqual(r.tuned, old.tuned);
   for (const gone of ['lists', 'templates', 'setlists']) assert.equal(gone in r, false);
   m.saveRoom(); assert.deepEqual(load(store).m.room, r, 'save and reload changed the upgraded record');
 }
 
-// Upgrading from 1.0.2, which had no room yet: the room starts fresh and the door plays once, then never again
+// Upgrading from 1.0.2, which had no room yet: the records start fresh and the intro flag persists
 {
   const { m, store } = load({ tunerrific: JSON.stringify({ inst: 'Cello', onboarded: true }) });
-  assert.equal(m.opensDoor(m.room, false), true);
+  assert.equal(m.room.intro, false);
   m.room.intro = true; m.saveRoom();
-  assert.equal(load(store).m.opensDoor(load(store).m.room, false), false);
+  assert.equal(load(store).m.room.intro, true);
 }
 
 // A record written by a newer build: fields this build knows are kept, unknown ones don't break loading
@@ -128,31 +128,17 @@ function load(store = {}) {
   assert.equal(full(), false); assert.match(calls.toast[0], /storage/i);
 }
 
-// The window follows the clock: boundaries fall where the light changes
-{
-  const { m } = load();
-  assert.deepEqual([0, 5, 6, 10, 11, 16, 17, 19, 20, 23].map(h => m.dayPart(h)), ['night', 'night', 'morning', 'morning', 'day', 'day', 'dusk', 'dusk', 'night', 'night']);
-  assert(['morning', 'day', 'dusk', 'night'].includes(m.dayPart()));
-}
-
-// The fire burns by how recently you played; the streak counts days in a row; rain is the same for everyone on a date
+// The streak counts days in a row; the weekly goal counts days played in the last 7
 {
   const { m } = load();
   const r = m.cleanRoom({ tuned: { Guitar: '2026-10-27', Violin: '2026-10-26' }, journal: [{ kind: 'practice', text: 'Scales', date: '2026-10-25' }, { kind: 'idea', text: 'Riff', date: '2026-10-24' }] });
   assert.equal(m.activeStreak(r, '2026-10-27'), 3, 'an idea is not practice; three days played');
   assert.equal(m.activeStreak(r, '2026-10-28'), 3, 'yesterday still counts until today ends');
   assert.equal(m.activeStreak(r, '2026-10-30'), 0);
-  assert.deepEqual(['2026-10-27', '2026-10-28', '2026-10-30', '2026-11-03', '2026-12-01'].map(d => m.fireLevel(r, d)), [1.2, 1, .8, .6, .45]);
-  assert.equal(m.fireLevel(m.cleanRoom(null), '2026-10-27'), .6, 'a new room starts with a low fire');
-  // the weekly goal: distinct days played in the last 7, and meeting it makes the fire roar
+  // the weekly goal: distinct days played in the last 7
   const g = m.cleanRoom({ goalDays: 3, tuned: { Guitar: '2026-10-28', Violin: '2026-10-26' }, journal: [{ id: 'a', kind: 'practice', date: '2026-10-24', text: 'x' }, { id: 'b', kind: 'practice', date: '2026-10-20', text: 'old' }] });
   assert.equal(m.weekPlayed(g, '2026-10-28'), 3, 'days inside the week count, the old one does not');
-  assert.equal(m.fireLevel(g, '2026-10-28'), 1.3, 'goal met');
-  assert.equal(m.fireLevel({ ...g, goalDays: 4 }, '2026-10-28'), 1.2, 'goal not met');
-  assert.equal(m.fireLevel({ ...g, goalDays: 0 }, '2026-10-28'), 1.2, 'no goal set');
-  const days = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10)), wet = days.filter(m.rainyDay).length;
-  assert(wet > 60 && wet < 160, `rainy days per year: ${wet}`); assert.equal(m.rainyDay('2026-10-27'), m.rainyDay('2026-10-27'));
-  assert.equal(m.cleanRoom(null).sound, true, 'fire and rain sounds are on until turned off');
+  assert.equal(m.cleanRoom(null).sound, true, 'the old sound field stays readable for older backups');
   assert.deepEqual([m.cleanRoom(null).goalDays, m.cleanRoom({ goalDays: 4 }).goalDays, m.cleanRoom({ goalDays: 9 }).goalDays, m.cleanRoom({ goalDays: 2.5 }).goalDays], [0, 4, 0, 0]);
   assert.deepEqual([m.cleanRoom({ remindAt: '07:30' }).remindAt, m.cleanRoom({ remindAt: '25:00' }).remindAt, m.cleanRoom({ remindAt: 7 }).remindAt], ['07:30', '', '']);
   assert.equal(m.cleanRoom({ lastInst: 'Violin' }).lastInst, 'Violin'); assert.equal(m.cleanRoom({ lastInst: 7 }).lastInst, ''); assert.equal(m.cleanRoom({ lite: true }).lite, true); assert.equal(m.cleanRoom({ lite: 1 }).lite, false); assert.equal(m.cleanRoom({ startTuner: true }).startTuner, true); assert.equal(m.cleanRoom({ startTuner: 'yes' }).startTuner, false); assert.equal(m.cleanRoom({ goalAsked: true }).goalAsked, true);
@@ -185,36 +171,31 @@ function load(store = {}) {
   assert.deepEqual(back.settings, settings);
   assert.deepEqual(back.room, m.cleanRoom(JSON.parse(JSON.stringify(room))), 'the room did not survive the round trip');
   assert.equal(back.saved, new Date().toISOString().slice(0, 10));
-  for (const bad of ['not json', '{"app":"Other","v":1}', '[]', 'null']) assert.throws(() => m.readBackup(bad), /isn’t an Emberluth backup/);
-  assert.throws(() => m.readBackup(JSON.stringify({ app: 'Emberluth', v: 99 })), /newer Emberluth/);
+  for (const bad of ['not json', '{"app":"Other","v":1}', '[]', 'null']) assert.throws(() => m.readBackup(bad), /isn’t a StringHues backup/);
+  assert.throws(() => m.readBackup(JSON.stringify({ app: 'StringHues', v: 99 })), /newer StringHues/);
+  assert.equal(m.readBackup(JSON.stringify({ app: 'Emberluth', v: 1, settings: {}, room: {} })).settings.constructor, Object, 'backups from the app under its old name still restore');
+  assert.match(m.makeBackup({}, m.cleanRoom(null)), /"app": "StringHues"/);
   const evil = m.readBackup(JSON.stringify({ app: 'Emberluth', v: 1, settings: [1], room: { journal: [{ text: 'x'.repeat(9000), kind: '<script>' }], care: 'nope' } }));
   assert.equal(evil.settings, null, 'settings must be an object');
   assert.deepEqual([evil.room.journal[0].text.length, evil.room.journal[0].kind, Object.keys(evil.room.care).length], [4000, 'note', 0]);
 }
 
-// The door: first entry only, never with reduced motion
-{
-  const { m } = load();
-  assert.equal(m.opensDoor({ intro: false }, false), true);
-  assert.equal(m.opensDoor({ intro: true }, false), false);
-  assert.equal(m.opensDoor({ intro: false }, true), false);
-}
-
 // Back walks the screens in order; a double tap doesn't stack a screen twice; leaving the tuner stops the mic
 {
-  const els = {}, log = [];
+  const els = {}, log = [], roomStub = {};
   const $ = id => els[id] ||= { hidden: true, children: [], querySelector: () => null };
-  const document = { body: { classList: { toggle() {} } } };
-  const nav = new Function('document', '$', 'closeSheet', 'stopAmbience', 'stopMic', 'startMic', 'idle', 'scrollTo', 'renderRoom', 'renderGallery', 'renderHub', 'renderTunings', 'renderCare', 'renderGig', 'renderChecklist', 'renderJournal', 'renderSettings', 'renderPractice', 'requestAnimationFrame', 'inst', 'stream',
+  const document = { body: { classList: { toggle() {} }, dataset: {} } };
+  const nav = new Function('document', '$', 'room', 'inst', 'saveRoom', 'closeSheet', 'stopAmbience', 'stopMic', 'startMic', 'idle', 'scrollTo', 'renderRoom', 'renderGallery', 'renderHub', 'renderTunings', 'renderCare', 'renderGig', 'renderChecklist', 'renderJournal', 'renderSettings', 'renderPractice', 'requestAnimationFrame', 'inst', 'stream',
     `${grab(/const SCREENS = [\s\S]*?\/\/ Navigation end/)}\nreturn { go, back, tab, stack, showScreen };`)(
-    document, $, () => log.push('closeSheet'), () => log.push('stopAmbience'), () => log.push('stopMic'), () => log.push('startMic'), () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, 'Guitar', null);
+    document, $, roomStub, 'Guitar', () => {}, () => log.push('closeSheet'), () => log.push('stopAmbience'), () => log.push('stopMic'), () => log.push('startMic'), () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, 'Guitar', null);
   const visible = () => ['welcome', 'room', 'gallery', 'hub', 'tunings', 'tuner', 'practice', 'care', 'journal', 'settings'].filter(s => !$(s).hidden);
   nav.stack.push('room'); nav.showScreen('room');
   nav.go('hub'); nav.go('hub'); nav.go('tuner');
   assert.deepEqual(nav.stack, ['room', 'hub', 'tuner']); assert.deepEqual(visible(), ['tuner']);
   assert(log.includes('startMic'));
+  assert.equal(roomStub.lastInst, 'Guitar', 'showing the tuner records its instrument as the last used');
+
   assert.equal(nav.back(), true); assert.deepEqual(visible(), ['hub']); assert(log.includes('stopMic'), 'mic left running after leaving the tuner');
-  assert(log.includes('stopAmbience'), 'fire and rain kept playing after leaving the room');
   assert.equal(nav.back(), true); assert.deepEqual(visible(), ['room']);
   assert.equal(nav.back(), false, 'Back at the room should let Android leave the app');
   // Tabs are top-level: from deep inside, a tab sits directly on the room, and the tab bar shows only on tab screens
@@ -223,4 +204,4 @@ function load(store = {}) {
   nav.go('care'); assert.equal($('tabs').hidden, true, 'tab bar shown on a screen that is not a tab');
   nav.back(); nav.back(); assert.deepEqual(visible(), ['room']);
 }
-console.log('common room records, upgrades, care, practice log, scales, backup, door and Back pass');
+console.log('records, upgrades, care, practice log, scales, backup and Back pass');

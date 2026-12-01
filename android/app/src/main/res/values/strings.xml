@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Emberluth</string>
-    <string name="title_activity_main">Emberluth</string>
-    <string name="package_name">com.emberluth.app</string>
-    <string name="custom_url_scheme">com.emberluth.app</string>
+    <string name="app_name">StringHues</string>
+    <string name="title_activity_main">StringHues</string>
+    <string name="package_name">com.stringhues.app</string>
+    <string name="custom_url_scheme">com.stringhues.app</string>
     <string name="shortcut_tune">Tune</string>
     <string name="shortcut_tune_long">Open the tuner</string>
 </resources>
