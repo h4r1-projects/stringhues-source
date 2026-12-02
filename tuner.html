@@ -67,7 +67,7 @@
   .cta, .add, .arow.tune, #played, .action { background: var(--action); color: var(--on-action); border-color: var(--action-edge); box-shadow: 0 3px 0 var(--action-shade); font-weight: 700; }
   .cta:disabled { opacity: .45; }
   .led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--lamp-off); box-shadow: inset 0 1px 1px rgb(0 0 0 / .25); flex: none; }
-  .led.ok { background: var(--state-ok); box-shadow: 0 0 5px var(--state-ok); }
+  .led.ok { background: var(--state-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--state-ok) 30%, transparent); }
   .icon-btn { width: 48px; height: 48px; display: grid; place-items: center; color: var(--ink); border-radius: 9px; }
   .icon-btn.glass { background: none; border: 0; box-shadow: none; }
   .icon-btn:active { background: var(--well); }
@@ -168,7 +168,8 @@
   .tabs button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 60px; font-size: 12px; color: var(--engrave); border-radius: 9px; }
   .tabs button .led { width: 6px; height: 6px; background: none; box-shadow: none; }
   .tabs button[aria-current="page"] { color: var(--ink); font-weight: 700; background: var(--well); }
-  .tabs button[aria-current="page"] .led { background: var(--action); box-shadow: 0 0 4px var(--action); }
+  .tabs button[aria-current="page"] svg { fill: currentColor; fill-opacity: .2; }
+  .tabs button[aria-current="page"] .led { background: var(--action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 30%, transparent); }
   .tabs svg { width: 22px; height: 22px; }
 
   /* ----- LCD: amber backlit glass, dot ink. The only display in the app. ----- */
@@ -208,6 +209,7 @@
   #statusDots i.on { background: var(--state-ok); box-shadow: none; }
   #played { flex: none; min-height: 48px; padding: 0 16px; font-size: 15px; }
   .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tools > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .tools .arow, .hrows .arow { min-height: 60px; }
   .arow { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; text-align: left; font-weight: 600; }
   .arow > span { flex: 1; min-width: 0; } .arow > span[data-ico], .arow > .pic, .arow > .chev { flex: none; } .arow svg { width: 22px; height: 22px; flex: none; }
@@ -240,8 +242,8 @@
   .ptimer .txt b { font: 700 18px/1.2 var(--font); } .ptimer .txt b.clock { font: 800 28px/1 var(--font-dot); font-variant-numeric: tabular-nums; }
   .beats { display: flex; justify-content: center; gap: 14px; margin: 6px 0 18px; }
   .beats i { width: 16px; height: 16px; border-radius: 50%; background: var(--lamp-off); box-shadow: inset 0 1px 1px rgb(0 0 0 / .25); }
-  .beats i.on { background: var(--action); box-shadow: 0 0 5px var(--action); }
-  .beats i:first-child.on { background: var(--state-ok); box-shadow: 0 0 5px var(--state-ok); }
+  .beats i.on { background: var(--action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 30%, transparent); }
+  .beats i:first-child.on { background: var(--state-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--state-ok) 30%, transparent); }
   .bpm { display: flex; align-items: center; justify-content: center; gap: 24px; }
   .bpm b, .big span { display: block; font: 900 64px/1 var(--font-dot); text-align: center; font-variant-numeric: tabular-nums; min-width: 2.2ch; }
   .bpm small, .big small { display: block; text-align: center; font: 400 13px/1.2 var(--font); color: var(--ink-2); }
@@ -310,9 +312,9 @@
   .lamp .led { width: 12px; height: 12px; }
   .lamp .engrave { transition: color .1s; white-space: nowrap; }
   .lamp.on .engrave { color: var(--ink); }
-  .lamp.low.on .led { background: var(--state-low); box-shadow: 0 0 8px var(--state-low); }
-  .lamp.ok.on .led { background: var(--state-ok); box-shadow: 0 0 8px var(--state-ok); }
-  .lamp.high.on .led { background: var(--state-high); box-shadow: 0 0 8px var(--state-high); }
+  .lamp.low.on .led { background: var(--state-low); box-shadow: 0 0 0 3px color-mix(in srgb, var(--state-low) 30%, transparent); }
+  .lamp.ok.on .led { background: var(--state-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--state-ok) 30%, transparent); }
+  .lamp.high.on .led { background: var(--state-high); box-shadow: 0 0 0 3px color-mix(in srgb, var(--state-high) 30%, transparent); }
   .readout { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 8px; margin-top: 10px; }
   #note { font: 900 clamp(76px, 25vw, 112px)/.82 var(--font-dot); letter-spacing: -.02em; white-space: nowrap; }
   #note sub { font-size: .36em; vertical-align: baseline; margin-left: 2px; }
@@ -340,7 +342,7 @@
   .strings button .n { font: 600 11px/1 var(--font-engrave); letter-spacing: .06em; color: var(--engrave); }
   .strings button b { font: 700 21px/1 var(--font); }
   .strings button.on { box-shadow: 0 3px 0 var(--key-shade), 0 0 0 2px var(--state); }
-  .strings button.done .led { background: var(--state-ok); box-shadow: 0 0 5px var(--state-ok); }
+  .strings button.done .led { background: var(--state-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--state-ok) 30%, transparent); }
   .strings button.next:not(.on) b { text-decoration: underline 2px; text-underline-offset: 4px; }
   /* which way to turn, above the string being tuned */
   .strings[data-dir] button.on::after { position: absolute; left: 50%; top: -20px; transform: translateX(-50%); font-size: 13px; color: var(--state); }
@@ -404,7 +406,15 @@
   .welcome .cta { margin-top: 4px; } .welcome .link { align-self: center; }
 
   @media (max-width: 359px) { .dock { grid-template-columns: 1fr 1fr; } #checkBtn { grid-column: 1 / -1; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-property: color, background-color, border-color, opacity !important; transition-duration: .12s !important; } }
+  /* Increase Contrast: stronger edges, hairlines and secondary text, in both themes */
+  @media (prefers-contrast: more) {
+    :root { --key-edge: #3d4449; --rule: #8a9298; --ink-2: #262b2f; --engrave: #343b40; --key-shade: #6c747a; }
+    :root:not([data-theme="light"]) { --ink-2: #262b2f; }
+  }
+  @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --key-edge: #c9c5bb; --rule: #75716a; --ink-2: #e6e2d9; --engrave: #d2cec4; --key-shade: #0a0a09; }
+  }
   .icon-btn.glass:active { transform: none; box-shadow: none; }
 
 </style>
@@ -430,7 +440,7 @@
   <button data-tab="journal"><span class="ti" data-ico="log"></span><span>Log</span><span class="led"></span></button>
   <button data-tab="settings"><span class="ti" data-ico="gear"></span><span>Settings</span><span class="led"></span></button>
 </nav>
-<div class="app">
+<div class="app" role="main">
   <section id="welcome" class="screen welcome" hidden>
     <h1 class="wordmark"><i aria-hidden="true"><b style="background:var(--hue-Guitar)"></b><b style="background:var(--hue-12-String)"></b><b style="background:var(--hue-Ukulele)"></b><b style="background:var(--hue-Banjo)"></b><b style="background:var(--hue-Bass)"></b><b style="background:var(--hue-Violin)"></b></i>StringHues</h1>
     <p class="lead">A tuner and practice kit for every string instrument, from ukulele to double bass.</p>
