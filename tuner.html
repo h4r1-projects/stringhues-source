@@ -15,12 +15,12 @@
   /* StringHues instrument panel. Putty enclosure, raised keys, one amber LCD, one orange action key.
      Roles and rules: design/reference-lock.md. Spacing scale 4 8 12 16 24. Radii: key 9, panel 18, LCD 14/9. */
   :root {
-    --enclosure: #e2dfd6; --panel: #ebe8e0; --key: #f4f2ec; --key-edge: #b9b4a7; --key-shade: #a29d90; --rule: #cfcabd; --well: #dcd8ce;
+    --enclosure: #e2dfd6; --panel: #ebe8e0; --key: #f4f2ec; --key-edge: #7d776b; --key-shade: #a29d90; --rule: #cfcabd; --well: #dcd8ce;
     --ink: #1d1c19; --ink-2: #45433d; --engrave: #615d54;
     --lcd: #e2a43a; --lcd-ink: #2a1d07; --lcd-dim: #c38a2a; --lcd-glass: #1c1a16;
     --action: #c24b18; --action-edge: #9a3a12; --action-shade: #7d2f0e; --on-action: #fffaf5;
-    --state-low: #1f6fc4; --state-ok: #1f8f47; --state-high: #c9361f; --lamp-off: #c8c3b6; --on-state: #fff;
-    --focus: #1f6fc4; --scrim: rgb(20 19 17 / .55);
+    --state-low: #1859a3; --state-ok: #16683a; --state-high: #ad2c18; --lamp-off: #c8c3b6; --on-state: #fff;
+    --focus: #1859a3; --scrim: rgb(20 19 17 / .55);
     --font-dot: "Doto", ui-monospace, monospace; --font-engrave: "Chivo Mono", ui-monospace, monospace; --font: "Hanken Grotesk", system-ui, sans-serif;
     --r-key: 9px; --r-panel: 18px;
     --hue-Guitar: #e4572e; --hue-12-String: #f0a202; --hue-Baritone: #b5651d; --hue-Bass: #3a86c8; --hue-Double-Bass: #30638e; --hue-Ukulele: #8fb339;
@@ -32,11 +32,11 @@
     --tabs-h: calc(68px + env(safe-area-inset-bottom, 0px));
     color-scheme: light;
   }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --enclosure: #1d1c1a; --panel: #262522; --key: #302e2a; --key-edge: #46433d; --key-shade: #121110; --rule: #3a3833; --well: #222120;
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --enclosure: #1d1c1a; --panel: #262522; --key: #302e2a; --key-edge: #7a766e; --key-shade: #121110; --rule: #3a3833; --well: #222120;
     --ink: #eeebe3; --ink-2: #c9c5bb; --engrave: #a9a59a; --lamp-off: #3b3934; --lcd-glass: #0c0b0a;
     --action: #e8602a; --action-edge: #b9461b; --action-shade: #6e2a0f; --on-action: #1a0d05;
     --state-low: #5aa2f0; --state-ok: #43c771; --state-high: #f0644b; --on-state: #101010; --focus: #5aa2f0; --scrim: rgb(0 0 0 / .6); color-scheme: dark; } }
-  :root[data-theme="dark"] { --enclosure: #1d1c1a; --panel: #262522; --key: #302e2a; --key-edge: #46433d; --key-shade: #121110; --rule: #3a3833; --well: #222120;
+  :root[data-theme="dark"] { --enclosure: #1d1c1a; --panel: #262522; --key: #302e2a; --key-edge: #7a766e; --key-shade: #121110; --rule: #3a3833; --well: #222120;
     --ink: #eeebe3; --ink-2: #c9c5bb; --engrave: #a9a59a; --lamp-off: #3b3934; --lcd-glass: #0c0b0a;
     --action: #e8602a; --action-edge: #b9461b; --action-shade: #6e2a0f; --on-action: #1a0d05;
     --state-low: #5aa2f0; --state-ok: #43c771; --state-high: #f0644b; --on-state: #101010; --focus: #5aa2f0; --scrim: rgb(0 0 0 / .6); color-scheme: dark; }
@@ -50,7 +50,7 @@
   svg.i { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; width: 22px; height: 22px; flex: none; }
   h1, h2, h3 { margin: 0; text-wrap: balance; }
   small { font-size: 13px; }
-  .engrave { font: 600 11px/1.2 var(--font-engrave); letter-spacing: .12em; text-transform: uppercase; color: var(--engrave); }
+  .engrave { font: 600 12px/1.2 var(--font-engrave); letter-spacing: .12em; text-transform: uppercase; color: var(--engrave); }
   .lbl, .qa-h, #setBody h3 { font: 600 14px/1.3 var(--font); color: var(--ink-2); }
 
   /* ----- Keys: everything you press. Raised 3px; pressed sinks. One radius. ----- */
@@ -68,7 +68,7 @@
   .cta:disabled { opacity: .45; }
   .led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--lamp-off); box-shadow: inset 0 1px 1px rgb(0 0 0 / .25); flex: none; }
   .led.ok { background: var(--state-ok); box-shadow: 0 0 5px var(--state-ok); }
-  .icon-btn { width: 48px; height: 48px; display: grid; place-items: center; color: var(--ink); border-radius: 12px; }
+  .icon-btn { width: 48px; height: 48px; display: grid; place-items: center; color: var(--ink); border-radius: 9px; }
   .icon-btn.glass { background: none; border: 0; box-shadow: none; }
   .icon-btn:active { background: var(--well); }
 
@@ -87,7 +87,8 @@
   .row-head { display: flex; align-items: center; gap: 14px; }
   .row > svg { width: 18px; height: 18px; flex: none; color: var(--engrave); }
   .row.sel .txt b { font-weight: 700; }
-  .ico { width: 40px; height: 40px; flex: none; display: grid; place-items: center; color: var(--ink); background: var(--well); border-radius: var(--r-key); }
+  .txtbtn { min-height: 44px; padding: 0 14px 0 0; font-weight: 600; color: var(--ink); background: none; border: 0; } .txtbtn.danger { color: var(--state-high); } .txtbtn:active { opacity: .6; }
+  .ico { width: 28px; height: 28px; flex: none; display: grid; place-items: center; color: var(--ink-2); }
   .ico svg { width: 20px; height: 20px; }
   .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .txt b { font-weight: 600; }
@@ -120,13 +121,13 @@
   .field.name { font: 700 20px/1.2 var(--font); margin-top: 14px; }
   .ddbtn { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px; text-align: left; font: inherit; font-size: 16px; color: var(--ink); background: var(--key); border: 1px solid var(--key-edge); border-radius: var(--r-key); }
   .ddbtn::after { content: ""; flex: none; width: 8px; height: 8px; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
-  .ddmenu { position: fixed; z-index: 80; max-height: min(44dvh, 340px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; background: var(--panel); border-radius: 12px; box-shadow: 0 0 0 1px var(--rule), 0 8px 24px rgb(0 0 0 / .18); }
-  .ddmenu button { display: block; width: 100%; min-height: 44px; padding: 0 12px; text-align: left; font-size: 16px; border-radius: 8px; }
+  .ddmenu { position: fixed; z-index: 80; max-height: min(44dvh, 340px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; background: var(--panel); border-radius: 9px; box-shadow: 0 0 0 1px var(--rule), 0 8px 24px rgb(0 0 0 / .18); }
+  .ddmenu button { display: block; width: 100%; min-height: 44px; padding: 0 12px; text-align: left; font-size: 16px; border-radius: 9px; }
   .ddmenu button[aria-selected="true"] { background: var(--well); font-weight: 700; }
   .ddmenu button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; margin: 8px 0; } .pair label { display: grid; gap: 4px; color: var(--ink-2); font-size: 14px; }
   .add { flex: none; padding: 0 18px; min-height: 48px; }
-  .x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-2); border-radius: 10px; } .x svg { width: 18px; height: 18px; }
+  .x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-2); border-radius: 9px; } .x svg { width: 18px; height: 18px; }
   .x:active { background: var(--well); }
   input[type="range"] { width: 100%; height: 32px; margin: 12px 0; accent-color: var(--action); }
   .cta { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin-top: 16px; padding: 12px 16px; font-size: 17px; }
@@ -164,17 +165,17 @@
   /* tab bar: the bottom edge of the device; the orange LED marks where you are */
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; height: var(--tabs-h); padding: 4px 4px env(safe-area-inset-bottom, 0px); display: grid; grid-template-columns: repeat(5, 1fr);
     background: var(--panel); box-shadow: 0 -1px 0 var(--rule); }
-  .tabs button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 60px; font-size: 12px; color: var(--engrave); border-radius: 10px; }
-  .tabs button .led { width: 6px; height: 6px; }
-  .tabs button[aria-current="page"] { color: var(--ink); font-weight: 700; }
+  .tabs button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 60px; font-size: 12px; color: var(--engrave); border-radius: 9px; }
+  .tabs button .led { width: 6px; height: 6px; background: none; box-shadow: none; }
+  .tabs button[aria-current="page"] { color: var(--ink); font-weight: 700; background: var(--well); }
   .tabs button[aria-current="page"] .led { background: var(--action); box-shadow: 0 0 4px var(--action); }
   .tabs svg { width: 22px; height: 22px; }
 
   /* ----- LCD: amber backlit glass, dot ink. The only display in the app. ----- */
-  .lcd { background: var(--lcd-glass); padding: 6px; border-radius: 14px; }
+  .lcd { background: var(--lcd-glass); padding: 6px; border-radius: 18px; }
   .lcd-face { position: relative; overflow: hidden; border-radius: 9px; padding: 12px 14px 14px; color: var(--lcd-ink); background-color: var(--lcd);
-    background-image: linear-gradient(rgb(255 255 255 / .10), transparent 40%), radial-gradient(var(--lcd-dim) .6px, transparent .8px); background-size: auto, 4px 4px; }
-  .lcd-row { display: flex; justify-content: space-between; gap: 8px; font: 600 11px/1.2 var(--font-engrave); letter-spacing: .08em; text-transform: uppercase; color: var(--lcd-ink); }
+    background-image: radial-gradient(var(--lcd-dim) .6px, transparent .8px); background-size: 4px 4px; }
+  .lcd-row { display: flex; justify-content: space-between; gap: 8px; font: 600 12px/1.2 var(--font-engrave); letter-spacing: .08em; text-transform: uppercase; color: var(--lcd-ink); }
   .lcd .dots { font: 800 30px/1 var(--font-dot); letter-spacing: .02em; }
 
   /* ----- Home ----- */
@@ -191,7 +192,7 @@
   .hh { margin: 24px 2px 4px; font: 700 24px/1.15 var(--font); letter-spacing: -.02em; }
   .hsub { margin: 0 2px 12px; color: var(--ink-2); }
   .igrid, .pickgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.2rem), 1fr)); gap: 10px; }
-  .pickgrid { margin-top: 8px; }
+  .grp { font: 600 14px/1.3 var(--font); color: var(--ink-2); margin: 16px 2px 8px; } .grp:first-child { margin-top: 8px; }
   .icard { min-height: 84px; padding: 10px; display: grid; align-content: space-between; justify-items: start; gap: 10px; text-align: left; }
   .icard .bar-h, .grow .bar-h { width: 22px; height: 5px; border-radius: 3px; background: var(--h); }
   .icard b, .grow b { display: block; font: 700 15px/1.15 var(--font); overflow-wrap: anywhere; }
@@ -249,9 +250,9 @@
   .chord h3 { font: 800 44px/1.1 var(--font-dot); margin: 8px 0 0; }
   .chord small { color: var(--ink-2); font-size: 13px; }
   .chord button.diagram { width: 100%; max-width: 230px; color: var(--ink); }
-  .roots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
+  .roots { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; margin-bottom: 10px; }
   .kinds { display: flex; gap: 6px; flex-wrap: wrap; padding: 2px 1px 8px; margin-bottom: 4px; }
-  .roots button, .kinds button { min-height: 44px; padding: 8px 12px; font-weight: 600; white-space: nowrap; }
+  .roots button, .kinds button { min-height: 44px; min-width: 44px; padding: 8px 12px; font-weight: 600; white-space: nowrap; }
   .roots button { padding: 8px 0; } .kinds button { flex: none; }
   .lab { flex: none; align-self: center; width: 38px; font: 600 13px/1 var(--font); color: var(--ink-2); }
   .result { min-height: 1.4em; text-align: center; font-weight: 600; margin: 14px 0 0; }
@@ -263,7 +264,7 @@
   .fboard .str { stroke: var(--ink-2); } .fboard .fret { stroke: var(--key-edge); stroke-width: 1.5; } .fboard .pos { stroke: var(--rule); stroke-dasharray: 3 4; }
   .fboard .nut { fill: var(--ink); } .fboard .inlay { fill: var(--rule); } .fboard .fnum { fill: var(--engrave); font: 10px var(--font-engrave); text-anchor: middle; }
   .fboard .mark circle { fill: var(--key); stroke: var(--ink); stroke-width: 1.5; } .fboard .mark.root circle { fill: var(--ink); stroke: var(--ink); }
-  .fboard .mark text { fill: var(--ink); font: 700 9px var(--font); text-anchor: middle; } .fboard .mark.root text { fill: var(--enclosure); } .fboard .mark.q circle { fill: var(--action); stroke: var(--action); }
+  .fboard .mark text { fill: var(--ink); font: 700 10px var(--font); text-anchor: middle; } .fboard .mark.root text { fill: var(--enclosure); } .fboard .mark.q circle { fill: var(--action); stroke: var(--action); }
   .diagram svg text { font-family: var(--font); }
 
   /* Care, log, settings: rows, not cards */
@@ -300,7 +301,7 @@
 
   /* ----- Tuner ----- */
   #tuner { --state: var(--idle); --h: var(--action); }
-  button.title { min-height: 52px; padding: 4px 8px; border-radius: 12px; } button.title:active { background: var(--well); }
+  button.title { min-height: 52px; padding: 4px 8px; border-radius: 9px; } button.title:active { background: var(--well); }
   .device { margin-top: 12px; }
   .lamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
   .lamp { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 24px; }
@@ -314,13 +315,15 @@
   #note { font: 900 clamp(76px, 25vw, 112px)/.82 var(--font-dot); letter-spacing: -.02em; white-space: nowrap; }
   #note sub { font-size: .36em; vertical-align: baseline; margin-left: 2px; }
   #cents { text-align: right; font: 800 34px/1 var(--font-dot); font-variant-numeric: tabular-nums; min-width: 3ch; }
-  #cents small { display: block; font: 600 11px/1 var(--font-engrave); letter-spacing: .08em; text-transform: uppercase; margin-top: 6px; }
+  #cents small { display: block; font: 600 12px/1 var(--font-engrave); letter-spacing: .08em; text-transform: uppercase; margin-top: 6px; }
   .matrix { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; margin: 16px 0 6px; }
   .matrix i { aspect-ratio: 1; border-radius: 50%; background: rgb(42 29 7 / .16); }
   .matrix i.lit { background: var(--lcd-ink); }
+  .matrix.sweep i:not(.mark) { animation: dotsweep .55s ease-out both; animation-delay: calc(var(--i) * 24ms); }
+  @keyframes dotsweep { 45% { background: var(--lcd-ink); transform: scale(1.7); } }
   .matrix i.mark { background: none; position: relative; }
   .matrix i.mark::after { content: ""; position: absolute; left: 50%; top: -7px; bottom: -7px; width: 2px; margin-left: -1px; background: var(--lcd-ink); }
-  .scale { display: flex; justify-content: space-between; font: 600 10.5px/1 var(--font-engrave); letter-spacing: .08em; text-transform: uppercase; }
+  .scale { display: flex; justify-content: space-between; font: 600 12px/1 var(--font-engrave); letter-spacing: .08em; text-transform: uppercase; }
   .grille { display: grid; grid-template-columns: repeat(34, 1fr); gap: 3px; padding: 12px 4px 2px; }
   .grille i { aspect-ratio: 1; border-radius: 50%; background: var(--key-shade); opacity: .4; }
   .grille i.lv { background: var(--state-ok); opacity: 1; }
@@ -332,7 +335,7 @@
   .strings-head { display: flex; justify-content: space-between; align-items: center; margin: auto 2px 10px; padding-top: 20px; }
   .strings { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 8px; position: relative; }
   .strings button { position: relative; min-height: 72px; padding: 8px 0 10px; display: grid; justify-items: center; align-content: space-between; gap: 6px; }
-  .strings button .n { font: 600 10px/1 var(--font-engrave); letter-spacing: .06em; color: var(--engrave); }
+  .strings button .n { font: 600 11px/1 var(--font-engrave); letter-spacing: .06em; color: var(--engrave); }
   .strings button b { font: 700 21px/1 var(--font); }
   .strings button.on { box-shadow: 0 3px 0 var(--key-shade), 0 0 0 2px var(--state); }
   .strings button.done .led { background: var(--state-ok); box-shadow: 0 0 5px var(--state-ok); }
@@ -360,7 +363,7 @@
   #scrim { position: fixed; inset: 0; z-index: 10; background: var(--scrim); animation: fade .18s ease-out; }
   @keyframes fade { from { opacity: 0; } }
   .sheet { position: fixed; left: 50%; bottom: 0; z-index: 11; transform: translateX(-50%); width: min(480px, 100%); max-height: 86dvh; overflow: auto; overscroll-behavior: contain;
-    background: var(--enclosure); border-radius: 22px 22px 0 0; box-shadow: 0 -1px 0 var(--rule); padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px)); animation: rise .22s cubic-bezier(.2, .7, .2, 1); }
+    background: var(--enclosure); border-radius: 18px 18px 0 0; box-shadow: 0 -1px 0 var(--rule); padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px)); animation: rise .22s cubic-bezier(.2, .7, .2, 1); }
   .sheet.glass { border: 0; }
   .sheet:active { transform: translateX(-50%); }
   .sheet:focus { outline: none; }
@@ -371,14 +374,14 @@
 
   /* toast with Undo */
   .toast { position: fixed; left: 50%; bottom: calc(var(--tabs-h) + 12px); transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 16px;
-    max-width: calc(100% - 32px); font-size: 15px; background: var(--ink); color: var(--enclosure); border-radius: 12px; box-shadow: 0 6px 20px rgb(0 0 0 / .25); animation: rise-t .18s ease-out; }
+    max-width: calc(100% - 32px); font-size: 15px; background: var(--ink); color: var(--enclosure); border-radius: 9px; box-shadow: 0 6px 20px rgb(0 0 0 / .25); animation: rise-t .18s ease-out; }
   .toast.glass { border: 0; transform: translateX(-50%); }
   .toast.glass:active { transform: translateX(-50%); box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
   @keyframes rise-t { from { opacity: 0; transform: translate(-50%, 12px); } }
   .toast button { color: inherit; font-weight: 700; padding: 8px 10px; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 
   /* one-time tip: a small label pointing at a control, dismissed on tap */
-  .tip { position: fixed; z-index: 40; max-width: 240px; padding: 10px 12px; font-size: 14px; line-height: 1.35; background: var(--ink); color: var(--enclosure); border-radius: 10px; box-shadow: 0 6px 20px rgb(0 0 0 / .25); animation: fade .18s ease-out; }
+  .tip { position: fixed; z-index: 40; max-width: 240px; padding: 10px 12px; font-size: 14px; line-height: 1.35; background: var(--ink); color: var(--enclosure); border-radius: 9px; box-shadow: 0 6px 20px rgb(0 0 0 / .25); animation: fade .18s ease-out; }
   .tip::after { content: ""; position: absolute; left: var(--ax, 50%); width: 10px; height: 10px; margin-left: -5px; background: inherit; transform: rotate(45deg); }
   .tip.below::after { top: -5px; } .tip.above::after { bottom: -5px; }
 
@@ -410,10 +413,8 @@
     <div class="homebar"><h1 class="wordmark"><i aria-hidden="true"><b style="background:var(--hue-Guitar)"></b><b style="background:var(--hue-12-String)"></b><b style="background:var(--hue-Ukulele)"></b><b style="background:var(--hue-Banjo)"></b><b style="background:var(--hue-Bass)"></b><b style="background:var(--hue-Violin)"></b></i>StringHues</h1></div>
     <div id="homeLast"></div>
     <h2 class="hh">Choose your instrument</h2>
-    <p class="hsub">You go straight to its tuner.</p>
-    <div class="igrid" id="homeGrid"></div>
-    <div class="sec"><h2>This week</h2></div>
-    <div class="panel hstatus" style="margin-top:0"><button id="status"><span id="statusText"></span><span id="statusDots" aria-hidden="true"></span></button><button id="played">I played</button></div>
+    <div id="homeGrid"></div>
+    <div class="panel hstatus" style="margin-top:16px"><button id="status"><span id="statusText"></span><span id="statusDots" aria-hidden="true"></span></button><button id="played">I played</button></div>
     <div class="sec"><h2>Practice tools</h2></div>
     <div class="tools" id="homeTools"></div>
   </div>
@@ -438,7 +439,7 @@
   </section>
 
   <section id="gallery" class="screen wallscreen" hidden>
-    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Instrument wall</span><small id="galSub"></small></div><span></span></header>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Instruments</span><small id="galSub"></small></div><span></span></header>
     <div class="ggrid" id="ggrid"></div>
   </section>
 
@@ -456,7 +457,7 @@
   </section>
 
   <section id="practice" class="screen" hidden>
-    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Practice tools</span><small>The music desk</small></div><span></span></header>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Practice tools</span></div><span></span></header>
     <div id="practiceBody">
       <div id="ptimer"></div>
       <div class="rows ptools">
@@ -954,6 +955,7 @@ function lockIn() {
   const first = mode !== 'chromatic' && !tuned.has(sel);
   if (first) { onTuned(sel); noteTuned(); }
   const all = first && allTuned();
+  if (all) celebrate();
   buzz(all);
   chime(all);
   chimeUntil = performance.now() + (all ? 1600 : 1350); // the whole sound, tail included
@@ -965,6 +967,15 @@ const DIAL_DEG = 110;
 $('matrix').innerHTML = Array.from({ length: 25 }, (_, i) => i === 12 ? '<i class="mark"></i>' : '<i></i>').join('');
 $('grille').innerHTML = '<i></i>'.repeat(34);
 const DOTS = [...$('matrix').children], GRILLE = [...$('grille').children];
+DOTS.forEach((d, i) => d.style.setProperty('--i', i));
+// The rarest moment gets the biggest reaction: one sweep across the dot matrix the first time all strings are in tune
+let celebrated = false;
+function celebrate() {
+  if (celebrated) return;
+  celebrated = true;
+  $('matrix').classList.add('sweep');
+  setTimeout(() => $('matrix').classList.remove('sweep'), 1400);
+}
 
 function setTuning() {
   strings = TUNINGS[inst][tuning].split(' ').map(n => ({ label: n.slice(0, -1), oct: n.slice(-1), midi: midiOf(n) }));
@@ -1360,29 +1371,32 @@ const endPull = e => {
 $('sheet').addEventListener('pointerup', endPull);
 $('sheet').addEventListener('pointercancel', endPull);
 
-const presetsHtml = () => `<h2>Tuning Preset</h2><div class="rows">${row('changeInst', ICON.guitar, fullName(inst), 'Change instrument')}</div><p class="lbl">Tuning</p><div class="rows">${Object.keys(TUNINGS[inst]).filter(t => t !== 'Custom').concat(TUNINGS[inst].Custom ? ['Custom'] : []).map(t =>
-  `<button class="row glass${t === tuning ? ' sel' : ''}" data-act="tuning" data-t="${t}"><span class="ico">${ICON.wave}</span><span class="txt"><b>${t}</b><small>${notesOf(inst, t)}</small></span>${t === tuning ? `<span class="check">${ICON.check}</span>` : ICON.right}</button>`).join('')}
+const presetsHtml = () => `<h2>Tuning</h2><div class="rows">${row('changeInst', ICON.guitar, fullName(inst), 'Change instrument')}</div><p class="lbl">Tuning</p><div class="rows">${groupedTunings(Object.keys(TUNINGS[inst]).filter(t => t !== 'Custom').concat(TUNINGS[inst].Custom ? ['Custom'] : []), t =>
+  `<button class="row glass${t === tuning ? ' sel' : ''}" data-act="tuning" data-t="${t}"><span class="ico">${ICON.wave}</span><span class="txt"><b>${t}</b><small>${notesOf(inst, t)}</small></span>${t === tuning ? `<span class="check">${ICON.check}</span>` : ICON.right}</button>`)}
   <button class="row glass" data-act="custom"><span class="ico">${ICON.plus}</span><span class="txt"><b>Custom Tuning</b><small class="plain">${custom[inst] ? 'Edit your tuning' : 'Create your own'}</small></span>${ICON.right}</button></div>
   <p class="lbl">Reference</p><div class="rows">${row('openRef', ICON.tuneFork, `A4 ${a4} Hz`, 'Reference pitch')}</div>`;
 
-const customHtml = () => `<h2>Custom Tuning</h2><p class="hint">${esc(fullName(inst))}</p><div class="rows">${draft.map((m, i) =>
+const customHtml = () => `<h2>Custom tuning</h2><p class="hint">${esc(fullName(inst))}</p><div class="rows">${draft.map((m, i) =>
   `<div class="row glass"><span class="txt"><b>${nameOf(m)}</b><small class="plain">String ${draft.length - i}</small></span>
    <button class="step glass" data-act="step" data-i="${i}" data-d="-1" aria-label="Lower string ${draft.length - i}">−</button>
    <button class="step glass" data-act="step" data-i="${i}" data-d="1" aria-label="Raise string ${draft.length - i}">+</button></div>`).join('')}</div>
   <button class="cta" data-act="saveCustom">Save tuning</button>`;
 
-const optionsHtml = () => `<h2>Options</h2><div class="rows">
+const optionsHtml = () => `<h2>Options</h2><h3 class="grp">Tuning</h3><div class="rows">
   <button class="row glass" role="switch" aria-checked="${mode !== 'chromatic' && mode === 'auto'}" data-act="auto"><span class="ico">${ICON.target}</span><span class="txt"><b>Auto-detect string</b><small class="plain">Picks the string you play</small></span><span class="switch"></span></button>
   <button class="row glass" role="switch" aria-checked="${mode === 'chromatic'}" data-act="chromatic"><span class="ico">${ICON.wave}</span><span class="txt"><b>Chromatic mode</b><small class="plain">Shows any note you play</small></span><span class="switch"></span></button>
   <button class="row glass" role="switch" aria-checked="${fine}" data-act="fine"><span class="ico">${ICON.zoom}</span><span class="txt"><b>Fine tuning</b><small class="plain">Zooms the dial to ±10 cents, in tune at ±2</small></span><span class="switch"></span></button>
-  <button class="row glass" role="switch" aria-checked="${chimeOn}" data-act="chimeToggle"><span class="ico">${ICON.bell}</span><span class="txt"><b>In-tune chime</b><small class="plain">A soft bell when a string locks in tune</small></span><span class="switch"></span></button>
-  <button class="row glass" role="switch" aria-checked="${haptics}" data-act="haptics"><span class="ico">${ICON.pulse}</span><span class="txt"><b>Haptic feedback</b><small class="plain">Light taps on key presses, and when a string locks in tune</small></span><span class="switch"></span></button>
-  <button class="row glass" role="switch" aria-checked="${headView}" data-act="headView"><span class="ico">${ICON.peg}</span><span class="txt"><b>Headstock view</b><small class="plain">Shows which peg to turn, and which way</small></span><span class="switch"></span></button>
-  <button class="row glass" role="switch" aria-checked="${lefty}" data-act="lefty"><span class="ico">${ICON.hand}</span><span class="txt"><b>Left-handed</b><small class="plain">Mirrors the headstock</small></span><span class="switch"></span></button>
   <div class="row glass col"><div class="row-head"><span class="ico">${ICON.ear}</span><span class="txt"><b>Sensitivity</b><small class="plain">Noisy room ignores chatter; quiet room hears soft playing</small></span></div>
     <div class="seg glass">${Object.keys(SENSITIVITY).map(v => `<button data-act="sens" data-v="${v}" aria-pressed="${v === sensitivity}">${v}</button>`).join('')}</div></div>
   <div class="row glass col"><div class="row-head"><span class="ico">${ICON.tuneFork}</span><span class="txt"><b>A4 calibration</b><small class="plain">Standard is 440 Hz; orchestras often use 442</small></span></div>
     <span class="stepper"><button class="step glass" data-act="a4" data-d="-1" aria-label="Lower A4">−</button><b>${a4} Hz</b><button class="step glass" data-act="a4" data-d="1" aria-label="Raise A4">+</button></span></div>
+  </div><h3 class="grp">Feedback</h3><div class="rows">
+  <button class="row glass" role="switch" aria-checked="${chimeOn}" data-act="chimeToggle"><span class="ico">${ICON.bell}</span><span class="txt"><b>In-tune chime</b><small class="plain">A soft bell when a string locks in tune</small></span><span class="switch"></span></button>
+  <button class="row glass" role="switch" aria-checked="${haptics}" data-act="haptics"><span class="ico">${ICON.pulse}</span><span class="txt"><b>Haptic feedback</b><small class="plain">A tap when a string locks in tune, and a stronger one when all are done</small></span><span class="switch"></span></button>
+  </div><h3 class="grp">Display</h3><div class="rows">
+  <button class="row glass" role="switch" aria-checked="${headView}" data-act="headView"><span class="ico">${ICON.peg}</span><span class="txt"><b>Headstock view</b><small class="plain">Shows which peg to turn, and which way</small></span><span class="switch"></span></button>
+  <button class="row glass" role="switch" aria-checked="${lefty}" data-act="lefty"><span class="ico">${ICON.hand}</span><span class="txt"><b>Left-handed</b><small class="plain">Mirrors the headstock</small></span><span class="switch"></span></button>
+  </div><h3 class="grp">Tools and help</h3><div class="rows">
   <button class="row glass" data-act="chords"><span class="ico">${ICON.chords}</span><span class="txt"><b>Chords</b><small class="plain">156 chords, ear trainer and chord-change practice</small></span>${ICON.right}</button>
   <button class="row glass" data-act="feedback"><span class="ico">${ICON.mail}</span><span class="txt"><b>Send feedback</b><small class="plain">Opens an email to the developer. Nothing is sent until you press send</small></span>${ICON.right}</button></div>`;
 
@@ -1454,7 +1468,7 @@ function pipePlay(m) {
   o.start(t);
   pipe = { m, g, o };
 }
-const pipeHtml = () => `<h2>Pitch Pipe</h2><p class="hint">${esc(fullName(inst))}, ${esc(tuning)} tuning, A4 = ${a4} Hz. Tap a note to hold it, tap again to stop.</p>
+const pipeHtml = () => `<h2>Pitch pipe</h2><p class="hint">${esc(fullName(inst))}, ${esc(tuning)} tuning, A4 = ${a4} Hz. Tap a note to hold it, tap again to stop.</p>
   <div class="pipe">${strings.map(s => `<button class="glass" data-act="pipe" data-m="${s.midi}" aria-pressed="${pipe?.m === s.midi}">${s.label}<sub>${s.oct}</sub></button>`).join('')}</div>`;
 
 const diagramCache = new Map();   // chord SVGs drawn once per shape
@@ -1496,7 +1510,7 @@ const chip = (act, attr, v, on, label = v) => `<button class="glass" data-act="$
 function chordsHtml() {
   const c = chordFor(chordRoot, chordKind);
   if (c.frets) warmNotes(c.frets.map((f, i) => c.open[i] + f).filter((_, i) => c.frets[i] >= 0), c.voice);
-  return `<h2>Chord Library</h2>
+  return `<h2>Chord library</h2>
     <div class="roots">${CHORD_ROOTS.map(r => chip('root', 'r', r, r === chordRoot)).join('')}</div>
     <div class="kinds">${KIND_ORDER.map(k => chip('kind', 'k', k, k === chordKind)).join('')}</div>
     <div class="chord"><h3>${chordName(chordRoot, chordKind)}</h3><small>${c.label}</small>
@@ -1564,7 +1578,7 @@ $('allowMic').onclick = async () => {
 };
 $('skipMic').onclick = finishWelcome;
 $('careOther').onclick = () => ACTIONS.openBench();
-$('titleBtn').onclick = () => openSheet(presetsHtml(), 'Tuning preset');
+$('titleBtn').onclick = () => openSheet(presetsHtml(), 'Tuning');
 $('more').onclick = () => openSheet(optionsHtml(), 'Options');
 // Auto finds the string you play; Manual keeps the one you tap. Either leaves chromatic mode (that lives in Options)
 const setMode = m => { if (mode === m) return; mode = m; renderStrings(); idle(); refreshOptions(); };
@@ -1796,6 +1810,19 @@ function removeWithUndo(a, id, what, redraw) {
   toast(`${what} deleted`, () => { R.restore(a, gone); saveRoom(); redraw(); });
 }
 
+const BOWED_KEYS = ['Violin', 'Viola', 'Cello', 'Double Bass'];
+// Instrument keys in two groups, fretted then bowed, each under a plain heading (Home and the picker share this)
+const groupedKeys = (cls, key) => [['Fretted', INSTRUMENTS.filter(k => !BOWED_KEYS.includes(k))], ['Bowed', INSTRUMENTS.filter(k => BOWED_KEYS.includes(k))]]
+  .map(([h, list]) => `<h3 class="grp">${h}</h3><div class="${cls}">${list.map(key).join('')}</div>`).join('');
+// A list of more than seven tunings is split under plain headings; short lists stay flat
+const TUNING_GROUPS = [['Extended range', t => /^\d-string/.test(t)], ['Drop', t => /^(Double d|D)rop /i.test(t)], ['Open', t => /^Open |^DAD/.test(t)],
+  ['Standard and tuned down', t => /^(Standard|[A-G] standard|.* step down)$/.test(t)]];
+function groupedTunings(names, render) {
+  if (names.length <= 7) return names.map(render).join('');
+  const out = TUNING_GROUPS.map(([h]) => [h, []]).concat([['Other', []]]);
+  for (const t of names) { const i = TUNING_GROUPS.findIndex(([, f]) => f(t)); out[i < 0 ? 4 : i][1].push(t); }
+  return [3, 1, 2, 0, 4].map(i => out[i]).filter(([, l]) => l.length).map(([h, l]) => `<h3 class="grp">${h}</h3>${l.map(render).join('')}`).join('');
+}
 const strCount = k => TUNINGS[k][firstTuning(k)].split(' ').length * (k === 'Mandolin' ? 2 : 1);   // a mandolin's 4 notes are pairs of strings
 // An instrument key: its colour band, name and string count. Home, the picker and the wall use the same key
 const instKey = (k, act, pressed) => `<button class="icard" data-act="${act}" data-inst="${esc(k)}" style="--h:${hueOf(k)}"${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}><span class="bar-h" aria-hidden="true"></span><span><b>${esc(fullName(k))}</b><small>${strCount(k)} strings</small></span></button>`;
@@ -1805,7 +1832,7 @@ function renderRoom() {
   $('homeLast').innerHTML = last ? `<section class="panel hero" aria-label="Last used"><div class="lcd" aria-hidden="true"><div class="lcd-face"><div class="lcd-row"><span>Last used</span>${room.tuned[last] ? `<span>Tuned ${esc(dayLabel(room.tuned[last]).toLowerCase())}</span>` : ''}</div>
     <div class="dots">${esc(instName(last).toUpperCase())}</div><div class="sub">${esc(lt)}  ${esc(notesOf(last, lt))}</div></div></div>
     <button class="cta" data-act="tuneLast">${ICON.play}Tune ${esc(fullName(last).toLowerCase())}</button></section>` : '';
-  $('homeGrid').innerHTML = INSTRUMENTS.map(k => instKey(k, 'pickInst')).join('');
+  $('homeGrid').innerHTML = groupedKeys('igrid', k => instKey(k, 'pickInst'));
   $('homeTools').innerHTML = [['deskMetro', ICON.metro, 'Metronome'], ['deskPipe', ICON.pipe, 'Pitch pipe'], ['deskChords', ICON.chords, 'Chord library'], ['deskScales', ICON.bars, 'Scales'], ['toPractice', ICON.timer, 'Practice timer']]
     .map(([a, icon, t]) => `<button class="arow" data-act="${a}">${icon}<span><b>${t}</b></span></button>`).join('');
   renderStatus();
@@ -1814,9 +1841,11 @@ function renderRoom() {
 function renderGallery() {
   $('galSub').textContent = 'Tap to tune. The dots open tunings and care.';
   const today = isoDay(), dusty = k => room.tuned[k] && (Date.parse(today) - Date.parse(room.tuned[k])) / 864e5 > 14;
-  $('ggrid').innerHTML = INSTRUMENTS.map(k => { const d = dusty(k), n = strCount(k), when = room.tuned[k] ? `Tuned ${dayLabel(room.tuned[k]).toLowerCase()}` : 'Not tuned yet';
+  const wallRow = k => { const d = dusty(k), n = strCount(k), when = room.tuned[k] ? `Tuned ${dayLabel(room.tuned[k]).toLowerCase()}` : 'Not tuned yet';
     return `<div class="grow" style="--h:${hueOf(k)}"><button class="gtune" data-inst="${esc(k)}" aria-pressed="${k === inst}" aria-label="${esc(fullName(k))}, ${n} strings, ${esc(when.toLowerCase())}${k === inst ? ', current' : ''}${d ? ', over two weeks ago' : ''}. Tune">
-      <span class="bar-h" aria-hidden="true"></span><span class="txt"><b>${esc(fullName(k))}</b><small>${n} strings, ${esc(when.toLowerCase())}</small></span>${k === inst ? `<span class="on-mark" aria-hidden="true">${ICON.check}</span>` : ''}</button><button class="gmore" data-more="${esc(k)}" aria-label="More for ${esc(fullName(k))}: tunings, care and notes">${ICON.dots}</button></div>`; }).join('');
+      <span class="bar-h" aria-hidden="true"></span><span class="txt"><b>${esc(fullName(k))}</b><small>${n} strings, ${esc(when.toLowerCase())}</small></span>${k === inst ? `<span class="on-mark" aria-hidden="true">${ICON.check}</span>` : ''}</button><button class="gmore" data-more="${esc(k)}" aria-label="More for ${esc(fullName(k))}: tunings, care and notes">${ICON.dots}</button></div>`; };
+  $('ggrid').innerHTML = [['Fretted', INSTRUMENTS.filter(k => !BOWED_KEYS.includes(k))], ['Bowed', INSTRUMENTS.filter(k => BOWED_KEYS.includes(k))]]
+    .map(([h, list]) => `<h3 class="grp">${h}</h3>${list.map(wallRow).join('')}`).join('');
 }
 // Tapping an instrument opens its tuner; More opens its page (tunings, care, notes)
 $('ggrid').onclick = e => {
@@ -1839,8 +1868,8 @@ function renderHub() {
 function renderTunings() {
   $('tunSub').textContent = fullName(inst);
   const names = Object.keys(TUNINGS[inst]).filter(t => t !== 'Custom').concat(TUNINGS[inst].Custom ? ['Custom'] : []);
-  $('tunList').innerHTML = names.map(t => `<button class="row glass${t === tuning ? ' sel' : ''}" data-act="pickTuning" data-t="${esc(t)}" aria-pressed="${t === tuning}">
-      <span class="txt"><b>${esc(t)}</b><small>${notesOf(inst, t)}</small></span>${t === tuning ? ICON.check : ''}</button>`).join('')
+  $('tunList').innerHTML = groupedTunings(names, t => `<button class="row glass${t === tuning ? ' sel' : ''}" data-act="pickTuning" data-t="${esc(t)}" aria-pressed="${t === tuning}">
+      <span class="txt"><b>${esc(t)}</b><small>${notesOf(inst, t)}</small></span>${t === tuning ? ICON.check : ''}</button>`)
     + row('custom', ICON.plus, 'Custom tuning', 'Set each string yourself');
 }
 
@@ -1897,7 +1926,7 @@ function renderJournal() {
     ${shown.length ? `<ul class="entries">${shown.map(x => `<li class="glass${x.done ? ' done' : ''}" data-id="${esc(x.id)}"><div class="meta"><b>${esc(x.title || KIND1[x.kind])}</b><span>${esc(dayLabel(x.date))}</span></div>
       ${x.inst ? `<small class="inst">${esc(fullName(x.inst))}</small>` : ''}
       ${jEdit === x.id ? `<textarea class="field" maxlength="4000" aria-label="Edit entry">${esc(x.text)}</textarea><div class="acts"><button class="chip" data-j="save">Save</button><button class="chip" data-j="cancel">Cancel</button></div>`
-        : `<p>${esc(x.text)}</p><div class="acts">${x.kind === 'goal' ? `<button class="chip" data-j="done" aria-pressed="${x.done}">${x.done ? 'Achieved' : 'Mark achieved'}</button>` : ''}<button class="chip" data-j="edit">Edit</button><button class="chip danger" data-j="del">Delete</button></div>`}</li>`).join('')}</ul>`
+        : `<p>${esc(x.text)}</p><div class="acts">${x.kind === 'goal' ? `<button class="txtbtn" data-j="done" aria-pressed="${x.done}">${x.done ? 'Achieved' : 'Mark achieved'}</button>` : ''}<button class="txtbtn" data-j="edit">Edit</button><button class="txtbtn danger" data-j="del">Delete</button></div>`}</li>`).join('')}</ul>`
       : `<p class="empty">${jCat === 'all' ? 'Your practice log is empty. Start the timer on the practice screen, or set a goal.' : `No ${KINDS[jCat].toLowerCase()} yet.`}</p>`}`;
 }
 $('jBody').onclick = e => {
@@ -1917,7 +1946,7 @@ $('jBody').onclick = e => {
 
 // Settings: the tuner options as a screen, plus the look, data and about
 function renderSettings() {
-  $('setBody').innerHTML = optionsHtml().replace(/^<h2>Options<\/h2>/, '') + practiceRows() + `<h3>More</h3><div class="rows">${row('backup', ICON.check, 'Back up and restore', 'Keep your journal, lists and settings safe')}${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About Emberluth', 'Version, privacy, feedback')}</div>`;
+  $('setBody').innerHTML = optionsHtml().replace(/^<h2>Options<\/h2>/, '') + practiceRows() + `<h3>More</h3><div class="rows">${row('backup', ICON.check, 'Back up and restore', 'Keep your journal, lists and settings safe')}${row('dataInfo', ICON.check, 'Data and storage', 'What’s saved, and where')}${row('about', ICON.bell, 'About StringHues', 'Version, privacy, feedback')}</div>`;
 }
 function refreshOptions() { if (!$('settings').hidden) renderSettings(); else $('sheetBody').innerHTML = optionsHtml(); }
 const dataHtml = () => `<h2>Data and storage</h2><p class="hint">Everything stays on this phone and is never sent to us. Android backs it up to your own Google account if backup is on in your phone’s settings, and you can save a backup file any time from Settings › Back up and restore.</p>
@@ -1997,7 +2026,7 @@ const KEY_NAMES = ['C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', '
 const sc = { root: 'G', kind: 'Major pentatonic' };
 function scalesHtml() {
   const open = openMidis(), flat = FLAT.includes(sc.root) && !SHARP.includes(sc.root), marks = scaleMarks(open, pcOf(sc.root), SCALES[sc.kind]).map(m => ({ ...m, flat }));
-  return `<h2>Scales &amp; Arpeggios</h2><p class="hint">${esc(fullName(inst))}, ${esc(tuning)} tuning. Filled dots mark the root.</p>
+  return `<h2>Scales and arpeggios</h2><p class="hint">${esc(fullName(inst))}, ${esc(tuning)} tuning. Filled dots mark the root.</p>
     <div class="pair"><label>Root<select class="field" id="scRoot">${options(KEY_NAMES, sc.root)}</select></label>
       <label>Scale<select class="field" id="scKind">${options(Object.keys(SCALES), sc.kind)}</select></label></div>
     <div class="fwrap">${fretboardSvg(open, marks)}</div>
@@ -2044,7 +2073,7 @@ $('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b && !b
 for (const b of document.querySelectorAll('[data-back]')) { b.innerHTML = ICON.back; b.onclick = back; }
 for (const e of document.querySelectorAll('[data-ico]')) e.innerHTML = ICON[e.dataset.ico];
 // One list of the instruments the tuner supports: on Home and in the tuner's Change instrument sheet
-const pickerHtml = () => `<h2>Choose an instrument</h2><p class="hint">Tap one to tune it.</p><div class="pickgrid">${INSTRUMENTS.map(k => instKey(k, 'pickInst', k === inst)).join('')}</div>`;
+const pickerHtml = () => `<h2>Choose an instrument</h2><p class="hint">Tap one to tune it.</p>${groupedKeys('pickgrid', k => instKey(k, 'pickInst', k === inst))}`;
 const refHtml = () => `<h2>Reference pitch</h2><p class="hint">Concert A. 440 Hz is standard; many orchestras tune to 442.</p><div class="row glass col" data-ref><span class="stepper"><button class="step glass" data-act="a4" data-d="-1" aria-label="Lower A4">−</button><b>${a4} Hz</b><button class="step glass" data-act="a4" data-d="1" aria-label="Raise A4">+</button></span></div>`;
 
 function themeSelect(sel) {
@@ -2113,8 +2142,8 @@ Object.assign(ACTIONS, {
   startTuner: () => { room.startTuner = !room.startTuner; saveRoom(); refreshPractice(); },
 });
 
-// Haptics: a light tap for every key press (the haptics setting turns it off)
-document.addEventListener('click', e => { if (e.target.closest('.icard, .gtune, .gmore, .tabs button, .strings button, .cta, .mode-btn, .chip, .step, .seg button, .pipe button, .roots button, .kinds button, #played, .arow, .qa')) tick(); }, true);
+// Haptics are for moments that matter (a string locks in, all strings done, a switch flips, a day logged), not every tap
+document.addEventListener('click', e => { if (e.target.closest('[role="switch"], #played')) tick(); }, true);
 
 // Tips: a short label beside a control. tipOnce shows a tip the first time only; a long press on an icon key shows its name.
 let tipEl = null, tipTimer = 0;
@@ -2131,7 +2160,7 @@ document.addEventListener('pointerdown', e => { if (tipEl && !e.target.closest('
 const seenTips = new Set(Array.isArray(saved.tips) ? saved.tips.filter(t => typeof t === 'string').slice(0, 20) : []);
 function tipOnce(id, el, text) { if (seenTips.has(id) || !el || el.offsetParent === null || !$('sheet').hidden) return; seenTips.add(id); save(); showTip(el, text, 7000); }
 let pressTimer = 0;
-document.addEventListener('pointerdown', e => { const b = e.target.closest('.icon-btn[aria-label]'); if (b) pressTimer = setTimeout(() => { showTip(b, b.getAttribute('aria-label'), 2500); tick(); }, 500); });
+document.addEventListener('pointerdown', e => { const b = e.target.closest('.icon-btn[aria-label], .gmore[aria-label]'); if (b) pressTimer = setTimeout(() => { showTip(b, b.getAttribute('aria-label'), 2500); tick(); }, 500); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) document.addEventListener(ev, () => clearTimeout(pressTimer));
 
 function enterRoom() {

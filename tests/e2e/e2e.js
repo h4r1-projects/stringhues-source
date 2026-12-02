@@ -34,7 +34,7 @@
   idle(); ok('idle clears the lamps', !document.querySelector('.lamp.on'));
   await tap($('manualBtn'), 300); ok('Manual key switches detection and shows pressed', mode === 'manual' && $('manualBtn').getAttribute('aria-pressed') === 'true' && $('autoBtn').getAttribute('aria-pressed') === 'false' && $('modeTag').textContent === 'Manual');
   await tap($('autoBtn'), 300); ok('Auto key switches back', mode === 'auto' && $('autoBtn').getAttribute('aria-pressed') === 'true');
-  await tap($('titleBtn'), 400); ok('the title opens the tuning sheet with instrument and reference rows', sheetTitle() === 'Tuning Preset' && !!$('sheetBody').querySelector('[data-act="changeInst"]') && !!$('sheetBody').querySelector('[data-act="openRef"]'));
+  await tap($('titleBtn'), 400); ok('the title opens the tuning sheet with instrument and reference rows', sheetTitle() === 'Tuning' && !!$('sheetBody').querySelector('[data-act="changeInst"]') && !!$('sheetBody').querySelector('[data-act="openRef"]'));
   await tap($('sheetBody').querySelector('[data-act="changeInst"]'), 400); ok('Change instrument opens the picker with every instrument', sheetTitle() === 'Choose an instrument' && $('sheetBody').querySelectorAll('[data-act="pickInst"]').length === INSTRUMENTS.length);
   await tap($('sheetBody').querySelector('[data-inst="Violin"]'), 500); ok('picking another instrument stays on the tuner', vis() === 'tuner' && inst === 'Violin' && $('sheet').hidden || vis() === 'tuner' && inst === 'Violin');
   selectInst('Guitar'); await w(300); await tap($('titleBtn'), 400); { const rows = $('sheetBody').querySelectorAll('[data-act="tuning"]').length; ok('Tuning sheet lists every Guitar tuning', rows === Object.keys(TUNINGS.Guitar).filter(t => t !== 'Custom').length + (TUNINGS.Guitar.Custom ? 1 : 0), String(rows)); } closeSheet(); await w(350);
@@ -44,7 +44,7 @@
   room.lastInst = ''; saveRoom(); tab('gallery'); await w(300); await tap($('ggrid').querySelector('[data-inst="Mandolin"]'), 800); ok('opening a tuner from the Instruments tab records it as last used', saved().lastInst === 'Mandolin'); selectInst('Violin'); room.lastInst = 'Violin'; saveRoom();
   tab('room'); await w(300); ok('Tune last-used appears on later visits', /Tune violin/i.test($('homeLast').textContent));
   await tap($('homeLast').querySelector('button'), 500); ok('Tune last-used goes straight to the tuner', vis() === 'tuner' && inst === 'Violin'); tab('room'); await w(300);
-  for (const [act, h] of [['deskMetro', 'Metronome'], ['deskPipe', 'Pitch Pipe'], ['deskChords', 'Chord'], ['deskScales', 'Scales']]) { await tap($('homeTools').querySelector(`[data-act="${act}"]`), 400); ok(`home tool ${act}`, sheetTitle().startsWith(h), sheetTitle()); closeSheet(); await w(350); }
+  for (const [act, h] of [['deskMetro', 'Metronome'], ['deskPipe', 'Pitch pipe'], ['deskChords', 'Chord'], ['deskScales', 'Scales']]) { await tap($('homeTools').querySelector(`[data-act="${act}"]`), 400); ok(`home tool ${act}`, sheetTitle().startsWith(h), sheetTitle()); closeSheet(); await w(350); }
   await tap($('homeTools').querySelector('[data-act="toPractice"]'), 400); ok('Practice timer opens Practice', vis() === 'practice'); tab('room'); await w(300);
   ok('no ambience: nothing plays on Home', typeof startAmbience === 'undefined' && typeof amb === 'undefined');
   // weekly goal and status card
@@ -78,7 +78,7 @@
 
   // Practice, care and the practice log
   tab('practice'); await w(300);
-  for (const [act, h] of [['deskMetro', 'Metronome'], ['deskPipe', 'Pitch Pipe'], ['deskChords', 'Chord'], ['deskScales', 'Scales']]) {
+  for (const [act, h] of [['deskMetro', 'Metronome'], ['deskPipe', 'Pitch pipe'], ['deskChords', 'Chord'], ['deskScales', 'Scales']]) {
     await tap($('practiceBody').querySelector(`[data-act="${act}"]`)); ok(`practice: ${act}`, sheetTitle().startsWith(h), sheetTitle()); closeSheet(); await w(350);
   }
   selectInst('Guitar'); go('care'); await w(300); await tap($('careTabs').querySelector('[data-t="strings"]'));
