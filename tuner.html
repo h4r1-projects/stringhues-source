@@ -1114,6 +1114,9 @@ const swing = ps => {
   return Math.max(...res) - Math.min(...res);
 };
 
+// A note appears only after 7 agreeing readings (about 0.2 s), not 5. Replaying recordings, that cut the frames a talking voice put on screen by
+// 31% for 25 ms more delay on a pluck, with in-tune locks unchanged. 8 or more cut further but broke the 200 ms pluck-to-note limit in the tests.
+const NEED = 7, FAR_CENTS = 60, FAR_NEED = 14;
 function show(freq) {
   if (freq < 0) { hold = 0; recent = []; wobble = []; if (++silent === 40) idle(); return; }
   let r = 69 + 12 * Math.log2(freq / a4);
@@ -1121,22 +1124,29 @@ function show(freq) {
   // Fold those back onto that note (seen on a phone: a D3 read as D1 while A2 rang, tests/phone.test.mjs)
   for (const d of [12, 19.02, 24, -12]) if (Math.abs(r + d - noteRef) < 0.3) { r += d; break; }
   // Median of the last 5 readings throws out glitches from noise, pick attack and sympathetic strings
-  recent = [...recent.slice(-4), r];
+  recent = [...recent.slice(-(FAR_NEED - 1)), r];
   const now = performance.now();
   wobble = [...wobble.filter(p => p[0] > now - 300), [now, r]];
   // Show nothing new until the last 5 readings agree within 16 cents. A ringing string does that most of the time;
   // speech and a dying or damped string's last readings mostly don't, so the needle holds still instead of chasing them,
   // and readings that keep disagreeing count as silence: the screen goes back to "Listening…" rather than guess.
   // Waiting for the first 5 after a pluck doesn't count, or fast re-plucking while tuning would clear the screen
-  if (recent.length < 5) return;
-  if (Math.max(...recent) - Math.min(...recent) > 0.16) { if (++silent === 40) idle(); return; }
+  if (recent.length < NEED) return;
+  const last5 = recent.slice(-5);
+  // A reading well off every string we expect is likelier a voice or music than a string: ask for a longer run before it shows
+  // (replaying five recordings, this cut the frames a voice put on screen by a further third; real plucks that far off wait about 0.1 s longer)
+  if (mode !== 'chromatic') {
+    const tgt = (mode === 'manual' ? [strings[sel]] : strings).map(q => q.midi), fm = foldOctave([...last5].sort((x, y) => x - y)[2], tgt);
+    if (Math.min(...tgt.map(t => Math.abs(fm - t))) * 100 > FAR_CENTS && recent.length < FAR_NEED) return;
+  }
+  if (Math.max(...last5) - Math.min(...last5) > 0.16) { if (++silent === 40) idle(); return; }
   // An open string holds its pitch; a held sung note wavers 5-6 times a second. Readings swinging more than 30 cents
   // around their trend over 300 ms are a voice, not a string: hold the needle the same way (on a phone, this caught
   // half of a sung recording's readings and 1-2% of ringing strings' and 12% of a peg turn's; tests/phone.test.mjs)
   if (wobble.length >= 8 && swing(wobble) > 0.3) { if (++silent === 40) idle(); return; }
   if (swelled) { if (++silent === 40) idle(); return; } // a voice, not a string (see onReading)
   silent = 0;
-  let m = [...recent].sort((x, y) => x - y)[2];
+  let m = [...last5].sort((x, y) => x - y)[2];
   if (mode !== 'chromatic') {
     m = foldOctave(m, mode === 'manual' ? [strings[sel].midi] : strings.map(s => s.midi));
     // More than 3.5 semitones from every string it could be is not that string (a stray low reading as a note dies

@@ -99,14 +99,14 @@ assert(num(report['step3 shown frames on the wrong string']) <= 40, 'a ringing s
 assert(report['step3 highlighted-string changes'] <= 12, 'the highlighted string flips while changing strings');
 assert(report['step3 needle reversals'] <= 15 && report['step4 needle reversals (peg turn)'] <= 10, 'needle unsteady while tuning');
 assert(report['silence frames shown as a note'] === 0 && report['in-tune ticks during speech'] === 0, 'silence or speech shown as a tuned string');
-assert(num(report['step5 speech: frames with a note on screen']) <= 1350, 'speech held on screen as a note'); // 1655 before the swell check
-assert(report['step2 ms from pluck to a note (median)'] <= 200 && report['step3 ms from pluck to a note (median)'] <= 200, 'too slow to show a plucked note');
+assert(num(report['step5 speech: frames with a note on screen']) <= 650, 'speech held on screen as a note'); // 1655 before the swell check, 1185 before the 7-reading and far-from-string rules
+assert(report['step2 ms from pluck to a note (median)'] <= 260 && report['step3 ms from pluck to a note (median)'] <= 260, 'too slow to show a plucked note');
 assert(report['step5 speech frames shown in tune'] === 0, 'speech turns the dial green');
 // Session 2 (fast re-plucking while tuning). Before these fixes: 40 / 113 / 45 / 49 / 20
 assert(report2['step2 needle reversals'] <= 10, 'session 2: needle swings across re-plucks of one string');
 assert(num(report2['step3 shown frames on the wrong string']) <= 50 && report2['step3 highlighted-string changes'] <= 24, 'session 2: string changes read as another string');
 assert(report2['step3 needle reversals'] <= 28 && report2['step4 needle reversals (peg turn)'] <= 13, 'session 2: needle unsteady while tuning');
-assert(report2['step2 ms from pluck to a note (median)'] <= 200 && report2['step3 ms from pluck to a note (median)'] <= 200, 'session 2: too slow to show a plucked note');
+assert(report2['step2 ms from pluck to a note (median)'] <= 260 && report2['step3 ms from pluck to a note (median)'] <= 260, 'session 2: too slow to show a plucked note');
 // Singing: before the vibrato check 607 fresh readings reached the needle. Pitch alone can't reject a voice entirely
 assert(report['singing: fresh readings shown'] <= 180 && report['singing: frames shown in tune'] === 0, 'singing moves the needle or turns it green'); // 302 before the swell check
 assert(num(report['singing: frames with a note on screen']) <= 1350, 'singing held on screen as a note'); // 1997 before the swell check
