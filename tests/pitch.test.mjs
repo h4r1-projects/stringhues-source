@@ -101,7 +101,7 @@ assert.equal(foldOctave(16.1, [28, 33, 38, 43]), 28.1);         // and a sub-oct
 // Reference tones and chord notes come from the plucked-string model: every voice must be in tune, or players tuning
 // by ear would be tuned wrong. Measured on the full 48 kHz signal, a quarter-second after the pluck.
 {
-  const { VOICES, VOICE_OF, ksString } = new Function(grab(/const VOICES = \{[\s\S]*?\nfunction ksString[\s\S]*?\n}\n/) + 'return { VOICES, VOICE_OF, ksString };')();
+  const { VOICES, VOICE_OF, ksString } = new Function(grab(/const GUITAR_BODY[\s\S]*?\nfunction ksString[\s\S]*?\n}\n/) + 'return { VOICES, VOICE_OF, ksString };')();
   // each voice on the notes its instruments really play: every open string of every tuning, and an octave up for chords
   const notes = {};
   for (const [inst, tunings] of Object.entries(TUNINGS)) for (const t of Object.values(tunings)) for (const n of t.split(' '))

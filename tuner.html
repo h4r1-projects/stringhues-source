@@ -924,30 +924,40 @@ const notesOf = (k, t) => TUNINGS[k][t].split(' ').map(n => n.slice(0, -1)).join
 
 // Real string sound: a physical model of a plucked string (Karplus-Strong). A burst of noise, shaped by how bright
 // the pluck is and where along the string it's plucked, travels round a delay line one period long and loses a
-// little treble on every pass, exactly as a real string's overtones die before its fundamental.
+// little treble on every pass, exactly as a real string's overtones die before its fundamental. On top of that:
+// stiff: a dispersion allpass that sharpens the upper partials as a wound or thick string does (pitch stays exact);
+// pol: the string's two vibration planes, a hair apart in pitch, which gives the slow beating of a real guitar string;
+// click: the pick, nail or finger striking the string; body: the instrument's resonances (peaking filters: Hz, dB, Q).
 // sustain: decay time (s) for a low and a high string; bright: 0 soft..1 twangy; pos: pluck point along the string;
 // courses: strings per note (mandolin pairs), detuned by `spread` cents for their shimmer.
+// Bowed voices (bowed: true) are a sawtooth-like Helmholtz spectrum with a bridge-hill boost, a slow bow attack and a
+// little bow hiss. They have no vibrato on purpose: a reference tone to tune by must hold a steady pitch.
+const GUITAR_BODY = [[100, 4, 1.3], [200, 3, 1.6], [420, -1.5, 1], [1100, 1.5, 1.2], [2600, 2, .9], [5200, -2, .8]];
 const VOICES = {
-  steel: { sustain: [4.5, 2.2], bright: .62, pos: .14, courses: 1, spread: 0, level: .9 },
-  twelve: { sustain: [4, 2], bright: .66, pos: .13, courses: 2, spread: 1.5, level: .65 },
-  nylon: { sustain: [1.8, 1.1], bright: .3, pos: .22, courses: 1, spread: 0, level: 1.25 },
-  banjo: { sustain: [1.2, .75], bright: .92, pos: .07, courses: 1, spread: 0, level: 1.4 },
-  mandolin: { sustain: [1.7, 1.1], bright: .8, pos: .12, courses: 2, spread: 3, level: 1.1 },
-  bass: { sustain: [5, 3], bright: .38, pos: .2, courses: 1, spread: 0, level: 1 },
-  pizzicato: { sustain: [1.3, .8], bright: .5, pos: .3, courses: 1, spread: 0, level: 1 },
+  steel: { sustain: [4.5, 2.2], bright: .62, pos: .14, courses: 1, spread: 0, level: .9, stiff: -.06, pol: { cents: .8, mix: .35 }, click: .09, body: GUITAR_BODY },
+  twelve: { sustain: [4, 2], bright: .66, pos: .13, courses: 2, spread: 1.5, level: .65, stiff: -.06, click: .08, body: GUITAR_BODY },
+  nylon: { sustain: [1.8, 1.1], bright: .3, pos: .22, courses: 1, spread: 0, level: 1.25, stiff: -.02, pol: { cents: .9, mix: .3 }, click: .035, body: [[290, 4, 1.8], [580, 3, 1.5], [1500, -1.5, 1], [3400, 1, .9]] },
+  banjo: { sustain: [1.2, .75], bright: .92, pos: .07, courses: 1, spread: 0, level: 1.4, stiff: -.03, click: .16, body: [[420, 3, 1.2], [850, 5, 2], [1800, 3, 1.5], [3600, 2, 1], [7000, -2, .8]] },
+  mandolin: { sustain: [1.7, 1.1], bright: .8, pos: .12, courses: 2, spread: 3, level: 1.1, stiff: -.03, click: .1, body: [[310, 3, 1.6], [680, 3, 1.8], [2300, 2.5, 1.2], [4200, 1.5, 1]] },
+  bass: { sustain: [5, 3], bright: .38, pos: .2, courses: 1, spread: 0, level: 1, stiff: -.12, click: .06, body: [[62, 2, 1], [115, 3, 1.2], [820, 2, 1.4], [1900, 1.5, 1]] },
+  upright: { sustain: [2.4, 1.5], bright: .34, pos: .26, courses: 1, spread: 0, level: 1.05, stiff: -.1, click: .12, body: [[70, 4, 1.6], [140, 3, 1.5], [600, 2, 1.2], [1500, 1, 1]] },
+  pizzicato: { sustain: [1.3, .8], bright: .5, pos: .3, courses: 1, spread: 0, level: 1, stiff: -.02, click: .05, body: [[290, 3, 2], [460, 2.5, 2], [2900, 2, 1.4]] },
+  bowedHi: { bowed: true, sustain: [1.9, 1.9], courses: 1, spread: 0, level: .3, slope: 1.05, hill: 2900, hillGain: 1.1, hillW: 1100, noise: .012, body: [[290, 3, 2], [460, 2.5, 2], [2900, 3, 1.4], [7500, -3, .8]] },
+  bowedLow: { bowed: true, sustain: [1.9, 1.9], courses: 1, spread: 0, level: .26, slope: 1.2, hill: 1100, hillGain: 1, hillW: 500, noise: .014, body: [[100, 3, 1.8], [190, 3, 1.8], [1100, 2.5, 1.3], [4500, -3, .8]] },
 };
 const VOICE_OF = {
-  Guitar: 'steel', '12-String': 'twelve', Baritone: 'steel', Bass: 'bass', 'Double Bass': 'bass', Ukulele: 'nylon',
-  Violin: 'pizzicato', Viola: 'pizzicato', Cello: 'pizzicato', Banjo: 'banjo', 'Tenor Banjo': 'banjo',
+  Guitar: 'steel', '12-String': 'twelve', Baritone: 'steel', Bass: 'bass', 'Double Bass': 'upright', Ukulele: 'nylon',
+  Violin: 'bowedHi', Viola: 'bowedHi', Cello: 'bowedLow', Banjo: 'banjo', 'Tenor Banjo': 'banjo',
   Mandolin: 'mandolin',
 };
 
-// One plucked string at f Hz as samples. The fractional part of the period goes through an allpass so the pitch is
-// exact: these are the notes you tune by ear, so they must be in tune (tests/pitch.test.mjs checks it).
-function ksString(sr, f, v, rnd = Math.random) {
+// One plucked polarisation of a string at f Hz. The fractional part of the period goes through an allpass so the pitch
+// is exact; the dispersion allpass's delay at f is taken out of the loop for the same reason.
+function ksCore(sr, f, v, rnd, len) {
   const sustain = v.sustain[0] + (v.sustain[1] - v.sustain[0]) * Math.min(1, Math.max(0, Math.log2(f / 80) / 3));
-  const out = new Float32Array(Math.floor(sr * Math.min(5, sustain * 1.1)));
-  const D = sr / f - 0.5, n = Math.floor(D), C = (1 - (D - n)) / (1 + (D - n)); // the averaging filter adds half a sample
+  const out = new Float32Array(len), d = v.stiff || 0, w0 = 2 * Math.PI * f / sr;
+  const tau = d ? -(Math.atan2(-Math.sin(w0), d + Math.cos(w0)) - Math.atan2(-d * Math.sin(w0), 1 + d * Math.cos(w0))) / w0 : 0;
+  const D = sr / f - 0.5 - tau, n = Math.floor(D), C = (1 - (D - n)) / (1 + (D - n)); // the averaging filter adds half a sample
   const line = new Float32Array(n), a = .12 + .88 * v.bright, m = Math.max(1, Math.round(v.pos * n));
   let y = 0, peak = 0;
   for (let i = 0; i < n; i++) { y += a * ((rnd() * 2 - 1) - y); line[i] = y; }               // softer pluck = darker noise
@@ -956,35 +966,81 @@ function ksString(sr, f, v, rnd = Math.random) {
   for (let i = 0; i < n; i++) { line[i] -= mean; peak = Math.max(peak, Math.abs(line[i])); }
   for (let i = 0; i < n; i++) line[i] /= peak || 1;
   const loss = Math.pow(10, -3 / (f * sustain)); // 60 dB down after `sustain` seconds
-  let p = 0, prev = 0, apIn = 0, apOut = 0;
-  for (let i = 0; i < out.length; i++) {
+  let p = 0, prev = 0, apIn = 0, apOut = 0, dIn = 0, dOut = 0;
+  for (let i = 0; i < len; i++) {
     const x = line[p], avg = loss * (x + prev) / 2;
     prev = x;
     apOut = C * avg + apIn - C * apOut; apIn = avg;
-    line[p] = apOut; out[i] = x; p = p + 1 === n ? 0 : p + 1;
+    let w = apOut;
+    if (d) { w = d * apOut + dIn - d * dOut; dIn = apOut; dOut = w; }
+    line[p] = w; out[i] = x; p = p + 1 === n ? 0 : p + 1;
   }
   return out;
 }
 
-// Shared output: guitar-body resonances, a soft room, and a gentle limiter so a full strum never clips
-let soundOut = null;
-function stringBus(c) {
-  if (soundOut?.context === c) return soundOut;
-  const input = c.createGain(), comp = c.createDynamicsCompressor(), room = c.createConvolver(), wet = c.createGain();
-  const body = [[105, 3, 1.2], [220, 2.5, 1.4], [2800, -2, .8]].map(([fr, gain, q]) => {
-    const b = c.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = fr; b.gain.value = gain; b.Q.value = q; return b;
-  });
-  const ir = c.createBuffer(2, Math.floor(c.sampleRate * 1.6), c.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = ir.getChannelData(ch); let lp = 0;
-    for (let i = 0; i < d.length; i++) { lp += .35 * ((Math.random() * 2 - 1) - lp); d[i] = lp * Math.exp(-i / (c.sampleRate * .32)); }
+// A bowed note: one cycle of the harmonic series in a table, read at exactly f Hz with cubic interpolation.
+function bowString(sr, f, v, rnd) {
+  const N = 4096, table = new Float32Array(N), H = Math.min(60, Math.floor(0.45 * sr / f)), len = Math.floor(sr * v.sustain[0]);
+  let top = 0;
+  for (let h = 1; h <= H; h++) {
+    const fh = h * f, amp = h ** -v.slope * (1 + v.hillGain * Math.exp(-(((fh - v.hill) / v.hillW) ** 2)));
+    for (let i = 0; i < N; i++) table[i] += amp * Math.sin(2 * Math.PI * h * i / N);
   }
-  room.buffer = ir; wet.gain.value = .22;
-  comp.threshold.value = -14; comp.ratio.value = 3; comp.attack.value = .003; comp.release.value = .25;
-  [input, ...body].reduce((x, y) => x.connect(y)).connect(comp);
-  body[body.length - 1].connect(room).connect(wet).connect(comp);
-  comp.connect(c.destination);
-  return soundOut = input; // input.context (built in) tells which AudioContext this bus belongs to
+  for (let i = 0; i < N; i++) top = Math.max(top, Math.abs(table[i]));
+  for (let i = 0; i < N; i++) table[i] /= top || 1;
+  const out = new Float32Array(len), att = .07 * sr, rel = .14 * sr, step = f * N / sr; let ph = 0, hiss = 0;
+  for (let i = 0; i < len; i++) {
+    const k = Math.floor(ph), t = ph - k, p0 = table[(k + N - 1) % N], p1 = table[k % N], p2 = table[(k + 1) % N], p3 = table[(k + 2) % N];
+    const s = p1 + .5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
+    ph = (ph + step) % N; hiss += .3 * ((rnd() * 2 - 1) - hiss);
+    const env = Math.min(1, i / att) ** 1.5 * Math.min(1, (len - i) / rel) * Math.exp(-i / (sr * 3)) * (1 + .02 * Math.sin(2 * Math.PI * 5.1 * i / sr));
+    out[i] = (s + v.noise * hiss * (1 + 4 * Math.exp(-i / (sr * .05)))) * env * .9;
+  }
+  return out;
+}
+
+// One string sound as samples. Pitch is exact: these are the notes you tune by ear, so they must be in tune
+// (tests/pitch.test.mjs checks it).
+function ksString(sr, f, v, rnd = Math.random) {
+  if (v.bowed) return bowString(sr, f, v, rnd);
+  const sustain = v.sustain[0] + (v.sustain[1] - v.sustain[0]) * Math.min(1, Math.max(0, Math.log2(f / 80) / 3));
+  const len = Math.floor(sr * Math.min(5, sustain * 1.1)), pol = v.pol;
+  let out;
+  if (pol) {   // two vibration planes, weighted so their mean pitch is exactly f
+    const a = ksCore(sr, f * 2 ** (-pol.cents * pol.mix / 1200), v, rnd, len);
+    const b = ksCore(sr, f * 2 ** (pol.cents * (1 - pol.mix) / 1200), { ...v, sustain: v.sustain.map(x => x * .7) }, rnd, len);
+    out = a.map((x, i) => x * (1 - pol.mix) + b[i] * pol.mix);
+  } else out = ksCore(sr, f, v, rnd, len);
+  const nClick = Math.floor(sr * .004);   // the pick or nail: a few milliseconds of high-passed noise
+  for (let i = 1, prev = rnd() * 2 - 1; i < nClick; i++) { const w = rnd() * 2 - 1; out[i] += (v.click || 0) * (w - prev) * Math.exp(-i / (sr * .0009)); prev = w; }
+  return out;
+}
+
+// Shared output: each instrument's body resonances, a short clean room, a touch of air, and a gentle limiter so a full strum never clips
+let master = null;
+const buses = new Map();
+function stringBus(c, voice = 'steel') {
+  if (master?.context !== c) {
+    const comp = c.createDynamicsCompressor(), room = c.createConvolver(), wet = c.createGain(), air = c.createBiquadFilter();
+    const ir = c.createBuffer(2, Math.floor(c.sampleRate * 1.2), c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch); let lp = 0;
+      for (let i = 0; i < d.length; i++) { lp += .5 * ((Math.random() * 2 - 1) - lp); d[i] = lp * Math.exp(-i / (c.sampleRate * .26)); }
+    }
+    room.buffer = ir; wet.gain.value = .13;
+    air.type = 'highshelf'; air.frequency.value = 7000; air.gain.value = 1.5;
+    comp.threshold.value = -12; comp.ratio.value = 3; comp.attack.value = .003; comp.release.value = .25;
+    comp.connect(air).connect(c.destination); room.connect(wet).connect(comp);
+    master = { context: c, comp, room }; buses.clear();
+  }
+  if (!buses.has(voice)) {
+    const input = c.createGain();
+    const chain = (VOICES[voice]?.body || GUITAR_BODY).map(([fr, gain, q]) => { const b = c.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = fr; b.gain.value = gain; b.Q.value = q; return b; });
+    const last = [input, ...chain].reduce((x, y) => x.connect(y));
+    last.connect(master.comp); last.connect(master.room);
+    buses.set(voice, input);
+  }
+  return buses.get(voice);
 }
 
 const plucks = new Map(); // one computed take per note; strum timing and force vary each time
@@ -998,7 +1054,7 @@ function pluckBuffer(c, f, voice) {
 }
 const courseHz = (midi, v, k) => hzOf(midi) * 2 ** ((k ? 1 : -1) * (v.courses > 1 ? v.spread / 2 : 0) / 1200);
 function pluck(midi, delay = 0, voice = VOICE_OF[inst] || 'steel', level = 1) {
-  const c = audio(), v = VOICES[voice], t = c.currentTime + delay, bus = stringBus(c);
+  const c = audio(), v = VOICES[voice], t = c.currentTime + delay, bus = stringBus(c, voice);
   for (let k = 0; k < v.courses; k++) {
     const src = c.createBufferSource(), g = c.createGain();
     src.buffer = pluckBuffer(c, courseHz(midi, v, k), voice); g.gain.value = .32 * v.level * level;
@@ -1597,11 +1653,12 @@ function pipePlay(m) {
   const same = pipe?.m === m;
   pipeStop();
   if (same) return;
-  const c = audio(), t = c.currentTime, g = c.createGain(), o = c.createOscillator();
-  o.type = 'triangle'; o.frequency.value = hzOf(m);
+  const c = audio(), t = c.currentTime, g = c.createGain(), o = c.createOscillator(), imag = new Float32Array(33);
+  for (let h = 1; h < 33; h++) imag[h] = h ** -1.3;   // a reed pipe: every harmonic, fading smoothly, so the note is full but still steady
+  o.setPeriodicWave(c.createPeriodicWave(new Float32Array(33), imag)); o.frequency.value = hzOf(m);
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(0.2, t + 0.08);
-  o.connect(g).connect(c.destination);
+  o.connect(g).connect(stringBus(c, VOICE_OF[inst] || 'steel'));
   o.start(t);
   pipe = { m, g, o };
 }

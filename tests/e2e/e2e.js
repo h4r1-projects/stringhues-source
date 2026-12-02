@@ -78,6 +78,8 @@
   await tap($('careOther'), 400); ok('the care instrument list opens', sheetTitle() === 'Instrument care');
   await tap($('sheetBody').querySelector('[data-act="careFor"][data-inst="Viola"]'), 500); ok('choosing an instrument there shows its care page', vis() === 'care' && inst === 'Viola' && /Viola/.test($('careSub').textContent) && $('sheet').hidden || vis() === 'care' && inst === 'Viola');
   tab('practice'); await w(300); ok('Practice rows carry their current value', /bpm/.test($('valMetro').textContent) && $('valPipe').textContent.length > 0 && parseInt($('valTunings').textContent) > 0 && parseInt($('valScales').textContent) > 10);
+  { let bad = ''; for (const k of INSTRUMENTS) { try { selectInst(k); pluck(strings[0].midi, 0, undefined, 1); pipePlay(strings[0].midi); pipePlay(strings[0].midi); await w(30); } catch (e) { bad += `${k}: ${e.message}; `; } }
+    ok('every instrument plays its tap sound and pitch pipe without error', bad === '', bad); selectInst('Guitar'); }
   { room.walked = false; tab('room'); await w(1100);
     ok('the Home walkthrough starts on a first visit with Skip and 4 steps', !$('walk').hidden && $('walkSkip').textContent === 'Skip' && /^1 of [34]$/.test($('walkStep').textContent) && walkSteps.some(x => x.h === 'Find your way around') && $('walkNext').textContent === 'Next');
     ok('its spotlight sits over the control and Next is a 48 px target', $('walkHole').getBoundingClientRect().height > 20 && $('walkNext').getBoundingClientRect().height >= 48);
