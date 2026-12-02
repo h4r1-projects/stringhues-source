@@ -23,8 +23,8 @@
     --focus: #1859a3; --scrim: rgb(20 19 17 / .55);
     --font-dot: "Doto", ui-monospace, monospace; --font-engrave: "Chivo Mono", ui-monospace, monospace; --font: "Hanken Grotesk", system-ui, sans-serif;
     --r-key: 3px; --r-panel: 4px;
-    --hue-Guitar: #e4572e; --hue-12-String: #f0a202; --hue-Baritone: #7a4a1d; --hue-Bass: #3a86c8; --hue-Double-Bass: #30638e; --hue-Ukulele: #8fb339;
-    --hue-Violin: #c2549d; --hue-Viola: #8e6c8a; --hue-Cello: #d1495b; --hue-Banjo: #2bb39b; --hue-Tenor-Banjo: #1f6f50; --hue-Mandolin: #6d7f99;
+    --hue-Guitar: #d8334a; --hue-12-String: #f0a202; --hue-Baritone: #7a4a1d; --hue-Bass: #3a86c8; --hue-Double-Bass: #30638e; --hue-Ukulele: #8fb339;
+    --hue-Violin: #c2549d; --hue-Viola: #8e6c8a; --hue-Cello: #6a4c93; --hue-Banjo: #2bb39b; --hue-Tenor-Banjo: #1f6f50; --hue-Mandolin: #6d7f99;
     /* names the script reads: tuner state colours and a few drawing colours */
     --idle: var(--ink); --tuned: var(--state-ok); --flat: var(--state-low); --sharp: var(--state-high);
     --text: var(--ink); --muted: var(--ink-2); --faint: var(--key-shade); --edge: var(--key-edge); --glass: var(--key); --glass-hi: var(--panel);
@@ -157,7 +157,7 @@
   @keyframes in-right { from { opacity: 0; transform: translateX(16px); } }
   @keyframes in-left { from { opacity: 0; transform: translateX(-16px); } }
   .bar { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; min-height: 52px; position: sticky; top: 0; z-index: 6; background: var(--enclosure); }
-  .title { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+  .title { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-width: 0; min-height: 52px; }
   .title:focus, h1:focus { outline: none; }
   .title span { display: inline-flex; align-items: center; gap: 8px; font: 700 18px/1.2 var(--font); }
   .title span i.hue { width: 18px; height: 5px; border-radius: 3px; background: var(--h, var(--action)); flex: none; }
@@ -216,7 +216,7 @@
   .arow .chev { flex: none; color: var(--engrave); } .arow .chev svg { width: 18px; height: 18px; }
 
   /* Instruments wall and hub */
-  .ggrid .grp { margin: 0; padding: 16px 16px 8px; }
+  .ggrid .grp, .rows .grp { margin: 0; padding: 12px 16px 4px; }
   .ggrid { display: flex; flex-direction: column; margin-top: 12px; background: var(--panel); border-radius: var(--r-panel); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
   .grow { display: flex; align-items: center; } .grow + .grow { border-top: 1px solid var(--rule); }
   .gtune { flex: 1; min-width: 0; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 8px 4px 8px 16px; text-align: left; }
@@ -328,20 +328,19 @@
   .matrix i.mark { background: none; position: relative; }
   .matrix i.mark::after { content: ""; position: absolute; left: 50%; top: -7px; bottom: -7px; width: 2px; margin-left: -1px; background: var(--lcd-ink); }
   .scale { display: flex; justify-content: space-between; font: 600 12px/1 var(--font-engrave); letter-spacing: .08em; text-transform: uppercase; }
-  .grille { display: grid; grid-template-columns: repeat(34, 1fr); gap: 3px; padding: 12px 4px 2px; }
-  .grille i { aspect-ratio: 1; border-radius: 50%; background: var(--key-shade); opacity: .4; }
-  .grille i.lv { background: var(--ink); opacity: 1; }
-  .grille i.lv.hot { background: var(--action); }
   #state { text-align: center; margin: 16px 0 4px; font: 700 24px/1.2 var(--font); color: var(--state); min-height: 1.2em; }
   #sub { text-align: center; color: var(--ink-2); min-height: 1.45em; }
   #retry { align-self: center; margin-top: 12px; padding: 12px 16px; min-height: 48px; font-weight: 600; }
   /* on tall phones the display stays at the top and the string keys and dock sit at the bottom, in thumb reach */
-  .strings-head { display: flex; justify-content: space-between; align-items: center; margin: auto 4px 12px; padding-top: 24px; }
+  .strings-head { display: flex; justify-content: space-between; align-items: center; margin: auto 4px 0; padding-top: 0; }
   .strings { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 8px; position: relative; }
   .strings button { position: relative; min-height: 72px; padding: 8px 0 12px; display: grid; justify-items: center; align-content: space-between; gap: 8px; }
   .strings button .n { font: 600 11px/1 var(--font-engrave); letter-spacing: .06em; color: var(--engrave); }
   .strings button b { font: 700 21px/1 var(--font); }
   .strings button.on { box-shadow: 0 0 0 2px var(--state); }
+  .strings:not(.rail):not(.head) button.on { background: var(--ink); color: var(--enclosure); border-color: var(--ink); }
+  .strings:not(.rail):not(.head) button.on .n { color: inherit; }
+  .strings button b sub { font-size: 11px; font-weight: 600; margin-left: 1px; }
   .strings button.done .led { background: var(--state-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--state-ok) 30%, transparent); }
   .strings button.next:not(.on) b { text-decoration: underline 2px; text-underline-offset: 4px; }
   /* which way to turn, above the string being tuned */
@@ -390,7 +389,7 @@
   .tip.below::after { top: -5px; } .tip.above::after { bottom: -5px; }
 
   /* skeleton: the display pulses only if the microphone takes longer than 150 ms to answer */
-  .warming .matrix i, .warming .grille i { animation: pulse 1.1s ease-in-out infinite; } .warming #note { opacity: .35; }
+  .warming .matrix i, .warming .signal .sig { animation: pulse 1.1s ease-in-out infinite; } .warming #note { opacity: .35; }
   @keyframes pulse { 50% { opacity: .5; } }
 
   /* Welcome */
@@ -398,15 +397,44 @@
   .welcome .wordmark { font-size: 28px; margin-top: 8px; }
   .welcome .wordmark i { grid-template-columns: repeat(6, 4px); gap: 4px; height: 24px; }
   .welcome .lead { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink-2); max-width: 36ch; }
-  .perks { list-style: none; padding: 0; margin: 4px 0; display: flex; flex-direction: column; text-align: left; background: var(--panel); border-radius: var(--r-panel); box-shadow: inset 0 0 0 1px var(--rule); }
-  .perks li { display: flex; gap: 16px; align-items: center; padding: 12px 16px; }
-  .perks li + li { border-top: 1px solid var(--rule); }
   .mic { padding: 16px; text-align: left; display: flex; flex-direction: column; gap: 8px; margin-top: auto; background: var(--panel); border-radius: var(--r-panel); box-shadow: inset 0 0 0 1px var(--rule); }
   .mic small { color: var(--ink-2); font-size: 14px; }
   .welcome .cta { margin-top: 4px; } .welcome .link { align-self: center; }
 
   .dock .mode-btn { white-space: nowrap; padding: 0 8px; }
   @media (max-width: 359px) { .dock { grid-template-columns: 1fr 1fr; } #checkBtn { grid-column: 1 / -1; } }
+
+  /* ----- Status chips, string rails, signal line, value rows, welcome hero ----- */
+  .chips { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; margin: 0 0 4px; min-width: 0; }
+  .schip { display: inline-flex; align-items: center; min-height: 48px; max-width: 100%; color: var(--ink-2); font: 600 14px/1 var(--font); }
+  .schip .box { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 8px; border: 1px solid var(--key-edge); border-radius: var(--r-key); background: var(--key); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  button.schip:active .box { background: var(--ink); color: var(--enclosure); border-color: var(--ink); }
+  #chipMic .led { width: 8px; height: 8px; } #chipMic.live .led { background: var(--state-ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--state-ok) 30%, transparent); }
+  #chipTune { flex: 0 1 auto; min-width: 0; }
+  .head-toggle { min-height: 48px; padding: 0 12px; font: 600 13px/1 var(--font); color: var(--ink-2); border-radius: var(--r-key); }
+  .head-toggle[aria-pressed="true"] { color: var(--ink); text-decoration: underline 2px var(--action); text-underline-offset: 6px; }
+  .head-toggle:active { background: var(--well); }
+  #chipMic .box { border-color: transparent; background: none; padding-left: 0; }   /* status, not a button: no edge, no fill */
+  .strings.rail { display: flex; flex-direction: column; gap: 0; background: var(--panel); border-radius: var(--r-panel); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
+  .strings.rail button { display: grid; grid-template-columns: 20px 1fr 44px 12px; align-items: center; justify-items: stretch; align-content: center; gap: 12px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 0; background: none; text-align: left; }
+  .strings.rail button + button { border-top: 1px solid var(--rule); }
+  .strings.rail .n { font: 600 12px/1 var(--font-engrave); color: var(--engrave); }
+  .strings.rail .wire { height: var(--t, 2px); background: var(--key-edge); }
+  .strings.rail button b { justify-self: end; font: 700 22px/1 var(--font); } .strings.rail b sub { font-size: 12px; font-weight: 600; margin-left: 2px; }
+  .strings.rail button.on { background: var(--well); box-shadow: inset 3px 0 0 var(--state); } .strings.rail button.on .wire { background: var(--state); }
+  .strings.rail button.done .wire { background: var(--state-ok); }
+  .strings.rail button.next:not(.on) b { text-decoration: none; }
+  .strings.rail button.next:not(.on) .wire { background: var(--ink-2); }
+  .strings.rail button:active { background: var(--ink); color: var(--enclosure); } .strings.rail button:active .n { color: inherit; }
+  .strings.rail[data-dir] button.on::after { top: 50%; left: auto; right: 44px; transform: translateY(-50%); }
+  .signal { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 12px 4px 0; }
+  .signal .sig { height: 6px; background: color-mix(in srgb, var(--key-edge) 45%, transparent); position: relative; } .signal .sig i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--ink); } .signal.hot .sig i { background: var(--action); }
+  #sigDb { min-width: 6ch; text-align: right; font-variant-numeric: tabular-nums; }
+  #cents small.hz { margin-top: 4px; opacity: .8; }
+  .row .val { flex: none; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .welcome .hero { position: relative; height: 232px; margin: 4px -16px 0; display: flex; }
+  .welcome .bands { position: absolute; inset: 0; display: flex; } .welcome .bands i { flex: 1; }
+  .welcome .display { position: relative; margin: 0; align-self: flex-end; padding: 0 16px 16px; font: 900 62px/.92 var(--font-dot); letter-spacing: -.02em; color: #181b1d; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-property: color, background-color, border-color, opacity !important; transition-duration: .12s !important; } }
   /* Increase Contrast: stronger edges, hairlines and secondary text, in both themes */
   @media (prefers-contrast: more) {
@@ -444,8 +472,10 @@
 <div class="app" role="main">
   <section id="welcome" class="screen welcome" hidden>
     <h1 class="wordmark"><i aria-hidden="true"><b style="background:var(--hue-Guitar)"></b><b style="background:var(--hue-12-String)"></b><b style="background:var(--hue-Ukulele)"></b><b style="background:var(--hue-Banjo)"></b><b style="background:var(--hue-Bass)"></b><b style="background:var(--hue-Violin)"></b></i>StringHues</h1>
+    <div class="hero" aria-hidden="true"><div class="bands"><i style="background:var(--hue-Guitar)"></i><i style="background:var(--hue-12-String)"></i><i style="background:var(--hue-Ukulele)"></i><i style="background:var(--hue-Banjo)"></i><i style="background:var(--hue-Bass)"></i><i style="background:var(--hue-Violin)"></i></div><p class="display">Tune<br>every<br>string</p></div>
     <p class="lead">A tuner and practice kit for every string instrument, from ukulele to double bass.</p>
-    <ul class="perks" id="perks"></ul>
+    <p class="lbl">Pick your instrument</p>
+    <div class="igrid" id="welcomeInst"></div>
     <div class="mic"><b>The tuner listens through your microphone</b><small>Sound is analysed on this phone as you play. Nothing is recorded, stored or sent anywhere.</small></div>
     <button class="cta" id="allowMic">Allow microphone</button>
     <button class="link" id="skipMic">Continue without the tuner</button>
@@ -474,11 +504,11 @@
     <div id="practiceBody">
       <div id="ptimer"></div>
       <div class="rows ptools">
-        <button class="row" data-act="deskMetro"><span class="ico" data-ico="metro"></span><span class="txt"><b>Metronome</b><small>2/4 to 6/8, 30 to 240 BPM</small></span><span class="chev" data-ico="right"></span></button>
-        <button class="row" data-act="deskPipe"><span class="ico" data-ico="tuneFork"></span><span class="txt"><b>Pitch pipe</b><small>Hear each open string</small></span><span class="chev" data-ico="right"></span></button>
-        <button class="row" data-act="deskChords"><span class="ico" data-ico="chords"></span><span class="txt"><b>Chord library</b><small>156 guitar chords and more</small></span><span class="chev" data-ico="right"></span></button>
-        <button class="row" data-act="deskScales"><span class="ico" data-ico="scale"></span><span class="txt"><b>Scales</b><small>Every shape on your neck</small></span><span class="chev" data-ico="right"></span></button>
-        <button class="row" data-act="toTunings"><span class="ico" data-ico="wave"></span><span class="txt"><b>Alternate tunings</b><small>Drop D, DADGAD and more for your instrument</small></span><span class="chev" data-ico="right"></span></button>
+        <button class="row" data-act="deskMetro"><span class="ico" data-ico="metro"></span><span class="txt"><b>Metronome</b><small>2/4 to 6/8, 30 to 240 BPM</small></span><span class="val" id="valMetro"></span><span class="chev" data-ico="right"></span></button>
+        <button class="row" data-act="deskPipe"><span class="ico" data-ico="tuneFork"></span><span class="txt"><b>Pitch pipe</b><small>Hear each open string</small></span><span class="val" id="valPipe"></span><span class="chev" data-ico="right"></span></button>
+        <button class="row" data-act="deskChords"><span class="ico" data-ico="chords"></span><span class="txt"><b>Chord library</b><small>Guitar chords</small></span><span class="val" id="valChords"></span><span class="chev" data-ico="right"></span></button>
+        <button class="row" data-act="deskScales"><span class="ico" data-ico="scale"></span><span class="txt"><b>Scales</b><small>Scales and arpeggios</small></span><span class="val" id="valScales"></span><span class="chev" data-ico="right"></span></button>
+        <button class="row" data-act="toTunings"><span class="ico" data-ico="wave"></span><span class="txt"><b>Alternate tunings</b><small>Drop D, DADGAD and more for your instrument</small></span><span class="val" id="valTunings"></span><span class="chev" data-ico="right"></span></button>
       </div>
     </div>
   </section>
@@ -491,7 +521,7 @@
   </section>
 
   <section id="settings" class="screen" hidden>
-    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Settings</span><small>Tuner, look and data</small></div><span></span></header>
+    <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span>Settings</span></div><span></span></header>
     <div id="setBody"></div>
   </section>
 
@@ -507,6 +537,11 @@
       <button class="title" id="titleBtn"></button>
       <button class="icon-btn glass" id="more" aria-label="Options"></button>
     </header>
+    <div class="chips" id="chips">
+      <span class="schip" id="chipMic"><span class="box"><span class="led" aria-hidden="true"></span><span id="chipMicText">Mic off</span></span></span>
+      <button class="schip" id="chipTune" aria-label="Change tuning"><span class="box" id="chipTuneText"></span></button>
+      <button class="schip" id="chipRef" aria-label="Change reference pitch"><span class="box" id="chipRefText"></span></button>
+    </div>
     <section class="panel device" id="dial" aria-label="Tuner">
       <div class="lamps" aria-hidden="true">
         <span class="lamp low" id="lampLow"><span class="led"></span><span class="engrave">Low</span></span>
@@ -519,12 +554,12 @@
         <div class="matrix" id="matrix" aria-hidden="true"></div>
         <div class="scale" aria-hidden="true"><span>Flat</span><span>Sharp</span></div>
       </div></div>
-      <div class="grille" id="grille" role="img" aria-label="Microphone level"></div>
+      <div class="signal" id="signal" role="img" aria-label="Microphone level"><span class="engrave">Signal</span><span class="sig"><i id="sigFill"></i></span><span class="engrave" id="sigDb">off</span></div>
     </section>
     <div id="state" aria-live="polite">Play a string</div>
     <div id="sub">Listening…</div>
     <button class="glass" id="retry" hidden>Try again</button>
-    <div class="strings-head"><span class="engrave">Strings</span><span class="engrave" id="tunedCount"></span></div>
+    <div class="strings-head"><span class="engrave">Strings</span><button class="head-toggle" id="headToggle" aria-pressed="false" aria-label="Headstock view">Headstock</button><span class="engrave" id="tunedCount"></span></div>
     <div class="strings" id="strings"></div>
     <div class="dock">
       <button class="mode-btn glass" id="autoBtn" aria-pressed="true" aria-describedby="autoTip"><span data-ico="wave"></span>Auto</button>
@@ -981,8 +1016,7 @@ function lockIn() {
 // Display geometry: ±50 cents (±10 in fine mode) maps to ±DIAL_DEG, shown as 12 dots either side of the centre mark
 const DIAL_DEG = 110;
 $('matrix').innerHTML = Array.from({ length: 25 }, (_, i) => i === 12 ? '<i class="mark"></i>' : '<i></i>').join('');
-$('grille').innerHTML = '<i></i>'.repeat(34);
-const DOTS = [...$('matrix').children], GRILLE = [...$('grille').children];
+const DOTS = [...$('matrix').children];
 DOTS.forEach((d, i) => d.style.setProperty('--i', i));
 // The rarest moment gets the biggest reaction: one sweep across the dot matrix the first time all strings are in tune
 let celebrated = false;
@@ -1009,9 +1043,16 @@ const fullName = k => k === '12-String' ? '12-string guitar' : k; // where there
 
 // Each instrument's colour band: identity only, never a state
 const hueOf = k => `var(--hue-${k.replace(/ /g, '-')})`;
+// The row of status chips under the title: is the mic live, which tuning and mode, which reference pitch. Tuning and pitch open their sheets.
+function renderChips() {
+  const live = !!stream;
+  $('chipMic').classList.toggle('live', live); $('chipMicText').textContent = live ? 'Mic live' : 'Mic off';
+  $('chipTuneText').textContent = tuning; $('chipRefText').textContent = `A4 ${a4} Hz`;
+}
 function renderHeader() {
   $('tuner').style.setProperty('--h', hueOf(inst));
-  $('titleBtn').innerHTML = `<span><i class="hue" aria-hidden="true"></i>${esc(fullName(inst))}</span><small>${esc(tuning)} tuning, A4 ${a4} Hz</small>`;
+  $('titleBtn').innerHTML = `<span><i class="hue" aria-hidden="true"></i>${esc(fullName(inst))}</span>`;
+  renderChips();
   $('titleBtn').setAttribute('aria-label', `${fullName(inst)}, ${tuning} tuning, A4 ${a4} hertz. Change instrument, tuning or reference pitch`);
 }
 
@@ -1048,15 +1089,20 @@ function renderStrings() {
   // the dock shows the detection mode: Auto picks the string you play, Manual keeps the one you tapped
   $('autoBtn').setAttribute('aria-pressed', mode === 'auto'); $('manualBtn').setAttribute('aria-pressed', mode === 'manual');
   const modeName = mode === 'manual' ? 'Manual' : mode === 'chromatic' ? 'Chromatic' : 'Auto';
-  put('modeTag', modeName);
-  put('tunedCount', mode === 'chromatic' ? 'Any note' : `Tuned ${tuned.size} of ${strings.length}`);
+  put('modeTag', modeName); renderChips();
+  $('headToggle').setAttribute('aria-pressed', headView); put('tunedCount', mode === 'chromatic' ? 'Any note' : `Tuned ${tuned.size} of ${strings.length}`);
   const box = $('strings'), head = headView ? pegLayout(strings.length) : null;
-  box.className = 'strings' + (head ? ' head' : '');
-  box.style.setProperty('--n', Math.min(strings.length, 7));
+  const rail = !head && strings.length <= 6;   // up to six strings stand as rails (so the dock stays on screen); 7, 8 and 12 strings keep the grid of keys
+  box.className = 'strings' + (head ? ' head' : rail ? ' rail' : '');
+  box.style.setProperty('--n', strings.length > 8 ? 6 : Math.min(strings.length, 7));
   box.style.aspectRatio = head ? `300 / ${head.h}` : '';
   box.style.setProperty('--peg', head && head.h > 260 ? '38px' : '46px');
-  box.innerHTML = (head ? headstockSvg(head) : '') + strings.map((s, i) =>
-    `<button class="glass${head ? (head.pegs[i].x < 150 ? ' l' : ' r') : ''}${mode !== 'chromatic' && i === sel ? ' on' : ''}${tuned.has(i) ? ' done' : ''}${mode !== 'chromatic' && i === nextUp ? ' next' : ''}" data-i="${i}"${head ? ` style="left:${(head.pegs[i].x / 3).toFixed(2)}%;top:${(head.pegs[i].y / head.h * 100).toFixed(2)}%"` : ''} aria-label="${s.label}${s.oct}${tuned.has(i) ? ', tuned' : i === nextUp ? ', up next' : ''}. Play reference tone"><span class="n" aria-hidden="true">${strings.length - i}</span><b>${s.label}</b><span class="led" aria-hidden="true"></span></button>`).join('');
+  const cls = (i, extra = '') => `${extra}${mode !== 'chromatic' && i === sel ? ' on' : ''}${tuned.has(i) ? ' done' : ''}${mode !== 'chromatic' && i === nextUp ? ' next' : ''}`;
+  const label = (s, i) => `${s.label}${s.oct}${tuned.has(i) ? ', tuned' : i === nextUp ? ', up next' : ''}. Play reference tone`;
+  box.innerHTML = rail ? strings.map((s, i) =>
+    `<button class="glass${cls(i)}" data-i="${i}" aria-label="${label(s, i)}"><span class="n" aria-hidden="true">${strings.length - i}</span><span class="wire" aria-hidden="true" style="--t:${(4 - 3 * i / Math.max(1, strings.length - 1)).toFixed(1)}px"></span><b>${s.label}<sub>${s.oct}</sub></b><span class="led" aria-hidden="true"></span></button>`).join('')
+    : (head ? headstockSvg(head) : '') + strings.map((s, i) =>
+    `<button class="glass${cls(i, head ? (head.pegs[i].x < 150 ? ' l' : ' r') : '')}" data-i="${i}"${head ? ` style="left:${(head.pegs[i].x / 3).toFixed(2)}%;top:${(head.pegs[i].y / head.h * 100).toFixed(2)}%"` : ''} aria-label="${label(s, i)}"><span class="n" aria-hidden="true">${strings.length - i}</span><b>${s.label}<sub>${s.oct}</sub></b><span class="led" aria-hidden="true"></span></button>`).join('');
 }
 
 // Detection only sets targets; draw() runs every frame, so the dial moves at the display's own refresh rate
@@ -1065,7 +1111,7 @@ const shown = {};
 const put = (id, html) => { if (shown[id] !== html) { shown[id] = html; $(id).innerHTML = html; } }; // skip DOM writes that change nothing
 const setColor = c => { if (c !== color) { color = c; $('tuner').style.setProperty('--state', `var(--${c})`);
   $('lampLow').classList.toggle('on', c === 'flat'); $('lampOk').classList.toggle('on', c === 'tuned'); $('lampHigh').classList.toggle('on', c === 'sharp'); } };
-let micLevel = 0; // loudness (rms) of the latest string-like note, shown on the grille
+let micLevel = 0; // loudness (rms) of the latest string-like note, shown on the signal line
 
 function draw(t) {
   const dt = Math.min(64, t - (lastFrame || t));
@@ -1074,9 +1120,11 @@ function draw(t) {
   // the dots run from the centre mark toward the reading; in tune, the two beside the mark light
   const k = arcFull ? 0 : Math.max(-12, Math.min(12, Math.round(needleNow / DIAL_DEG * 12))), key = arcFull ? 'ok' : k;
   if (key !== shown.dots) { shown.dots = key; DOTS.forEach((d, i) => { const j = i - 12; d.classList.toggle('lit', arcFull ? Math.abs(j) === 1 : j !== 0 && (k < 0 ? j >= k && j < 0 : j <= k && j > 0)); }); }
-  // mic level: nothing below 3x the loudness gate (room noise, a phone lying on a bed, a murmur), then up to -10 dB (a hard pluck) across the 34 grille dots
+  // mic level: nothing below 3x the loudness gate (room noise, a phone lying on a bed, a murmur), then up to -10 dB (a hard pluck) across the signal line
   const gateDb = 20 * Math.log10(SENSITIVITY[sensitivity][0] * 3), lv = stream ? Math.max(0, Math.min(34, Math.round((20 * Math.log10(micLevel + 1e-9) - gateDb) / (-10 - gateDb) * 34))) : 0;
-  if (lv !== shown.lv) { shown.lv = lv; GRILLE.forEach((d, i) => { d.classList.toggle('lv', i < lv); d.classList.toggle('hot', i >= 30 && i < lv); }); }
+  if (lv !== shown.lv) { shown.lv = lv; $('sigFill').style.width = `${lv / 34 * 100}%`; $('signal').classList.toggle('hot', lv >= 30); }
+  const db = !stream ? 'off' : lv ? `${Math.round(20 * Math.log10(micLevel) / 2) * 2} dB` : '– dB';   // only a string-like note moves it; steps of 2 dB keep it from flickering
+  if (db !== shown.db) { shown.db = db; $('sigDb').textContent = db; }
 }
 
 const allTuned = () => mode !== 'chromatic' && tuned.size === strings.length;
@@ -1098,11 +1146,11 @@ function idle() {
   $('dial').classList.add('idle');
   const s = strings[sel];
   put('note', mode === 'chromatic' ? '--' : `${s.label}<sub>${s.oct}</sub>`);
-  put('cents', '&nbsp;<small>cents</small>');
+  put('cents', '&nbsp;<small>cents</small><small class="hz">&nbsp;</small>');
   put('target', mode === 'chromatic' ? 'Any note' : `Target ${s.label}${s.oct}`);
   const up = nextUp >= 0 ? strings[nextUp] : tuned.size ? null : s;   // the string to pluck next; none once every string is done
   put('state', mode === 'manual' ? `Play the ${s.label} string` : up && mode !== 'chromatic' ? `Pluck the ${up.label} string` : 'Play a string');
-  put('sub', allTuned() ? 'All strings in tune' : !stream ? 'Tap a string to hear it' : mode === 'auto' ? 'Listening… or tap a string to tune just that one' : 'Listening…');
+  put('sub', allTuned() ? 'All strings in tune' : !stream ? 'Tap a string to hear it' : mode === 'auto' ? 'Listening… or tap a string to tune only that one' : 'Listening…');
   needleTarget = 0; arcFull = false; wasOk = false; okVotes = 0; dirVotes = 0; $('dial').classList.remove('in-tune');
   setDir('');
   if (!stream) needleNow = 0;
@@ -1183,7 +1231,7 @@ function show(freq) {
   put('note', `${label}<sub>${oct}</sub>`);
   put('target', mode === 'chromatic' ? 'Any note' : `Target ${label}${oct}`);
   const shownCents = fine ? +cents.toFixed(1) : Math.round(cents);   // sign from the rounded value: never "−0"
-  put('cents', `${shownCents < 0 ? '−' : shownCents > 0 ? '+' : ''}${Math.abs(shownCents)}<small>cents</small>`);
+  put('cents', `${shownCents < 0 ? '−' : shownCents > 0 ? '+' : ''}${Math.abs(shownCents)}<small>cents</small><small class="hz">${(a4 * 2 ** ((smoothed - 69) / 12)).toFixed(1)} Hz</small>`);
   const range = fine ? 10 : 50;
   const num = fine ? `${cents > 0 ? '+' : ''}${cents.toFixed(1)} cents` : signed;
   // The big line says what to do; the number is detail underneath
@@ -1281,7 +1329,7 @@ async function startMic() {
   }
   cool(); micInSettings = false; micFails = 0;
   if (token !== micToken || $('tuner').hidden || stream) { s.getTracks().forEach(t => t.stop()); return; } // user left meanwhile
-  stream = s;
+  stream = s; renderChips();
   // A phone call or another app can take the mic away; say so instead of sitting on "Listening…"
   stream.getTracks().forEach(t => { t.onended = () => { if (stream === s) { stopMic(); micBlocked('Microphone stopped', 'Another app is using it. Tap to try again'); } }; });
   const c = audio(), analyser = c.createAnalyser();
@@ -1316,7 +1364,7 @@ function stopMic() {
   micToken++;
   cancelAnimationFrame(raf);
   stream?.getTracks().forEach(t => t.stop());
-  stream = null;
+  stream = null; renderChips();
   wakeLock?.release().catch(() => {});
   wakeLock = null;
 }
@@ -1397,7 +1445,7 @@ const endPull = e => {
 $('sheet').addEventListener('pointerup', endPull);
 $('sheet').addEventListener('pointercancel', endPull);
 
-const presetsHtml = () => `<h2>Tuning</h2><div class="rows">${row('changeInst', ICON.guitar, fullName(inst), 'Change instrument')}</div><p class="lbl">Tuning</p><div class="rows">${groupedTunings(Object.keys(TUNINGS[inst]).filter(t => t !== 'Custom').concat(TUNINGS[inst].Custom ? ['Custom'] : []), t =>
+const presetsHtml = () => `<h2>Tuning</h2><div class="rows">${row('changeInst', ICON.guitar, fullName(inst), 'Change instrument')}</div>${Object.keys(TUNINGS[inst]).length > 7 ? '' : '<p class="lbl">Tuning</p>'}<div class="rows">${groupedTunings(Object.keys(TUNINGS[inst]).filter(t => t !== 'Custom').concat(TUNINGS[inst].Custom ? ['Custom'] : []), t =>
   `<button class="row glass${t === tuning ? ' sel' : ''}" data-act="tuning" data-t="${t}"><span class="ico">${ICON.wave}</span><span class="txt"><b>${t}</b><small>${notesOf(inst, t)}</small></span>${t === tuning ? `<span class="check">${ICON.check}</span>` : ICON.right}</button>`)}
   <button class="row glass" data-act="custom"><span class="ico">${ICON.plus}</span><span class="txt"><b>Custom Tuning</b><small class="plain">${custom[inst] ? 'Edit your tuning' : 'Create your own'}</small></span>${ICON.right}</button></div>
   <p class="lbl">Reference</p><div class="rows">${row('openRef', ICON.tuneFork, `A4 ${a4} Hz`, 'Reference pitch')}</div>`;
@@ -1411,7 +1459,7 @@ const customHtml = () => `<h2>Custom tuning</h2><p class="hint">${esc(fullName(i
 const optionsHtml = () => `<h2>Options</h2><h3 class="grp">Tuning</h3><div class="rows">
   <button class="row glass" role="switch" aria-checked="${mode !== 'chromatic' && mode === 'auto'}" data-act="auto"><span class="ico">${ICON.target}</span><span class="txt"><b>Auto-detect string</b><small class="plain">Picks the string you play</small></span><span class="switch"></span></button>
   <button class="row glass" role="switch" aria-checked="${mode === 'chromatic'}" data-act="chromatic"><span class="ico">${ICON.bars}</span><span class="txt"><b>Chromatic mode</b><small class="plain">Shows any note you play</small></span><span class="switch"></span></button>
-  <button class="row glass" role="switch" aria-checked="${fine}" data-act="fine"><span class="ico">${ICON.zoom}</span><span class="txt"><b>Fine tuning</b><small class="plain">Zooms the dial to ±10 cents, in tune at ±2</small></span><span class="switch"></span></button>
+  <button class="row glass" role="switch" aria-checked="${fine}" data-act="fine"><span class="ico">${ICON.zoom}</span><span class="txt"><b>Fine tuning</b><small class="plain">Zooms to ±10 cents. In tune within ±2.</small></span><span class="switch"></span></button>
   <div class="row glass col"><div class="row-head"><span class="ico">${ICON.ear}</span><span class="txt"><b>Sensitivity</b><small class="plain">Noisy room ignores chatter; quiet room hears soft playing</small></span></div>
     <div class="seg glass">${Object.keys(SENSITIVITY).map(v => `<button data-act="sens" data-v="${v}" aria-pressed="${v === sensitivity}">${v}</button>`).join('')}</div></div>
   <div class="row glass col"><div class="row-head"><span class="ico">${ICON.tuneFork}</span><span class="txt"><b>A4 calibration</b><small class="plain">Standard is 440 Hz; orchestras often use 442</small></span></div>
@@ -1590,19 +1638,20 @@ $('sheetBody').oninput = e => {
 };
 
 // First run: explain the microphone before Android/iOS asks, then never show this again
-$('perks').innerHTML = [[ICON.target, `Tune ${INSTRUMENTS.length} instruments, from ukulele to double bass, in ${Object.values(TUNINGS).reduce((n, t) => n + Object.keys(t).length, 0)} tunings`],
-  [ICON.metro, 'Practise with a metronome, pitch pipe, scales and 156 chords, and time your sessions'], [ICON.check, 'Log every session, set goals, and keep string-change records for each instrument']]
-  .map(([icon, text]) => `<li><span class="ico">${icon}</span>${text}</li>`).join('');
-function finishWelcome() {
+// The welcome screen picks the first instrument: allowing the mic goes straight to its tuner, skipping goes to Home
+function renderWelcome() { $('welcomeInst').innerHTML = ['Guitar', '12-String', 'Ukulele', 'Banjo', 'Bass', 'Violin'].map(k => instKey(k, 'welcomePick', k === inst)).join(''); }
+$('welcomeInst').onclick = e => { const b = e.target.closest('[data-inst]'); if (!b) return; selectInst(b.dataset.inst); room.lastInst = inst; saveRoom(); renderWelcome(); };
+function finishWelcome(toTuner) {
   onboarded = true; save();
-  enterRoom();
+  if (toTuner) { room.lastInst = inst; room.intro = true; saveRoom(); tab('room'); ACTIONS.tuneLast(); }
+  else enterRoom();
 }
 $('allowMic').onclick = async () => {
   $('allowMic').disabled = true; // one permission prompt at a time
   try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); } catch {}
-  finishWelcome();
+  finishWelcome(true);
 };
-$('skipMic').onclick = finishWelcome;
+$('skipMic').onclick = () => finishWelcome(false);
 $('careOther').onclick = () => ACTIONS.openBench();
 $('titleBtn').onclick = () => openSheet(presetsHtml(), 'Tuning');
 $('more').onclick = () => openSheet(optionsHtml(), 'Options');
@@ -1611,6 +1660,9 @@ const setMode = m => { if (mode === m) return; mode = m; renderStrings(); idle()
 $('autoBtn').onclick = () => setMode('auto'); $('manualBtn').onclick = () => setMode('manual');
 $('back').onclick = goHome;
 // Android Back (wired in MainActivity): close a sheet, then leave the tuner; false lets Android exit the app
+$('headToggle').onclick = () => { headView = !headView; save(); renderStrings(); refreshOptions(); };   // the same switch as in Options, within reach of the strings
+$('chipTune').onclick = () => $('titleBtn').click();
+$('chipRef').onclick = () => ACTIONS.openRef();
 window.tunerBack = () => {
   const menu = document.querySelector('.ddmenu'); if (menu) { menu.remove(); return true; }
   if (!$('sheet').hidden) { closeSheet(); return true; }
@@ -1822,7 +1874,7 @@ function noteTuned() { if (room.tuned[inst] !== isoDay()) { room.tuned[inst] = i
 function selectInst(k) { if (k !== inst && TUNINGS[k]) { inst = k; tuning = firstTuning(k); setTuning(); } }
 const dayLabel = d => { const days = Math.round((new Date(isoDay() + 'T00:00') - new Date(d + 'T00:00')) / 864e5);
   return days === 0 ? 'Today' : days === 1 ? 'Yesterday' : new Date(d + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: days > 300 ? 'numeric' : undefined }); };
-const row = (act, icon, title, sub = '', extra = '') => `<button class="row glass" data-act="${act}"${extra}><span class="ico">${icon}</span><span class="txt"><b>${esc(title)}</b>${sub ? `<small class="plain">${esc(sub)}</small>` : ''}</span>${ICON.right}</button>`;
+const row = (act, icon, title, sub = '', extra = '', val = '') => `<button class="row glass" data-act="${act}"${extra}><span class="ico">${icon}</span><span class="txt"><b>${esc(title)}</b>${sub ? `<small class="plain">${esc(sub)}</small>` : ''}</span>${val ? `<span class="val">${esc(val)}</span>` : ''}${ICON.right}</button>`;
 
 // The phone's status and navigation bars follow the page: light enclosure or dark, as the phone's setting
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
@@ -2087,6 +2139,7 @@ function playScale() {
 // Practice timer: start, play, stop; the session goes into the journal, so the streak follows it
 let timerTick = 0;
 function renderPractice() {
+  $('valMetro').textContent = `${metro.bpm} bpm`; $('valScales').textContent = String(Object.keys(SCALES).length); $('valPipe').textContent = `${strings.length} notes`; $('valChords').textContent = hasChords() ? '156' : '—'; $('valTunings').textContent = String(Object.keys(TUNINGS[inst]).length);
   const on = room.practiceStart > 0, secs = on ? Math.max(0, Math.round((Date.now() - room.practiceStart) / 1000)) : 0, streak = activeStreak(room, isoDay());
   const clock = `${Math.floor(secs / 3600)}:${String(Math.floor(secs / 60) % 60).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
   $('ptimer').innerHTML = `<div class="ptimer"><div class="txt"><b${on ? ' class="clock"' : ''}>${on ? clock : 'Practice session'}</b><small class="plain">${on ? `Playing the ${esc(fullName(inst).toLowerCase())}` : streak ? `${streak} day${streak > 1 ? 's' : ''} in a row.` : 'Time a session; it goes in your journal.'}</small></div>
@@ -2158,7 +2211,7 @@ const goalHtml = first => `<h2>${first ? 'What brings you here?' : 'Weekly goal'
 const reminderHtml = () => `<h2>Daily reminder</h2><p class="hint">One gentle nudge a day, only on days you have not played yet. It never sends anything off your phone.</p>
   <div class="rows"><button class="row glass" role="switch" aria-checked="${!!room.remindAt}" data-act="remindToggle"><span class="ico">${ICON.bell}</span><span class="txt"><b>Remind me</b><small class="plain">${room.remindAt ? 'Every day' : 'Off'}</small></span><span class="switch"></span></button></div>
   ${room.remindAt ? `<label class="lbl" for="remindTime">At</label><input class="field" type="time" id="remindTime" value="${room.remindAt}"><p class="hint">Battery savers on Xiaomi, Oppo, Vivo, OnePlus and Samsung phones can hold reminders back. If one doesn’t arrive, open StringHues’s app settings and set battery to Unrestricted, or allow Autostart.</p><div class="rows">${row('openAppSettings', ICON.gear, 'Open app settings', 'Battery and notifications')}</div>` : ''}`;
-const practiceRows = () => `<h3>Practice</h3><div class="rows">${row('openGoal', ICON.target, 'Weekly goal', room.goalDays ? `${room.goalDays} days a week` : 'Not set')}${row('openReminder', ICON.bell, 'Daily reminder', room.remindAt ? `Every day at ${room.remindAt}` : 'Off')}
+const practiceRows = () => `<h3>Practice</h3><div class="rows">${row('openGoal', ICON.target, 'Weekly goal', '', '', room.goalDays ? `${room.goalDays} days` : 'Not set')}${row('openReminder', ICON.bell, 'Daily reminder', '', '', room.remindAt || 'Off')}
   <button class="row glass" role="switch" aria-checked="${room.startTuner}" data-act="startTuner"><span class="ico">${ICON.wave}</span><span class="txt"><b>Start on the tuner</b><small class="plain">Open your last-used instrument’s tuner when the app starts</small></span><span class="switch"></span></button>
 </div>`;
 // The native side owns the alarm, so the reminder survives the app being closed; it stays quiet on days you already played
@@ -2225,7 +2278,7 @@ async function shortcutTune() {
   if (!onboarded || !cap?.isPluginAvailable?.('Look')) return;
   try { if ((await cap.nativePromise('Look', 'launch')).tune) { closeSheet(); tab('room'); if (INSTRUMENTS.includes(room.lastInst)) ACTIONS.tuneLast(); } } catch {}
 }
-if (onboarded) enterRoom(); else showScreen('welcome');
+if (onboarded) enterRoom(); else { renderWelcome(); showScreen('welcome'); }
 shortcutTune();
 </script>
 </body>

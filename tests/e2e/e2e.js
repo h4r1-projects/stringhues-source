@@ -19,9 +19,13 @@
   await tap($('homeGrid').querySelector('[data-act="changeInst"]'), 400); ok('All instruments opens every instrument, grouped', $('sheetBody').querySelectorAll('[data-act="pickInst"]').length === INSTRUMENTS.length && $('sheetBody').querySelectorAll('.grp').length === 2); await tap($('sheetBody').querySelector('[data-inst="Cello"]'), 700);
   ok('choosing an instrument goes straight to its tuner', vis() === 'tuner' && inst === 'Cello');
   ok('the choice is remembered as last used', saved().lastInst === 'Cello');
-  ok('tuner title shows instrument, tuning and reference pitch', /Cello/.test($('titleBtn').textContent) && /Standard tuning, A4 440 Hz/.test($('titleBtn').textContent));
-  ok('the LCD shows the target string and mode', /Target C2/.test($('target').textContent) && $('modeTag').textContent === 'Auto' && $('matrix').children.length === 25 && $('grille').children.length === 34);
-  ok('string keys by default, numbered from the highest string', !$('strings').classList.contains('head') && $('strings').querySelector('.n').textContent === '4' && /Tuned 0 of 4/.test($('tunedCount').textContent));
+  ok('tuner title shows the instrument; chips show mic, tuning with mode, and reference pitch', /Cello/.test($('titleBtn').textContent) && $('chipTuneText').textContent === 'Standard' && $('chipRefText').textContent === 'A4 440 Hz' && /^Mic (live|off)$/.test($('chipMicText').textContent) && $('chipMic').tagName === 'SPAN');
+  ok('the LCD shows the target string and mode', /Target C2/.test($('target').textContent) && $('modeTag').textContent === 'Auto' && $('matrix').children.length === 25 && !!$('sigFill') && !!$('sigDb'));
+  ok('strings stand as rails by default, numbered from the highest string', $('strings').classList.contains('rail') && !$('strings').classList.contains('head') && $('strings').querySelector('.n').textContent === '4' && /Tuned 0 of 4/.test($('tunedCount').textContent));
+  ok('every rail is a labelled tap target of at least 48 px with its own wire and note', [...$('strings').children].length === 4 && [...$('strings').children].every(b => b.getBoundingClientRect().height >= 48 && !!b.querySelector('.wire') && b.getAttribute('aria-label')));
+  ok('the signal line starts empty and reads off or a dash, never a number', !!$('signal') && /^(off|– dB)$/.test($('sigDb').textContent));
+  await tap($('chipTune'), 400); ok('the tuning chip opens the tuning sheet', sheetTitle() === 'Tuning'); closeSheet(); await w(300);
+  await tap($('chipRef'), 400); ok('the reference chip opens the pitch stepper', sheetTitle() === 'Reference pitch'); closeSheet(); await w(300);
   // a reading 20 cents flat: Low lamp, dots to the left, plain words; then in tune
   const feed = async (hz, n = 12) => { for (let i = 0; i < n; i++) show(hz); await w(250); };
   const c2 = 440 * 2 ** ((36 - 69) / 12);
@@ -39,8 +43,9 @@
   await tap($('sheetBody').querySelector('[data-inst="Violin"]'), 500); ok('picking another instrument stays on the tuner', vis() === 'tuner' && inst === 'Violin' && $('sheet').hidden || vis() === 'tuner' && inst === 'Violin');
   selectInst('Guitar'); await w(300); await tap($('titleBtn'), 400); { const rows = $('sheetBody').querySelectorAll('[data-act="tuning"]').length; ok('Tuning sheet lists every Guitar tuning', rows === Object.keys(TUNINGS.Guitar).filter(t => t !== 'Custom').length + (TUNINGS.Guitar.Custom ? 1 : 0), String(rows)); } closeSheet(); await w(350);
   selectInst('12-String'); await w(300); ok('12-string tuner uses the production string controls, no simulated readings', !document.querySelector('[data-tune]') && $('strings').children.length > 0, String($('strings').children.length)); selectInst('Violin'); await w(300);
+  selectInst('12-String'); await w(300); ok('12 strings keep the grid of keys (rails stop at six strings)', !$('strings').classList.contains('rail') && $('strings').children.length === 12, `${$('strings').className} | ${$('strings').children.length} | ${inst}`);
   await tap($('titleBtn'), 400); await tap($('sheetBody').querySelector('[data-act="openRef"]'), 400); ok('Reference row opens the stepper', sheetTitle() === 'Reference pitch'); await tap($('sheetBody').querySelector('[data-act="a4"][data-d="1"]'), 300);
-  ok('reference pitch changes in the sheet and in the title', a4 === 441 && /441/.test($('sheetBody').textContent) && /441/.test($('titleBtn').textContent)); await tap($('sheetBody').querySelector('[data-act="a4"][data-d="-1"]'), 300); closeSheet(); await w(350);
+  ok('reference pitch changes in the sheet and in the title', a4 === 441 && /441/.test($('sheetBody').textContent) && /441/.test($('chipRefText').textContent)); await tap($('sheetBody').querySelector('[data-act="a4"][data-d="-1"]'), 300); closeSheet(); await w(350);
   room.lastInst = ''; saveRoom(); tab('gallery'); await w(300); await tap($('ggrid').querySelector('[data-inst="Mandolin"]'), 800); ok('opening a tuner from the Instruments tab records it as last used', saved().lastInst === 'Mandolin'); selectInst('Violin'); room.lastInst = 'Violin'; saveRoom();
   tab('room'); await w(300); ok('Tune last-used appears on later visits', /Tune violin/i.test($('homeLast').textContent));
   await tap($('homeLast').querySelector('button'), 500); ok('Tune last-used goes straight to the tuner', vis() === 'tuner' && inst === 'Violin'); tab('room'); await w(300);
@@ -72,6 +77,8 @@
   await tap($('hubActs').querySelector('[data-act="toCare"]'), 400); ok('the care screen offers the instrument list', vis() === 'care' && !!$('careOther'));
   await tap($('careOther'), 400); ok('the care instrument list opens', sheetTitle() === 'Instrument care');
   await tap($('sheetBody').querySelector('[data-act="careFor"][data-inst="Viola"]'), 500); ok('choosing an instrument there shows its care page', vis() === 'care' && inst === 'Viola' && /Viola/.test($('careSub').textContent) && $('sheet').hidden || vis() === 'care' && inst === 'Viola');
+  tab('practice'); await w(300); ok('Practice rows carry their current value', /bpm/.test($('valMetro').textContent) && $('valPipe').textContent.length > 0 && Number($('valTunings').textContent) > 0 && Number($('valScales').textContent) > 10);
+  { const was = [inst, room.lastInst]; renderWelcome(); showScreen('welcome'); await w(200); await tap($('welcomeInst').querySelector('[data-inst="Ukulele"]'), 300); ok('the welcome chooser picks the first instrument', inst === 'Ukulele' && room.lastInst === 'Ukulele' && $('welcomeInst').querySelector('[data-inst="Ukulele"]').getAttribute('aria-pressed') === 'true'); selectInst(was[0]); room.lastInst = was[1]; saveRoom(); tab('room'); await w(300); }
   tab('practice'); await w(300); await tap($('practiceBody').querySelector('[data-act="toTunings"]'), 400); ok('Alternate tunings is reachable from Practice', vis() === 'tunings'); back(); await w(300); tab('gallery'); await w(300); selectInst('Cello'); go('hub'); await w(300);
   await tap($('hubActs').querySelector('.arow.tune'), 400); ok('Tune opens the tuner', vis() === 'tuner');
   while (tunerBack()); ok('Back walks out to the room, then lets Android exit', vis() === 'room' && tunerBack() === false);
