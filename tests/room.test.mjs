@@ -178,6 +178,11 @@ function load(store = {}) {
   const evil = m.readBackup(JSON.stringify({ app: 'Emberluth', v: 1, settings: [1], room: { journal: [{ text: 'x'.repeat(9000), kind: '<script>' }], care: 'nope' } }));
   assert.equal(evil.settings, null, 'settings must be an object');
   assert.deepEqual([evil.room.journal[0].text.length, evil.room.journal[0].kind, Object.keys(evil.room.care).length], [4000, 'note', 0]);
+  // a hand-edited file: unknown settings keys and wrong types are dropped, and a date or time given as an array is not a date or time
+  const odd = m.readBackup(JSON.stringify({ app: 'StringHues', v: 1, settings: { inst: 'constructor', a4: 'x', evil: 1, haptics: 'yes', custom: [1], tips: ['a', 7] },
+    room: { journal: [{ text: 'x', date: ['2024-01-01'] }], remindAt: ['09:00'], backedUp: ['2024-01-01'], tuned: { Guitar: ['2024-01-01'] } } }));
+  assert.deepEqual(odd.settings, { inst: 'constructor', tips: ['a'] }, 'only well-typed known settings survive');
+  assert.deepEqual([typeof odd.room.journal[0].date, odd.room.remindAt, odd.room.backedUp, Object.keys(odd.room.tuned).length], ['string', '', '', 0]);
 }
 
 // Back walks the screens in order; a double tap doesn't stack a screen twice; leaving the tuner stops the mic

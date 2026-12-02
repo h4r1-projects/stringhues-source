@@ -37,7 +37,7 @@ public class Reminder {
         at.set(Calendar.HOUR_OF_DAY, p.getInt("hour", 19)); at.set(Calendar.MINUTE, p.getInt("minute", 0)); at.set(Calendar.SECOND, 0); at.set(Calendar.MILLISECOND, 0);
         if (at.getTimeInMillis() <= System.currentTimeMillis()) at.add(Calendar.DAY_OF_MONTH, 1);
         // a ten-minute window instead of an exact alarm (no extra permission); each firing sets the next day's
-        am.setWindow(AlarmManager.RTC, at.getTimeInMillis(), 10 * 60 * 1000, alarmIntent(c));
+        am.setWindow(AlarmManager.RTC_WAKEUP, at.getTimeInMillis(), 10 * 60 * 1000, alarmIntent(c));
     }
 
     public static class Alarm extends BroadcastReceiver {

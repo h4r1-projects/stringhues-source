@@ -166,6 +166,8 @@ public class MainActivity extends BridgeActivity {
             try {
                 File dir = new File(getContext().getCacheDir(), "backups");
                 dir.mkdirs();
+                File[] older = dir.listFiles();   // earlier backups are not kept in the cache
+                if (older != null) for (File f : older) f.delete();
                 File file = new File(dir, name.replaceAll("[^A-Za-z0-9._-]", "_"));
                 try (FileOutputStream out = new FileOutputStream(file)) { out.write(text.getBytes(StandardCharsets.UTF_8)); }
                 Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", file);

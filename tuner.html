@@ -810,10 +810,11 @@ for (const k of INSTRUMENTS) { // stored data is untrusted: keep only well-forme
   if (notes.length >= 1 && notes.length <= 8 && notes.every(n => NOTE_RE.test(n))) TUNINGS[k].Custom = custom[k] = t;
 }
 const firstTuning = k => Object.keys(TUNINGS[k])[0];
-let inst = TUNINGS[saved.inst] ? saved.inst : 'Guitar';
-let tuning = TUNINGS[inst][saved.tuning] ? saved.tuning : firstTuning(inst);
+const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);   // a saved "constructor" is not a choice
+let inst = own(TUNINGS, saved.inst) ? saved.inst : 'Guitar';
+let tuning = own(TUNINGS[inst], saved.tuning) ? saved.tuning : firstTuning(inst);
 let a4 = Number.isInteger(saved.a4) && saved.a4 >= 415 && saved.a4 <= 466 ? saved.a4 : 440;
-let fine = saved.fine === true, sensitivity = SENSITIVITY[saved.sensitivity] ? saved.sensitivity : 'Normal';
+let fine = saved.fine === true, sensitivity = own(SENSITIVITY, saved.sensitivity) ? saved.sensitivity : 'Normal';
 let onboarded = saved.onboarded === true, headView = saved.headView === true, lefty = saved.lefty === true;
 let mode = 'auto', sel = 0, strings = [], tuned = new Set(), draft = [], nextUp = -1, haptics = saved.haptics !== false, chimeOn = saved.chime !== false, recent = [], wobble = [];
 let hold = 0, silent = 0, smoothed = -Infinity, noteRef = -Infinity, ctx, stream = null, raf = 0, wakeLock = null, chordRoot = 'C';
@@ -1288,7 +1289,7 @@ async function startMic() {
   c.createMediaStreamSource(stream).connect(analyser);
   const buf = new Float32Array(analyser.fftSize);
   idle();
-  navigator.wakeLock?.request('screen').then(l => { wakeLock = l; }, () => {}); // keep the screen on while tuning
+  navigator.wakeLock?.request('screen').then(l => { if (stream) wakeLock = l; else l.release(); }, () => {}); // keep the screen on while tuning
   let frame = 0;
   busy = false; lastFrame = 0;
   (function loop(t) {
@@ -1565,7 +1566,7 @@ const ACTIONS = {
   headView: () => { headView = !headView; save(); renderStrings(); refreshOptions(); },
   lefty: () => { lefty = !lefty; save(); renderStrings(); refreshOptions(); },
   sens: b => { sensitivity = b.dataset.v; save(); refreshOptions(); },
-  a4: b => { a4 = Math.max(415, Math.min(466, a4 + +b.dataset.d)); save(); pluck(69, 0, undefined, 2); renderHeader(); if ($('sheetBody').querySelector('[data-ref]')) $('sheetBody').innerHTML = refHtml(); else refreshOptions(); },
+  a4: b => { a4 = Math.max(415, Math.min(466, a4 + +b.dataset.d)); plucks.clear(); save(); pluck(69, 0, undefined, 2); renderHeader(); if ($('sheetBody').querySelector('[data-ref]')) $('sheetBody').innerHTML = refHtml(); else refreshOptions(); },
   bpm: b => { metro.bpm = Math.max(30, Math.min(240, metro.bpm + +b.dataset.d)); $('bpmVal').textContent = $('bpmRange').value = metro.bpm; save(); },
   sig: b => { metro.beats = +b.dataset.n; metro.beat = 0; $('sheetBody').innerHTML = metroHtml(); },
   metro: () => { metro.on ? metroStop() : metroStart(); $('metroBtn').textContent = metro.on ? 'Stop' : 'Start'; },
@@ -1610,6 +1611,7 @@ $('autoBtn').onclick = () => setMode('auto'); $('manualBtn').onclick = () => set
 $('back').onclick = goHome;
 // Android Back (wired in MainActivity): close a sheet, then leave the tuner; false lets Android exit the app
 window.tunerBack = () => {
+  const menu = document.querySelector('.ddmenu'); if (menu) { menu.remove(); return true; }
   if (!$('sheet').hidden) { closeSheet(); return true; }
   return back();
 };
@@ -1632,6 +1634,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet()
 const ROOM_KEY = 'tunerrific-room', ROOM_V = 1;
 const JOURNAL_KINDS = ['practice', 'goal', 'note'];
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const dayOk = v => typeof v === 'string' && DAY_RE.test(v);
 const isoDay = (d = new Date()) => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const clip = (s, n) => typeof s === 'string' ? s.slice(0, n) : '';
 // user text goes into innerHTML, so escape it
@@ -1644,14 +1647,14 @@ function cleanRoom(raw) {
   const care = {}, tuned = {};
   for (const k of INSTRUMENTS) {
     const c = r.care?.[k];
-    if (obj(c)) care[k] = { changes: arr(c.changes, 200, x => obj(x) && DAY_RE.test(x.date) ? { id: clip(x.id, 40) || newId(), date: x.date, note: clip(x.note, 200) } : null),
+    if (obj(c)) care[k] = { changes: arr(c.changes, 200, x => obj(x) && dayOk(x.date) ? { id: clip(x.id, 40) || newId(), date: x.date, note: clip(x.note, 200) } : null),
       notes: clip(c.notes, 4000) };
-    if (DAY_RE.test(r.tuned?.[k])) tuned[k] = r.tuned[k];
+    if (dayOk(r.tuned?.[k])) tuned[k] = r.tuned[k];
   }
-  const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: DAY_RE.test(e.date) ? e.date : isoDay(),
+  const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: dayOk(e.date) ? e.date : isoDay(),
     kind: JOURNAL_KINDS.includes(e.kind) ? e.kind : 'note', title: clip(e.title, 80), inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
   return { v: ROOM_V, intro: r.intro === true, goalDays: Number.isInteger(r.goalDays) && r.goalDays >= 1 && r.goalDays <= 7 ? r.goalDays : 0, goalAsked: r.goalAsked === true,
-    remindAt: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.remindAt) ? r.remindAt : '', startTuner: r.startTuner === true, lite: r.lite === true, lastInst: typeof r.lastInst === 'string' && r.lastInst.length < 40 ? r.lastInst : '', backedUp: DAY_RE.test(r.backedUp) ? r.backedUp : '', sound: r.sound !== false, practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
+    remindAt: typeof r.remindAt === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(r.remindAt) ? r.remindAt : '', startTuner: r.startTuner === true, lite: r.lite === true, lastInst: typeof r.lastInst === 'string' && r.lastInst.length < 40 ? r.lastInst : '', backedUp: dayOk(r.backedUp) ? r.backedUp : '', sound: r.sound !== false, practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
     journal: arr(r.journal, 1000, entry), care, tuned };
 }
 const R = {
@@ -1719,7 +1722,14 @@ function readBackup(text) {
   let b; try { b = JSON.parse(text); } catch { throw Error('That file isn’t a StringHues backup.'); }
   if (!b || !['StringHues', 'Emberluth'].includes(b.app) || typeof b.v !== 'number') throw Error('That file isn’t a StringHues backup.');   // Emberluth was this app's earlier name
   if (b.v > BACKUP_V) throw Error('This backup was made by a newer StringHues. Update the app, then restore it.');
-  const settings = b.settings && typeof b.settings === 'object' && !Array.isArray(b.settings) ? b.settings : null;
+  const s = b.settings, settings = s && typeof s === 'object' && !Array.isArray(s) ? {} : null;
+  if (settings) {   // only the known settings, each with the right type: a hand-edited file can't put odd values into the tuner
+    for (const k of ['haptics', 'chime', 'fine', 'onboarded', 'headView', 'lefty']) if (typeof s[k] === 'boolean') settings[k] = s[k];
+    for (const k of ['inst', 'tuning', 'sensitivity']) if (typeof s[k] === 'string' && s[k].length < 60) settings[k] = s[k];
+    for (const k of ['a4', 'bpm']) if (Number.isFinite(s[k])) settings[k] = s[k];
+    if (s.custom && typeof s.custom === 'object' && !Array.isArray(s.custom)) { settings.custom = {}; for (const [k, v] of Object.entries(s.custom).slice(0, 20)) if (typeof v === 'string' && v.length < 200) settings.custom[k] = v; }
+    if (Array.isArray(s.tips)) settings.tips = s.tips.filter(t => typeof t === 'string').slice(0, 20);
+  }
   return { settings, room: cleanRoom(b.room), saved: typeof b.saved === 'string' ? b.saved.slice(0, 10) : '' };
 }
 // Room records end
@@ -1980,7 +1990,7 @@ const dataHtml = () => `<h2>Data and storage</h2><p class="hint">Everything stay
   <div class="rows"><div class="row glass"><span class="txt"><b>${room.journal.length} practice log entries</b><small class="plain">Sessions, goals and notes</small></span></div>
   <div class="row glass"><span class="txt"><b>${Object.values(room.care).reduce((n, c) => n + c.changes.length, 0)} string-change records</b><small class="plain">Instrument care, ${Object.keys(room.care).length} instruments</small></span></div></div>`;
 const aboutHtml = () => `<h2>About StringHues</h2><p class="hint">StringHues 2.0.0. A free, private tuner and practice kit for string players. No ads, no accounts, no tracking.</p>
-  <div class="rows">${row('feedback', ICON.mail, 'Send feedback', 'Opens an email to the developer')}<a class="row glass" href="https://h4r1-projects.github.io/emberluth/privacy.html"><span class="ico">${ICON.check}</span><span class="txt"><b>Privacy policy</b><small class="plain">Opens in your browser</small></span>${ICON.right}</a></div><p class="hint">The microphone is only used while the tuner is open, sound is analysed on this phone and never recorded, and everything you write stays on this phone.</p><p class="hint">Fonts: Doto, Chivo Mono and Hanken Grotesk, under the SIL Open Font License 1.1, bundled in the app. Icons drawn in the style of Lucide (ISC licence).</p>`;
+  <div class="rows">${row('feedback', ICON.mail, 'Send feedback', 'Opens an email to the developer')}<a class="row glass" href="https://h4r1-projects.github.io/stringhues/privacy.html"><span class="ico">${ICON.check}</span><span class="txt"><b>Privacy policy</b><small class="plain">Opens in your browser</small></span>${ICON.right}</a></div><p class="hint">The microphone is only used while the tuner is open, sound is analysed on this phone and never recorded, and everything you write stays on this phone.</p><p class="hint">Fonts: Doto, Chivo Mono and Hanken Grotesk, under the SIL Open Font License 1.1, bundled in the app. Icons drawn in the style of Lucide (ISC licence).</p>`;
 $('setBody').onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
 
 // Sheets reached from the room: the care bench's instrument list and the room menu
@@ -2014,11 +2024,18 @@ Object.assign(ACTIONS, {
     input.onchange = async () => {
       const f = input.files?.[0]; if (!f) return;
       try {
+        if (f.size > 2e6) throw Error('That file is too large to be a StringHues backup.');
         const b = readBackup(await f.text());
         if (!await ask('Restore this backup?', `Restore the backup${b.saved ? ` from ${b.saved}` : ''}? It replaces the journal, lists, records and settings on this phone.`, 'Restore and replace')) return;
         try { localStorage.setItem(ROOM_KEY + '-before-restore', JSON.stringify(room)); } catch {}   // one step back if the wrong file was chosen
-        if (b.settings) localStorage.setItem(STORE, JSON.stringify(b.settings));
-        localStorage.setItem(ROOM_KEY, JSON.stringify(b.room));
+        const was = [localStorage.getItem(ROOM_KEY), localStorage.getItem(STORE)];
+        try {
+          localStorage.setItem(ROOM_KEY, JSON.stringify(b.room));
+          if (b.settings) localStorage.setItem(STORE, JSON.stringify(b.settings));
+        } catch {   // out of space: put back what was there, so settings and records never end up from two different files
+          try { was[0] === null ? localStorage.removeItem(ROOM_KEY) : localStorage.setItem(ROOM_KEY, was[0]); was[1] === null ? localStorage.removeItem(STORE) : localStorage.setItem(STORE, was[1]); } catch {}
+          throw Error('The phone has no free storage to restore that backup.');
+        }
         location.reload();
       } catch (e) { toast(e.message); }
     };
