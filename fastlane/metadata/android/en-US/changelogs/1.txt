@@ -1,0 +1,1 @@
+First release as StringHues: a tuner for 12 string instruments, metronome, pitch pipe, chords, scales, practice log and instrument care. Works offline and collects no data.

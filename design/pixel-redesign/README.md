@@ -1,4 +1,4 @@
-# Emberluth pixel-art redesign (visual proposal)
+# StringHues pixel-art redesign (visual proposal)
 
 Open `index.html` in a browser at phone width (or Chrome devtools device mode). It is a clickable prototype: Home, instrument picker (Change instrument), tuner (Flat / In tune / Sharp chips simulate a reading), Practice, Log, Care, Settings.
 It changes no app behaviour or saved data: nothing here touches `tuner.html`.

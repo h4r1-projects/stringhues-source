@@ -14,3 +14,5 @@ tunerrific.zip
 
 # Local tool state, not part of the app
 .DS_Store
+
+design/refs/

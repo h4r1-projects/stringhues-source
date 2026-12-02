@@ -1,0 +1,27 @@
+StringHues is a free, private tuner and practice kit for string players. It works fully offline, has no accounts, no ads and no tracking, and collects no data.
+
+<b>Tuner</b>
+• 12 instruments: guitar, 12-string guitar, baritone, bass, double bass, ukulele, violin, viola, cello, banjo, tenor banjo and mandolin
+• Auto mode finds the string you play; manual and chromatic modes for everything else
+• Alternate tunings for each instrument, plus your own custom tuning
+• Adjustable reference pitch, fine mode, headstock view and a left-handed layout
+• A clear display: lamps for low, in tune and high, a dot scale, and the cents offset
+• Optional in-tune chime and haptic feedback, both easy to switch off
+
+<b>Practice tools</b>
+• Metronome
+• Pitch pipe for every open string
+• Chord library with fingering diagrams
+• Scales and arpeggios on the fretboard
+• Check my playing: play a few notes and see how in tune each one was
+
+<b>Log and care</b>
+• Practice log with goals and notes, and a weekly goal
+• Optional daily reminder, scheduled on your phone
+• Care guides, string-change records and notes for each instrument
+• Back up and restore everything to a file you keep
+
+<b>Private by design</b>
+The microphone is used only while the tuner is open, and sound is analysed on the phone as it arrives. Nothing is recorded or sent anywhere. Everything you write stays on your phone.
+
+Follows your phone's light or dark theme, respects reduced motion and larger text, and has labelled controls for screen readers.

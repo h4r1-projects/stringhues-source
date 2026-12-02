@@ -1,4 +1,4 @@
-# Emberluth
+# StringHues
 
 The musician's common room: a free, offline Android app for string players. Swipe around a living, painted room to
 tune 12 instruments, practise (metronome, scales, chords, ear and fretboard training, a practice timer), plan setlists

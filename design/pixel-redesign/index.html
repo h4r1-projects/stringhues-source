@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Emberluth pixel redesign prototype</title>
+<title>StringHues pixel redesign prototype</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Pixel art is atmosphere only. Every control is a normal labelled button in readable type. */
@@ -231,7 +231,7 @@ function head(title, sub, back) { return `<div class="top">${back ? `<button cla
 function render() {
   const s = state.screen;
   let h = '';
-  if (s === 'home') h = `<div class="room"><canvas id="room" width="96" height="40" aria-hidden="true"></canvas><div class="brand">Emberluth</div></div>
+  if (s === 'home') h = `<div class="room"><canvas id="room" width="96" height="40" aria-hidden="true"></canvas><div class="brand">StringHues</div></div>
     <h2 class="hh">Choose your instrument</h2><p class="hsub">Tap the one in your hands. You go straight to its tuner.</p>
     ${state.last ? `<button class="lastbtn" data-pick="${state.last}"><canvas data-inst-art="${state.last}" style="width:32px;height:40px"></canvas><span><small>Last used</small><b>Tune ${state.last}</b></span><span aria-hidden="true">›</span></button>` : ''}
     <div class="igrid" style="padding:0 16px">${NAMES.map(n => `<button class="icard" data-pick="${n}"><canvas data-inst-art="${n}"></canvas>${n}</button>`).join('')}</div>
@@ -259,7 +259,7 @@ function render() {
   if (s === 'settings') h = head('Settings', 'Tuner, practice and data') + `<div class="list">
     ${sw('chime', 'In-tune chime', 'A soft bell when a string locks in')}${sw('haptic', 'Haptic feedback', 'A tap when a string locks in')}${sw('sound', 'Room sounds', 'Fire and rain in the room')}
     ${lnk('Weekly goal', '4 days a week')}${lnk('Daily reminder', 'Off')}${sw('startTuner', 'Start on the tuner', 'Open the tuner when the app starts')}
-    ${sw('rm', 'Reduce motion', 'Stops every animation in the app, whatever your phone says')}${lnk('Back up and restore', 'Save a backup file you keep')}${lnk('About Emberluth', 'Version, privacy, feedback')}</div>`;
+    ${sw('rm', 'Reduce motion', 'Stops every animation in the app, whatever your phone says')}${lnk('Back up and restore', 'Save a backup file you keep')}${lnk('About StringHues', 'Version, privacy, feedback')}</div>`;
   const nav = [['home', 'Home', 'home'], ['practice', 'Practice', 'timer'], ['log', 'Log', 'log'], ['care', 'Care', 'care'], ['settings', 'Settings', 'gear']];
   app.innerHTML = h + (state.sheet ? sheetHtml() : '') + `<nav class="tabs" aria-label="Main"><div>${nav.map(([id, l, ic]) => `<button data-go="${id}" aria-current="${state.screen === id || (state.screen === 'tuner' && id === 'home') ? 'page' : 'false'}"><canvas data-i="${ic}"></canvas>${l}</button>`).join('')}</div></nav>`;
   paint();
