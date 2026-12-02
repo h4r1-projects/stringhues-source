@@ -15,7 +15,7 @@ const app = new Function('performance', 'clock', `
   ${grab(/const NAMES[\s\S]*?\nconst NOTE_RE.*\n/)}${grab(/const midiOf[\s\S]*?function foldOctave[\s\S]*?\n}\n/)}
   const DIAL_DEG = 110, inTuneCents = () => fine ? 2 : 5, el = { classList: { add() {}, remove() {}, toggle() {} }, dataset: {}, style: { setProperty() {} } }, $ = () => el;
   let inst = 'Guitar', mode = 'auto', sel = 0, nextUp = -1, tuned = new Set(), recent = [], wobble = [], hold = 0, silent = 0, smoothed = -Infinity, noteRef = -Infinity, stream = true, a4 = 440, fine = false;
-  let sensitivity = 'Normal', armed = true, chimeUntil = 0, needleTarget = 0, needleNow = 0, arcFull = false, color = '', locks = 0;
+  let micLevel = 0, sensitivity = 'Normal', armed = true, chimeUntil = 0, needleTarget = 0, needleNow = 0, arcFull = false, color = '', locks = 0;
   const shown = {}, put = (id, html) => { shown[id] = html; if (id === 'note') shown.at = clock(); }, setColor = c => { color = c; }, renderStrings = () => {};
   const lockIn = () => { if (armed) { armed = false; locks++; } };
   const strings = TUNINGS.Guitar.Standard.split(' ').map(n => ({ midi: midiOf(n), label: n[0], oct: n.slice(-1) }));

@@ -1063,7 +1063,7 @@ const shown = {};
 const put = (id, html) => { if (shown[id] !== html) { shown[id] = html; $(id).innerHTML = html; } }; // skip DOM writes that change nothing
 const setColor = c => { if (c !== color) { color = c; $('tuner').style.setProperty('--state', `var(--${c})`);
   $('lampLow').classList.toggle('on', c === 'flat'); $('lampOk').classList.toggle('on', c === 'tuned'); $('lampHigh').classList.toggle('on', c === 'sharp'); } };
-let micLevel = 0; // newest loudness (rms), shown on the grille
+let micLevel = 0; // loudness (rms) of the latest string-like note, shown on the grille
 
 function draw(t) {
   const dt = Math.min(64, t - (lastFrame || t));
@@ -1196,7 +1196,7 @@ const worker = (() => {
 })();
 let workerOk = !!worker;
 if (worker) {
-  worker.onmessage = e => { busy = false; if (stream) onReading(e.data); };
+  worker.onmessage = e => { busy = false; if (stream) { if (e.data.f > 0 && tipEl) hideTip(); onReading(e.data); } };   // the first note heard means a tip has done its job
   worker.onerror = () => { workerOk = false; busy = false; }; // fall back to detecting on the main thread instead of freezing
 }
 
@@ -1211,8 +1211,7 @@ let lastRms = 0, prevRms = 0, attackUntil = 0, pluckAt = -Infinity, readAt = 0, 
 const BOWED = ['Violin', 'Viola', 'Cello', 'Double Bass'];
 let checking = null, checkTimer = 0;   // Check my playing: readings collected while it listens
 function onReading({ f, rms }) {
-  micLevel = rms;
-  if (f > 0 && tipEl) hideTip();   // the first note heard means the tip has done its job
+  micLevel = f > 0 && f < 1200 ? rms : micLevel * 0.8;   // the strip follows string-like notes; claps, coughs and rustle fall away
   const now = performance.now();
   if (rms > SENSITIVITY[sensitivity][0] && rms > Math.min(lastRms, prevRms) * 2.5 && now > chimeUntil && now >= attackUntil) { attackUntil = now + 80; pluckAt = readAt; armed = true; recent = []; wobble = []; noteRef = -Infinity; peakRms = 0; } // the new note may not be the last one // a new pluck, unless one is already being skipped (its onset can jump twice)
   prevRms = lastRms; lastRms = rms;
