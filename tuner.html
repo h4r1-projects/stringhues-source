@@ -155,7 +155,7 @@
   @keyframes in-back { from { opacity: 0; transform: translateX(-28px); } }
   @keyframes in-right { from { opacity: 0; transform: translateX(16px); } }
   @keyframes in-left { from { opacity: 0; transform: translateX(-16px); } }
-  .bar { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; min-height: 52px; }
+  .bar { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; min-height: 52px; position: sticky; top: 0; z-index: 6; background: var(--enclosure); }
   .title { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
   .title:focus, h1:focus { outline: none; }
   .title span { display: inline-flex; align-items: center; gap: 8px; font: 700 18px/1.2 var(--font); }
@@ -1972,7 +1972,7 @@ Object.assign(ACTIONS, {
   deskPipe: () => openSheet(pipeHtml(), 'Pitch pipe'),
   deskChords: () => openSheet(chordsHtml(), 'Chords'),
   careFor: b => { selectInst(b.dataset.inst); careTab = 'guide'; closeSheet(); go('care'); renderCare(); },
-  pickTuning: b => { tuning = b.dataset.t; setTuning(); back(); toast(`Tuning: ${tuning}`); },
+  pickTuning: b => { tuning = b.dataset.t; setTuning(); back(); },
   tuneNow: () => go('tuner'), toGallery: () => tab('gallery'), toPractice: () => tab('practice'), toJournal: () => tab('journal'), toSettings: () => tab('settings'),
   toTunings: () => go('tunings'), toCare: () => { careTab = 'guide'; go('care'); }, toNotes: () => { careTab = 'maintenance'; go('care'); requestAnimationFrame(() => $('careNotes')?.focus()); },
   openBench: () => openSheet(benchHtml(), 'Instrument care'), openOptions: () => tab('settings'),
@@ -2179,7 +2179,7 @@ function enterRoom() {
 setTuning();
 $('room').onclick = e => { const b = e.target.closest('[data-act]'); if (b) ACTIONS[b.dataset.act](b); };
 $('status').onclick = () => openSheet(goalHtml(false), 'Weekly goal');
-$('played').onclick = () => { R.addEntry(room, 'practice', inst, `Played the ${fullName(inst).toLowerCase()}.`, 'Played today'); saveRoom(); renderRoom(); toast('Logged for today'); if (room.remindAt) syncReminder(false); };
+$('played').onclick = () => { R.addEntry(room, 'practice', inst, `Played the ${fullName(inst).toLowerCase()}.`, 'Played today'); saveRoom(); renderRoom(); if (room.remindAt) syncReminder(false); };
 if (room.remindAt) syncReminder(false);
 applyTheme();
 // The launcher's Tune shortcut goes straight to the tuner, whether the app was closed or already open
