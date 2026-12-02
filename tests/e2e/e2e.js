@@ -61,7 +61,7 @@
   // The wall: 12 painted instruments with strings; tapping one rings it and opens it; no quick-tune button anywhere
   tab('gallery'); await w(500);
   ok('wall lists every instrument with its colour band', $('ggrid').querySelectorAll('.grow .bar-h').length === INSTRUMENTS.length && !$('ggrid').querySelector('canvas'));
-  ok('every instrument has a labelled More button (an icon, so the list stays quiet)', $('ggrid').querySelectorAll('.gmore').length === INSTRUMENTS.length && [...$('ggrid').querySelectorAll('.gmore')].every(b => /^More for /.test(b.getAttribute('aria-label')) && !!b.querySelector('svg')));
+  ok('every instrument has a visible Tunings key with a full label', $('ggrid').querySelectorAll('.gmore').length === INSTRUMENTS.length && [...$('ggrid').querySelectorAll('.gmore')].every(b => b.textContent.trim() === 'Tunings' && /^Tunings, care and notes for /.test(b.getAttribute('aria-label'))));
   ok('the wall has no hidden hold gesture', !/hold/i.test($('galSub').textContent));
   ok('no quick tune or last-used bar', !document.getElementById('quickTune') && !document.getElementById('lastUsed'));
   await tap($('ggrid').querySelector('[data-inst="Violin"]'), 800);
