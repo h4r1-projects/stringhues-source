@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- launch screen behind the icon: the app's own background, so opening never jumps colour (the light enclosure colour) -->
-    <color name="launch_background">#E2DFD6</color>
+    <color name="launch_background">#D8DDE0</color>
 </resources>

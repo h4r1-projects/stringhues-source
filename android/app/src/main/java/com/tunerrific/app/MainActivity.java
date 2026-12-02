@@ -181,7 +181,7 @@ public class MainActivity extends BridgeActivity {
 
     private void paintBehindSystemBars(Configuration config) {
         boolean night = pageDark != null ? pageDark : (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        int color = night ? 0xFF1D1C1A : 0xFFE2DFD6; // the enclosure colour, dark or light, so the bars match the page
+        int color = night ? 0xFF1D1C1A : 0xFFD8DDE0; // the enclosure colour, dark or light, so the bars match the page
         getWindow().getDecorView().setBackgroundColor(color);
         View web = getBridge().getWebView();
         if (web.getParent() instanceof View) ((View) web.getParent()).setBackgroundColor(color);
