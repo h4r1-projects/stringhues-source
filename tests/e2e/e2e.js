@@ -78,6 +78,14 @@
   await tap($('careOther'), 400); ok('the care instrument list opens', sheetTitle() === 'Instrument care');
   await tap($('sheetBody').querySelector('[data-act="careFor"][data-inst="Viola"]'), 500); ok('choosing an instrument there shows its care page', vis() === 'care' && inst === 'Viola' && /Viola/.test($('careSub').textContent) && $('sheet').hidden || vis() === 'care' && inst === 'Viola');
   tab('practice'); await w(300); ok('Practice rows carry their current value', /bpm/.test($('valMetro').textContent) && $('valPipe').textContent.length > 0 && parseInt($('valTunings').textContent) > 0 && parseInt($('valScales').textContent) > 10);
+  { const seen = onboarded; onboarded = false; tourI = 0; showScreen('tour'); await w(300);
+    ok('the intro tour opens with Skip, Next and 4 steps', vis() === 'tour' && $('tourSkip').textContent === 'Skip' && $('tourNext').textContent === 'Next' && $('tourProg').children.length === 4 && /1 of 4/.test($('tourStep').textContent));
+    ok('Skip and Next are 48 px targets', $('tourSkip').getBoundingClientRect().height >= 48 && $('tourNext').getBoundingClientRect().height >= 48);
+    await tap($('tourNext'), 300); await tap($('tourNext'), 300); await tap($('tourNext'), 300);
+    ok('the last step says Get started', /4 of 4/.test($('tourStep').textContent) && $('tourNext').textContent === 'Get started');
+    back(); await w(200); ok('Back steps to the previous tour step', /3 of 4/.test($('tourStep').textContent));
+    await tap($('tourSkip'), 300); ok('Skip goes to the welcome screen on a first run', vis() === 'welcome');
+    onboarded = seen; tab('settings'); await w(300); await tap($('setBody').querySelector('[data-act="tour"]'), 400); ok('Settings can replay the tour', vis() === 'tour'); await tap($('tourSkip'), 400); ok('Skip after a replay returns to Settings', vis() === 'settings'); }
   { const was = [inst, room.lastInst]; renderWelcome(); showScreen('welcome'); await w(200); await tap($('welcomeInst').querySelector('[data-inst="Ukulele"]'), 300); ok('the welcome chooser picks the first instrument', inst === 'Ukulele' && room.lastInst === 'Ukulele' && $('welcomeInst').querySelector('[data-inst="Ukulele"]').getAttribute('aria-pressed') === 'true'); selectInst(was[0]); room.lastInst = was[1]; saveRoom(); tab('room'); await w(300); }
   tab('practice'); await w(300); await tap($('practiceBody').querySelector('[data-act="toTunings"]'), 400); ok('Alternate tunings is reachable from Practice', vis() === 'tunings'); back(); await w(300); tab('gallery'); await w(300); selectInst('Cello'); go('hub'); await w(300);
   await tap($('hubActs').querySelector('.arow.tune'), 400); ok('Tune opens the tuner', vis() === 'tuner');

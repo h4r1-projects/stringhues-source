@@ -439,6 +439,48 @@
   .welcome .hero { position: relative; height: 232px; margin: 4px -16px 0; display: flex; }
   .welcome .bands { position: absolute; inset: 0; display: flex; } .welcome .bands i { flex: 1; }
   .welcome .display { position: relative; margin: 0; align-self: flex-end; padding: 0 16px 20px; font: 900 62px/.92 var(--font-dot); letter-spacing: -.02em; color: #181b1d; }
+  /* ----- Intro tour: a dark stage, one scene per step, always skippable ----- */
+  body.touring { background: #121110; }
+  .tour { --enclosure: #121110; --panel: #1c1b19; --ink: #eeebe3; --ink-2: #c9c5bb; --engrave: #a9a59a; --key: #302e2a; --key-edge: #7a766e; --rule: #3a3833; --lcd-glass: #0c0b0a; --lamp-off: #3b3934;
+    --t-low: #5b9be0; --t-ok: #4cc27a; --t-high: #e8654f; color: var(--ink); }
+  .tour-top { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+  .tour-top .link { color: var(--ink); }
+  .tour-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 32px; }
+  .tour-stage { height: 300px; position: relative; display: flex; align-items: center; justify-content: center; }
+  .tour h1 { margin: 0; font: 700 32px/1.1 var(--font); letter-spacing: -.02em; outline: none; }
+  .tour p { margin: 8px 0 0; font-size: 17px; line-height: 1.5; color: var(--ink-2); max-width: 34ch; }
+  .tour-copy { animation: t-rise .5s .2s cubic-bezier(.2, .7, .2, 1) both; }
+  .tprog { display: flex; gap: 8px; margin-top: 8px; } .tprog i { flex: 1; height: 4px; background: var(--rule); } .tprog i.on { background: var(--ink); }
+  .tour .cta { margin-top: 16px; }
+  @keyframes t-rise { from { opacity: 0; transform: translateY(12px); } }
+  .t-bands { position: relative; display: flex; gap: 10px; align-items: center; height: 240px; }
+  .t-bands i { width: 24px; height: var(--h); border-radius: 12px; background: var(--c); animation: t-grow .8s calc(var(--k) * 90ms) cubic-bezier(.2, .8, .2, 1) both; }
+  .t-ring { position: absolute; left: 50%; top: 50%; width: 176px; height: 176px; margin: -88px 0 0 -88px; border: 6px solid #eeebe3; border-radius: 50%; animation: t-pop .6s .8s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes t-grow { from { transform: scaleY(0); opacity: 0; } }
+  @keyframes t-pop { from { transform: scale(.4); opacity: 0; } }
+  .t-tuner { width: 100%; display: grid; gap: 12px; }
+  .t-lamps { display: flex; justify-content: space-between; font: 600 12px/1 var(--font-engrave); letter-spacing: .1em; text-transform: uppercase; color: var(--engrave); }
+  .t-lamps span { display: flex; align-items: center; gap: 8px; } .t-lamps u { width: 12px; height: 12px; border-radius: 50%; background: var(--lamp-off); }
+  .t-lamps .ok u { background: var(--t-ok); animation: t-ok 2.9s .4s both; }
+  .t-lamps .lo u { animation: t-lo 2.9s .4s both; } .t-lamps .hi u { animation: t-hi 2.9s .4s both; }
+  @keyframes t-ok { 0%, 80% { background: var(--lamp-off); } 86%, 100% { background: var(--t-ok); } }
+  @keyframes t-lo { 0%, 24% { background: var(--t-low); } 30%, 100% { background: var(--lamp-off); } }
+  @keyframes t-hi { 0%, 24% { background: var(--lamp-off); } 30%, 54% { background: var(--t-high); } 60%, 100% { background: var(--lamp-off); } }
+  .t-lcd { background: var(--lcd-glass); padding: 8px; border-radius: var(--r-panel); }
+  .t-face { background: var(--lcd); color: var(--lcd-ink); padding: 12px 16px 16px; border-radius: var(--r-key); display: grid; gap: 8px; }
+  .t-face .r { display: flex; justify-content: space-between; font: 600 12px/1.2 var(--font-engrave); letter-spacing: .12em; text-transform: uppercase; }
+  .t-face .big { font: 900 96px/.9 var(--font-dot); }
+  .t-meter { position: relative; height: 24px; display: flex; align-items: center; justify-content: space-between; }
+  .t-meter i { width: 6px; height: 6px; border-radius: 50%; background: rgb(42 29 7 / .2); }
+  .t-meter b { position: absolute; left: 50%; top: 0; width: 2px; height: 24px; margin-left: -1px; background: var(--lcd-ink); animation: t-needle 2.9s .4s cubic-bezier(.3, .6, .3, 1) both; }
+  @keyframes t-needle { 0% { transform: translateX(-120px); } 50% { transform: translateX(80px); } 80% { transform: translateX(-12px); } 100% { transform: translateX(0); } }
+  .t-inst { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .t-inst b { display: flex; flex-direction: column; gap: 8px; padding: 12px 8px; background: var(--key); border: 1px solid var(--key-edge); border-radius: var(--r-key); font: 600 14px/1.2 var(--font); animation: t-rise .45s calc(var(--k) * 60ms) cubic-bezier(.2, .7, .2, 1) both; }
+  .t-inst i { width: 20px; height: 3px; background: var(--c); }
+  .t-tools { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .t-tools b { display: flex; align-items: center; gap: 12px; padding: 16px 12px; background: var(--key); border: 1px solid var(--key-edge); border-radius: var(--r-key); font: 600 16px/1.2 var(--font); animation: t-rise .45s calc(var(--k) * 90ms) cubic-bezier(.2, .7, .2, 1) both; }
+  .t-tools svg { width: 24px; height: 24px; flex: none; }
+  .t-priv { grid-column: 1 / -1; padding: 12px; border: 1px solid var(--rule); border-radius: var(--r-key); color: var(--ink-2); font-size: 15px; animation: t-rise .45s .5s cubic-bezier(.2, .7, .2, 1) both; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-property: color, background-color, border-color, opacity !important; transition-duration: .12s !important; } }
   /* Increase Contrast: stronger edges, hairlines and secondary text, in both themes */
   @media (prefers-contrast: more) {
@@ -474,6 +516,12 @@
   <button data-tab="settings"><span class="ti" data-ico="gear"></span><span>Settings</span><span class="led"></span></button>
 </nav>
 <div class="app" role="main">
+  <section id="tour" class="screen tour" hidden aria-label="Introduction">
+    <div class="tour-top"><span class="engrave" id="tourStep"></span><button class="link" id="tourSkip">Skip</button></div>
+    <div class="tour-body" id="tourBody"></div>
+    <div class="tprog" id="tourProg" aria-hidden="true"></div>
+    <button class="cta" id="tourNext">Next</button>
+  </section>
   <section id="welcome" class="screen welcome" hidden>
     <h1 class="wordmark"><i aria-hidden="true"><b style="background:var(--hue-Guitar)"></b><b style="background:var(--hue-12-String)"></b><b style="background:var(--hue-Ukulele)"></b><b style="background:var(--hue-Banjo)"></b><b style="background:var(--hue-Bass)"></b><b style="background:var(--hue-Violin)"></b></i>StringHues</h1>
     <div class="hero" aria-hidden="true"><div class="bands"><i style="background:var(--hue-Guitar)"></i><i style="background:var(--hue-12-String)"></i><i style="background:var(--hue-Ukulele)"></i><i style="background:var(--hue-Banjo)"></i><i style="background:var(--hue-Bass)"></i><i style="background:var(--hue-Violin)"></i></div><p class="display">Tune<br>every<br>string</p></div>
@@ -1476,6 +1524,7 @@ const optionsHtml = () => `<h2>Options</h2><h3 class="grp">Tuning</h3><div class
   <button class="row glass" role="switch" aria-checked="${lefty}" data-act="lefty"><span class="ico">${ICON.hand}</span><span class="txt"><b>Left-handed</b><small class="plain">Mirrors the headstock</small></span><span class="switch"></span></button>
   </div><h3 class="grp">Tools and help</h3><div class="rows">
   <button class="row glass" data-act="chords"><span class="ico">${ICON.chords}</span><span class="txt"><b>Chords</b><small class="plain">156 chords, ear trainer and chord-change practice</small></span>${ICON.right}</button>
+  <button class="row glass" data-act="tour"><span class="ico">${ICON.play}</span><span class="txt"><b>Replay the tour</b><small class="plain">A short look at what StringHues does</small></span>${ICON.right}</button>
   <button class="row glass" data-act="feedback"><span class="ico">${ICON.mail}</span><span class="txt"><b>Send feedback</b><small class="plain">Opens an email to the developer. Nothing is sent until you press send</small></span>${ICON.right}</button></div>`;
 
 // Metronome: beats are scheduled on the audio clock a little ahead of time, so they never drift
@@ -1625,6 +1674,7 @@ const ACTIONS = {
   metro: () => { metro.on ? metroStop() : metroStart(); $('metroBtn').textContent = metro.on ? 'Stop' : 'Start'; },
   pipe: b => { pipePlay(+b.dataset.m); $('sheetBody').innerHTML = pipeHtml(); },
   chords: () => openSheet(chordsHtml(), 'Chords'),
+  tour: () => { tourI = 0; go('tour'); },
   feedback: () => { // shortcut: version typed here, keep it in step with versionName in android/app/build.gradle
     const phone = navigator.userAgent.match(/Android ([\d.]+); ([^;)]+)/) || [], body = `\n\n\nStringHues 2.0.0 · ${phone[2] || 'unknown phone'} · Android ${phone[1] || '?'} · ${inst}, ${tuning}`;
     location.href = `mailto:stringhues@proton.me?subject=${encodeURIComponent('StringHues feedback')}&body=${encodeURIComponent(body)}`; },
@@ -1642,6 +1692,31 @@ $('sheetBody').oninput = e => {
 };
 
 // First run: explain the microphone before Android/iOS asks, then never show this again
+// Intro tour: shown once before the welcome screen, and again from Settings. Skip is always on screen.
+const TOUR_HUES = ['Guitar', '12-String', 'Baritone', 'Bass', 'Double-Bass', 'Ukulele', 'Violin', 'Viola', 'Cello', 'Banjo', 'Tenor-Banjo', 'Mandolin'];
+const TOUR = [
+  { h: 'Six strings, six hues.', p: 'StringHues is a tuner and practice kit for guitar, ukulele, bass, violin and more. It works offline.',
+    art: () => `<div class="t-bands" aria-hidden="true">${[150, 180, 210, 210, 180, 150].map((h, k) => `<i style="--h:${h}px;--k:${k};--c:var(--hue-${TOUR_HUES[[0, 1, 5, 9, 3, 6][k]]})"></i>`).join('')}<span class="t-ring"></span></div>` },
+  { h: 'Pluck a string. See it.', p: 'Auto picks the string you play. The needle shows flat, sharp or in tune, then a chime and a tap confirm it.',
+    art: () => `<div class="t-tuner" aria-hidden="true"><div class="t-lamps"><span class="lo"><u></u>Low</span><span class="ok"><u></u>In tune</span><span class="hi"><u></u>High</span></div>
+      <div class="t-lcd"><div class="t-face"><div class="r"><span>Target E2</span><span>Auto</span></div><div class="big">E</div><div class="t-meter">${'<i></i>'.repeat(21)}<b></b></div><div class="r"><span>Flat</span><span>Sharp</span></div></div></div></div>` },
+  { h: 'Your instrument, your tuning.', p: 'Twelve instruments, alternate tunings and a custom tuning. The headstock view shows which peg to turn.',
+    art: () => `<div class="t-inst" aria-hidden="true">${TOUR_HUES.map((k, i) => `<b style="--k:${i};--c:var(--hue-${k})"><i></i>${k.replace('-', ' ')}</b>`).join('')}</div>` },
+  { h: 'Practice, kept private.', p: 'A metronome, pitch pipe, chords and scales, plus a practice log. Microphone sound is analysed on the phone and never recorded or sent.',
+    art: () => `<div class="t-tools" aria-hidden="true">${[['metro', 'Metronome'], ['pipe', 'Pitch pipe'], ['chords', 'Chords'], ['scale', 'Scales']].map(([ic, n], k) => `<b style="--k:${k}">${ICON[ic]}${n}</b>`).join('')}<div class="t-priv">No account. No recording. No internet needed.</div></div>` },
+];
+let tourI = 0;
+function renderTour() {
+  const t = TOUR[tourI], last = tourI === TOUR.length - 1;
+  $('tourBody').innerHTML = `<div class="tour-stage">${t.art()}</div><div class="tour-copy"><h1 id="tourH" tabindex="-1">${t.h}</h1><p>${t.p}</p></div>`;
+  $('tourStep').textContent = `${tourI + 1} of ${TOUR.length}`;
+  $('tourProg').innerHTML = TOUR.map((_, i) => `<i class="${i <= tourI ? 'on' : ''}"></i>`).join('');
+  $('tourNext').textContent = last ? 'Get started' : 'Next';
+  if (tourI) $('tourH').focus({ preventScroll: true });   // screen readers hear each step's title
+}
+function endTour() { if (onboarded) { tourI = 0; back(); } else { renderWelcome(); turn('fwd'); showScreen('welcome'); } }
+$('tourNext').onclick = () => { if (tourI < TOUR.length - 1) { tourI++; renderTour(); } else endTour(); };
+$('tourSkip').onclick = endTour;
 // The welcome screen picks the first instrument: allowing the mic goes straight to its tuner, skipping goes to Home
 function renderWelcome() { $('welcomeInst').innerHTML = ['Guitar', '12-String', 'Ukulele', 'Banjo', 'Bass', 'Violin'].map(k => instKey(k, 'welcomePick', k === inst)).join(''); }
 $('welcomeInst').onclick = e => { const b = e.target.closest('[data-inst]'); if (!b) return; selectInst(b.dataset.inst); room.lastInst = inst; saveRoom(); renderWelcome(); };
@@ -1835,15 +1910,16 @@ const CARE = {
 
 // Screens and Back: one screen at a time; the stack is what Back walks through (Android Back calls tunerBack).
 // The five tabs (room, instruments, practice, journal, settings) are top-level places: each sits directly on the room.
-const SCREENS = ['welcome', 'room', 'gallery', 'hub', 'tunings', 'tuner', 'practice', 'care', 'journal', 'settings'];
+const SCREENS = ['tour', 'welcome', 'room', 'gallery', 'hub', 'tunings', 'tuner', 'practice', 'care', 'journal', 'settings'];
 const TABS = ['room', 'gallery', 'practice', 'journal', 'settings'];
 const stack = [];
-const RENDER = { room: () => renderRoom(), gallery: () => renderGallery(), hub: () => renderHub(), tunings: () => renderTunings(), care: () => renderCare(),
+const RENDER = { tour: () => renderTour(), room: () => renderRoom(), gallery: () => renderGallery(), hub: () => renderHub(), tunings: () => renderTunings(), care: () => renderCare(),
   journal: () => renderJournal(), settings: () => renderSettings(), practice: () => renderPractice() };
 function showScreen(id) {
   const from = SCREENS.find(s => !$(s).hidden);
   if (from === 'tuner' && id !== 'tuner') stopMic();
   for (const s of SCREENS) $(s).hidden = s !== id;
+  document.body.classList.toggle('touring', id === 'tour');
   const tab = TABS.includes(id);
   $('tabs').hidden = !tab; document.body.classList.toggle('has-tabs', tab);
   for (const b of $('tabs').children) b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false');
@@ -1862,6 +1938,7 @@ function go(id) {
   closeSheet(); stack.push(id); turn('fwd'); showScreen(id);
 }
 function back() {
+  if (!$('tour').hidden && tourI > 0) { tourI--; renderTour(); return true; }
   if (stack.length < 2) return false;
   closeSheet(); stack.pop(); turn('back'); showScreen(stack.at(-1)); return true;
 }
@@ -2282,7 +2359,7 @@ async function shortcutTune() {
   if (!onboarded || !cap?.isPluginAvailable?.('Look')) return;
   try { if ((await cap.nativePromise('Look', 'launch')).tune) { closeSheet(); tab('room'); if (INSTRUMENTS.includes(room.lastInst)) ACTIONS.tuneLast(); } } catch {}
 }
-if (onboarded) enterRoom(); else { renderWelcome(); showScreen('welcome'); }
+if (onboarded) enterRoom(); else { tourI = 0; showScreen('tour'); }
 shortcutTune();
 </script>
 </body>
