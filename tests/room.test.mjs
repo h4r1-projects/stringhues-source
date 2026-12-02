@@ -191,7 +191,7 @@ function load(store = {}) {
   const $ = id => els[id] ||= { hidden: true, children: [], querySelector: () => null };
   const document = { body: { classList: { toggle() {} }, dataset: {} } };
   const nav = new Function('document', '$', 'room', 'inst', 'saveRoom', 'closeSheet', 'stopAmbience', 'stopMic', 'startMic', 'idle', 'scrollTo', 'renderRoom', 'renderGallery', 'renderHub', 'renderTunings', 'renderCare', 'renderGig', 'renderChecklist', 'renderJournal', 'renderSettings', 'renderPractice', 'requestAnimationFrame', 'inst', 'stream',
-    `${grab(/const SCREENS = [\s\S]*?\/\/ Navigation end/)}\nreturn { go, back, tab, stack, showScreen };`)(
+    `const onboarded = false, startWalk = () => {}, endWalk = () => {};\n${grab(/const SCREENS = [\s\S]*?\/\/ Navigation end/)}\nreturn { go, back, tab, stack, showScreen };`)(
     document, $, roomStub, 'Guitar', () => {}, () => log.push('closeSheet'), () => log.push('stopAmbience'), () => log.push('stopMic'), () => log.push('startMic'), () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, () => {}, 'Guitar', null);
   const visible = () => ['welcome', 'room', 'gallery', 'hub', 'tunings', 'tuner', 'practice', 'care', 'journal', 'settings'].filter(s => !$(s).hidden);
   nav.stack.push('room'); nav.showScreen('room');

@@ -9,7 +9,7 @@ let id = 0; const wait = {}; ws.onmessage = e => { const m = JSON.parse(e.data);
 const send = (method, params = {}) => new Promise(r => { const i = ++id; wait[i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
 await send('Emulation.setDeviceMetricsOverride', { width: 412, height: 915, deviceScaleFactor: 2, mobile: true });
 await send('Page.navigate', { url }); await sleep(1500);
-await send('Runtime.evaluate', { expression: "localStorage.clear();localStorage.setItem('tunerrific', JSON.stringify({onboarded:true,inst:'Guitar'}));localStorage.setItem('tunerrific-room', JSON.stringify({v:1,intro:true,goalAsked:true}))" });
+await send('Runtime.evaluate', { expression: "localStorage.clear();localStorage.setItem('tunerrific', JSON.stringify({onboarded:true,inst:'Guitar'}));localStorage.setItem('tunerrific-room', JSON.stringify({v:1,intro:true,goalAsked:true,walked:true}))" });
 await send('Page.navigate', { url }); await sleep(1800);
 const r = await send('Runtime.evaluate', { expression: readFileSync(new URL('e2e.js', import.meta.url), 'utf8'), awaitPromise: true, returnByValue: true });
 console.log(r.exceptionDetails ? 'ERROR ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text) : r.result.value);

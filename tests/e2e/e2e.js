@@ -78,6 +78,14 @@
   await tap($('careOther'), 400); ok('the care instrument list opens', sheetTitle() === 'Instrument care');
   await tap($('sheetBody').querySelector('[data-act="careFor"][data-inst="Viola"]'), 500); ok('choosing an instrument there shows its care page', vis() === 'care' && inst === 'Viola' && /Viola/.test($('careSub').textContent) && $('sheet').hidden || vis() === 'care' && inst === 'Viola');
   tab('practice'); await w(300); ok('Practice rows carry their current value', /bpm/.test($('valMetro').textContent) && $('valPipe').textContent.length > 0 && parseInt($('valTunings').textContent) > 0 && parseInt($('valScales').textContent) > 10);
+  { room.walked = false; tab('room'); await w(1100);
+    ok('the Home walkthrough starts on a first visit with Skip and 4 steps', !$('walk').hidden && $('walkSkip').textContent === 'Skip' && /^1 of [34]$/.test($('walkStep').textContent) && walkSteps.some(x => x.h === 'Find your way around') && $('walkNext').textContent === 'Next');
+    ok('its spotlight sits over the control and Next is a 48 px target', $('walkHole').getBoundingClientRect().height > 20 && $('walkNext').getBoundingClientRect().height >= 48);
+    while ($('walkNext').textContent === 'Next') await tap($('walkNext'), 250);
+    ok('the last step says Done', /^(\d) of \1$/.test($('walkStep').textContent) && $('walkNext').textContent === 'Done');
+    await tap($('walkNext'), 300); ok('Done closes it and it is not shown again', $('walk').hidden && room.walked === true);
+    tab('settings'); await w(300); await tap($('setBody').querySelector('[data-act="walk"]'), 700); ok('Settings can replay the walkthrough', !$('walk').hidden && vis() === 'room');
+    back(); await w(200); ok('Back skips the walkthrough', $('walk').hidden); }
   { const seen = onboarded; onboarded = false; tourI = 0; showScreen('tour'); await w(300);
     ok('the intro tour opens with Skip, Next and 4 steps', vis() === 'tour' && $('tourSkip').textContent === 'Skip' && $('tourNext').textContent === 'Next' && $('tourProg').children.length === 4 && /1 of 4/.test($('tourStep').textContent));
     ok('Skip and Next are 48 px targets', $('tourSkip').getBoundingClientRect().height >= 48 && $('tourNext').getBoundingClientRect().height >= 48);

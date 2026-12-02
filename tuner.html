@@ -481,6 +481,13 @@
   .t-tools b { display: flex; align-items: center; gap: 12px; padding: 16px 12px; background: var(--key); border: 1px solid var(--key-edge); border-radius: var(--r-key); font: 600 16px/1.2 var(--font); animation: t-rise .45s calc(var(--k) * 90ms) cubic-bezier(.2, .7, .2, 1) both; }
   .t-tools svg { width: 24px; height: 24px; flex: none; }
   .t-priv { grid-column: 1 / -1; padding: 12px; border: 1px solid var(--rule); border-radius: var(--r-key); color: var(--ink-2); font-size: 15px; animation: t-rise .45s .5s cubic-bezier(.2, .7, .2, 1) both; }
+  /* ----- Home walkthrough: a spotlight on the real controls, one step each, always skippable ----- */
+  .walk { position: fixed; inset: 0; z-index: 60; }
+  .walk-hole { position: fixed; border: 2px solid #eeebe3; border-radius: var(--r-panel); box-shadow: 0 0 0 100vmax rgb(0 0 0 / .66); pointer-events: none; }
+  .walk-card { position: fixed; left: 16px; right: 16px; max-width: 448px; margin: 0 auto; padding: 16px; background: var(--panel); color: var(--ink); border: 1px solid var(--key-edge); border-radius: var(--r-panel); display: flex; flex-direction: column; gap: 8px; animation: t-rise .25s cubic-bezier(.2, .7, .2, 1) both; }
+  .walk-card b { font: 700 20px/1.2 var(--font); outline: none; } .walk-card p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+  .walk-act { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .walk-act .cta { width: auto; min-height: 48px; margin: 0; padding: 0 24px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-property: color, background-color, border-color, opacity !important; transition-duration: .12s !important; } }
   /* Increase Contrast: stronger edges, hairlines and secondary text, in both themes */
   @media (prefers-contrast: more) {
@@ -507,6 +514,11 @@
   </div>
 </section>
 
+<div id="walk" class="walk" role="dialog" aria-modal="true" aria-labelledby="walkH" hidden>
+  <div class="walk-hole" id="walkHole"></div>
+  <div class="walk-card" id="walkCard"><span class="engrave" id="walkStep"></span><b id="walkH" tabindex="-1"></b><p id="walkP"></p>
+    <div class="walk-act"><button class="link" id="walkSkip">Skip</button><button class="cta" id="walkNext">Next</button></div></div>
+</div>
 <div id="toast" class="toast glass" role="status" hidden></div>
 <nav id="tabs" class="tabs" hidden aria-label="Main">
   <button data-tab="room"><span class="ti" data-ico="home"></span><span>Home</span><span class="led"></span></button>
@@ -1525,6 +1537,7 @@ const optionsHtml = () => `<h2>Options</h2><h3 class="grp">Tuning</h3><div class
   </div><h3 class="grp">Tools and help</h3><div class="rows">
   <button class="row glass" data-act="chords"><span class="ico">${ICON.chords}</span><span class="txt"><b>Chords</b><small class="plain">156 chords, ear trainer and chord-change practice</small></span>${ICON.right}</button>
   <button class="row glass" data-act="tour"><span class="ico">${ICON.play}</span><span class="txt"><b>Replay the tour</b><small class="plain">A short look at what StringHues does</small></span>${ICON.right}</button>
+  <button class="row glass" data-act="walk"><span class="ico">${ICON.home}</span><span class="txt"><b>Replay the walkthrough</b><small class="plain">Where things are on Home</small></span>${ICON.right}</button>
   <button class="row glass" data-act="feedback"><span class="ico">${ICON.mail}</span><span class="txt"><b>Send feedback</b><small class="plain">Opens an email to the developer. Nothing is sent until you press send</small></span>${ICON.right}</button></div>`;
 
 // Metronome: beats are scheduled on the audio clock a little ahead of time, so they never drift
@@ -1675,6 +1688,7 @@ const ACTIONS = {
   pipe: b => { pipePlay(+b.dataset.m); $('sheetBody').innerHTML = pipeHtml(); },
   chords: () => openSheet(chordsHtml(), 'Chords'),
   tour: () => { tourI = 0; go('tour'); },
+  walk: () => { tab('room'); setTimeout(startWalk, 400); },
   feedback: () => { // shortcut: version typed here, keep it in step with versionName in android/app/build.gradle
     const phone = navigator.userAgent.match(/Android ([\d.]+); ([^;)]+)/) || [], body = `\n\n\nStringHues 2.0.0 · ${phone[2] || 'unknown phone'} · Android ${phone[1] || '?'} · ${inst}, ${tuning}`;
     location.href = `mailto:stringhues@proton.me?subject=${encodeURIComponent('StringHues feedback')}&body=${encodeURIComponent(body)}`; },
@@ -1785,7 +1799,7 @@ function cleanRoom(raw) {
   }
   const entry = e => obj(e) && clip(e.text, 4000).trim() ? { id: clip(e.id, 40) || newId(), date: dayOk(e.date) ? e.date : isoDay(),
     kind: JOURNAL_KINDS.includes(e.kind) ? e.kind : 'note', title: clip(e.title, 80), inst: INSTRUMENTS.includes(e.inst) ? e.inst : '', text: clip(e.text, 4000), done: e.done === true } : null;
-  return { v: ROOM_V, intro: r.intro === true, goalDays: Number.isInteger(r.goalDays) && r.goalDays >= 1 && r.goalDays <= 7 ? r.goalDays : 0, goalAsked: r.goalAsked === true,
+  return { v: ROOM_V, intro: r.intro === true, goalDays: Number.isInteger(r.goalDays) && r.goalDays >= 1 && r.goalDays <= 7 ? r.goalDays : 0, goalAsked: r.goalAsked === true, walked: r.walked === true,
     remindAt: typeof r.remindAt === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(r.remindAt) ? r.remindAt : '', startTuner: r.startTuner === true, lite: r.lite === true, lastInst: typeof r.lastInst === 'string' && r.lastInst.length < 40 ? r.lastInst : '', backedUp: dayOk(r.backedUp) ? r.backedUp : '', sound: r.sound !== false, practiceStart: Number.isFinite(r.practiceStart) && r.practiceStart > 0 ? r.practiceStart : 0,
     journal: arr(r.journal, 1000, entry), care, tuned };
 }
@@ -1924,6 +1938,7 @@ function showScreen(id) {
   $('tabs').hidden = !tab; document.body.classList.toggle('has-tabs', tab);
   for (const b of $('tabs').children) b.setAttribute('aria-current', b.dataset.tab === id ? 'page' : 'false');
   RENDER[id]?.();
+  if (id === 'room') setTimeout(() => onboarded && !room.walked && startWalk(), 700);
   if (id === 'tuner') { if (room.lastInst !== inst) { room.lastInst = inst; saveRoom(); } idle(); if (!stream) startMic();
     setTimeout(() => $('tuner').hidden || (seenTips.has('modes') ? tipOnce('title', $('titleBtn'), 'Tap the name to change the tuning or reference pitch.') : tipOnce('modes', $('autoBtn'), 'Auto finds the string you play. Manual tunes only the string you tap.')), 900); }   // however you got here, this instrument is now the last used
   scrollTo(0, 0); if (id === 'room') $('room').scrollTop = 0;
@@ -1938,6 +1953,7 @@ function go(id) {
   closeSheet(); stack.push(id); turn('fwd'); showScreen(id);
 }
 function back() {
+  if (!$('walk').hidden) { endWalk(); return true; }
   if (!$('tour').hidden && tourI > 0) { tourI--; renderTour(); return true; }
   if (stack.length < 2) return false;
   closeSheet(); stack.pop(); turn('back'); showScreen(stack.at(-1)); return true;
@@ -2301,7 +2317,7 @@ async function syncReminder(ask) {
   const [hour, minute] = (room.remindAt || '00:00').split(':').map(Number), today = isoDay(), last = [...playedDays(room)].filter(d => d <= today).sort().pop() || '';
   try { return (await cap.nativePromise('Look', 'remind', { on: !!room.remindAt, hour, minute, last, ask: !!ask })).granted !== false; } catch { return false; }
 }
-function maybeAskGoal() { if (room.goalAsked || !onboarded) return; room.goalAsked = true; saveRoom(); openSheet(goalHtml(true), 'Weekly goal'); }
+function maybeAskGoal() { if (room.goalAsked || !onboarded || !room.walked) return; room.goalAsked = true; saveRoom(); openSheet(goalHtml(true), 'Weekly goal'); }
 const refreshPractice = () => { renderStatus(); if (!$('settings').hidden) renderSettings(); };
 Object.assign(ACTIONS, {
   openGoal: () => openSheet(goalHtml(false), 'Weekly goal'),
@@ -2324,6 +2340,34 @@ Object.assign(ACTIONS, {
 // Haptics: a light tap on every button (the haptics setting turns it off); lock-in and all-done have their own stronger buzz
 document.addEventListener('click', e => { const b = e.target.closest('button, [role="switch"], a[href], summary, select'); if (b && !b.disabled) tick(); }, true);
 
+// Home walkthrough: shown once the first time Home opens, and again from Settings. Steps whose control is not on screen are left out.
+const WALK = [
+  { t: () => document.querySelector('#homeLast .cta') || document.querySelector('#homeGrid .icard'), h: 'Start tuning', p: 'Tap here to tune the instrument you used last. The tuner opens and starts listening.' },
+  { t: () => $('homeGrid'), h: 'Pick an instrument', p: 'Tap any instrument to tune it. All instruments opens the full list of twelve.' },
+  { t: () => $('homeTools'), h: 'Practice tools', p: 'A metronome, pitch pipe, chords, scales and a practice timer are one tap away.' },
+  { t: () => $('tabs'), h: 'Find your way around', p: 'Instruments, Practice, Log and Settings are in this bar. Settings can replay this walkthrough and the intro.' },
+];
+let walkI = 0, walkSteps = [];
+function startWalk() {
+  if ($('room').hidden || !$('sheet').hidden || !$('walk').hidden) return;
+  walkSteps = WALK.filter(w => w.t()?.getClientRects().length);   // the tab bar is fixed, so offsetParent would hide it walkI = 0;
+  if (!walkSteps.length) return endWalk();
+  $('walk').hidden = false; drawWalk();
+}
+function drawWalk() {
+  const w = walkSteps[walkI], el = w.t(); el.scrollIntoView({ block: 'center', behavior: 'instant' });
+  const r = el.getBoundingClientRect(), pad = 6, hole = $('walkHole').style;
+  hole.left = `${r.left - pad}px`; hole.top = `${r.top - pad}px`; hole.width = `${r.width + 2 * pad}px`; hole.height = `${r.height + 2 * pad}px`;
+  $('walkH').textContent = w.h; $('walkP').textContent = w.p; $('walkStep').textContent = `${walkI + 1} of ${walkSteps.length}`;
+  $('walkNext').textContent = walkI === walkSteps.length - 1 ? 'Done' : 'Next';
+  const card = $('walkCard').style, below = r.top + r.height / 2 < innerHeight / 2;
+  card.top = below ? `${r.bottom + 16}px` : 'auto'; card.bottom = below ? 'auto' : `${innerHeight - r.top + 16}px`;
+  $('walkNext').focus({ preventScroll: true });
+}
+function endWalk() { $('walk').hidden = true; if (!room.walked) { room.walked = true; saveRoom(); } maybeAskGoal(); }
+$('walkNext').onclick = () => { if (walkI < walkSteps.length - 1) { walkI++; drawWalk(); } else endWalk(); };
+$('walkSkip').onclick = endWalk;
+addEventListener('resize', () => { if (!$('walk').hidden) drawWalk(); });
 // Tips: a short label beside a control. tipOnce shows a tip the first time only; a long press on an icon key shows its name.
 let tipEl = null, tipTimer = 0;
 function showTip(el, text, ms = 5000) {
