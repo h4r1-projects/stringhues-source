@@ -447,7 +447,7 @@
     <header class="bar"><button class="icon-btn glass" data-back aria-label="Back"></button><div class="title" role="heading" aria-level="1"><span id="hubName"></span><small id="hubSub"></small></div><span></span></header>
     <div class="hub-top"><div class="hub-art" id="hubArt" aria-hidden="true"></div><div class="hub-acts" id="hubActs"></div></div>
     <p class="hub-last" id="hubLast"></p>
-    <h3 class="qa-h">Quick actions</h3>
+    <h2 class="qa-h">Quick actions</h2>
     <div class="quick-acts" id="hubQuick"></div>
   </section>
 
@@ -1058,8 +1058,8 @@ function draw(t) {
   // the dots run from the centre mark toward the reading; in tune, the two beside the mark light
   const k = arcFull ? 0 : Math.max(-12, Math.min(12, Math.round(needleNow / DIAL_DEG * 12))), key = arcFull ? 'ok' : k;
   if (key !== shown.dots) { shown.dots = key; DOTS.forEach((d, i) => { const j = i - 12; d.classList.toggle('lit', arcFull ? Math.abs(j) === 1 : j !== 0 && (k < 0 ? j >= k && j < 0 : j <= k && j > 0)); }); }
-  // mic level: about -60 dB (silence) to -10 dB (a hard pluck) across the 34 grille dots
-  const lv = stream ? Math.max(0, Math.min(34, Math.round((20 * Math.log10(micLevel + 1e-9) + 60) / 50 * 34))) : 0;
+  // mic level: nothing below 3x the loudness gate (room noise, a phone lying on a bed, a murmur), then up to -10 dB (a hard pluck) across the 34 grille dots
+  const gateDb = 20 * Math.log10(SENSITIVITY[sensitivity][0] * 3), lv = stream ? Math.max(0, Math.min(34, Math.round((20 * Math.log10(micLevel + 1e-9) - gateDb) / (-10 - gateDb) * 34))) : 0;
   if (lv !== shown.lv) { shown.lv = lv; GRILLE.forEach((d, i) => { d.classList.toggle('lv', i < lv); d.classList.toggle('hot', i >= 30 && i < lv); }); }
 }
 
@@ -1392,7 +1392,7 @@ const optionsHtml = () => `<h2>Options</h2><h3 class="grp">Tuning</h3><div class
     <span class="stepper"><button class="step glass" data-act="a4" data-d="-1" aria-label="Lower A4">−</button><b>${a4} Hz</b><button class="step glass" data-act="a4" data-d="1" aria-label="Raise A4">+</button></span></div>
   </div><h3 class="grp">Feedback</h3><div class="rows">
   <button class="row glass" role="switch" aria-checked="${chimeOn}" data-act="chimeToggle"><span class="ico">${ICON.bell}</span><span class="txt"><b>In-tune chime</b><small class="plain">A soft bell when a string locks in tune</small></span><span class="switch"></span></button>
-  <button class="row glass" role="switch" aria-checked="${haptics}" data-act="haptics"><span class="ico">${ICON.pulse}</span><span class="txt"><b>Haptic feedback</b><small class="plain">A tap when a string locks in tune, and a stronger one when all are done</small></span><span class="switch"></span></button>
+  <button class="row glass" role="switch" aria-checked="${haptics}" data-act="haptics"><span class="ico">${ICON.pulse}</span><span class="txt"><b>Haptic feedback</b><small class="plain">A light tap on every button, and a stronger buzz when a string locks in tune</small></span><span class="switch"></span></button>
   </div><h3 class="grp">Display</h3><div class="rows">
   <button class="row glass" role="switch" aria-checked="${headView}" data-act="headView"><span class="ico">${ICON.peg}</span><span class="txt"><b>Headstock view</b><small class="plain">Shows which peg to turn, and which way</small></span><span class="switch"></span></button>
   <button class="row glass" role="switch" aria-checked="${lefty}" data-act="lefty"><span class="ico">${ICON.hand}</span><span class="txt"><b>Left-handed</b><small class="plain">Mirrors the headstock</small></span><span class="switch"></span></button>
@@ -2142,8 +2142,8 @@ Object.assign(ACTIONS, {
   startTuner: () => { room.startTuner = !room.startTuner; saveRoom(); refreshPractice(); },
 });
 
-// Haptics are for moments that matter (a string locks in, all strings done, a switch flips, a day logged), not every tap
-document.addEventListener('click', e => { if (e.target.closest('[role="switch"], #played')) tick(); }, true);
+// Haptics: a light tap on every button (the haptics setting turns it off); lock-in and all-done have their own stronger buzz
+document.addEventListener('click', e => { const b = e.target.closest('button, [role="switch"], a[href], summary, select'); if (b && !b.disabled) tick(); }, true);
 
 // Tips: a short label beside a control. tipOnce shows a tip the first time only; a long press on an icon key shows its name.
 let tipEl = null, tipTimer = 0;
