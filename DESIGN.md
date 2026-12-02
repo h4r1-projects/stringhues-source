@@ -1,6 +1,6 @@
 # StringHues design system
 
-An instrument panel: a mineral-grey enclosure, raised keys, one amber display, one orange action key. Full rules and the
+An instrument panel: a mineral-grey enclosure, flat keys with hairline edges, one amber display, one orange action key. Full rules and the
 checklist are in `design/reference-lock.md`; the target page is `design/directions/final-panel-hues.html`.
 
 ## Tokens (light; dark has its own set in `tuner.html`)
@@ -15,15 +15,21 @@ checklist are in `design/reference-lock.md`; the target page is `design/directio
 | Instrument identity | `--hue-<Instrument>` | one colour band per instrument, never a state |
 
 ## Type
-Doto for the display, Chivo Mono for engraved device labels (caps only on the device), Hanken Grotesk for everything else.
+Doto for the display, Chivo Mono for labels and section headings, Hanken Grotesk for everything else.
 All three are embedded, so nothing loads from the network.
 
 ## Shape and space
-- Corner radius: 9 px for keys, 18 px for panels, full round for switches and dots. No other radii.
-- Spacing runs on a 2 px grid (2 4 6 8 10 12 14 16 24); touch targets are at least 44 px.
+- Corners are engineered, not soft: 3 px on keys, fields and menus, 4 px on panels and the display, 6 px on the top of a sheet.
+  Only LEDs and the headstock pegs are round. Never a pill, never a large radius.
+- Keys are flat: a 1 px edge, no shadow. A press or a selection inverts the key (ink fill, light text), like a latched button.
+  The action key is flat orange and darkens when pressed. Switches are square-cornered slide switches.
+- The tab bar is flat; the current tab gets a 3 px orange rule on top.
+- Section headings and device labels are Chivo Mono, 12 px, upper case, letter-spaced. Titles, rows and buttons are sentence case.
+- Icons are 1.75 px strokes with square ends and mitred joins.
+- Spacing is the 4 8 12 16 24 scale; touch targets are at least 48 px.
 - Lists are one panel with hairline rows. No cards inside cards, no per-row borders or shadows.
-- Shadows: the key's 3 px shade, an inset ring for a selected key, one soft shadow for floating sheets. No glow, no gradients
-  except the LCD's dot texture. A lit LED gets a flat ring, not a blur.
+- Shadows: one soft shadow for floating sheets and tips. No glow, no gradients except the LCD's dot texture. A lit LED gets a
+  flat ring, not a blur.
 
 ## Behaviour
 - Colour only means something: three state colours for tuning, instrument bands for identity, one orange key per screen.
