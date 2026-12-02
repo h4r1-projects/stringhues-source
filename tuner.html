@@ -358,7 +358,7 @@
   .strings.head button.done { box-shadow: 0 0 0 2px var(--state-ok); }
   .strings.head button.on::after { top: 50%; transform: translateY(-50%); }
   .strings.head button.l.on::after { left: auto; right: calc(100% + 7px); } .strings.head button.r.on::after { left: calc(100% + 7px); }
-  .dock { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; margin-top: 24px; }
+  .dock { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; margin-top: 24px; }
   .dock .key, .dock .mode-btn, .dock .icon-btn { min-height: 56px; height: auto; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; font-weight: 700; font-size: 15px; text-align: center; }
   .dock .icon-btn { width: auto; background: var(--key); border: 1px solid var(--key-edge); border-radius: var(--r-key); box-shadow: none; }
   .dock .icon-btn[aria-pressed="true"] { background: var(--ink); color: var(--enclosure); border-color: var(--ink); }
@@ -405,6 +405,7 @@
   .mic small { color: var(--ink-2); font-size: 14px; }
   .welcome .cta { margin-top: 4px; } .welcome .link { align-self: center; }
 
+  .dock .mode-btn { white-space: nowrap; padding: 0 8px; }
   @media (max-width: 359px) { .dock { grid-template-columns: 1fr 1fr; } #checkBtn { grid-column: 1 / -1; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-property: color, background-color, border-color, opacity !important; transition-duration: .12s !important; } }
   /* Increase Contrast: stronger edges, hairlines and secondary text, in both themes */
@@ -1870,7 +1871,7 @@ function renderRoom() {
   $('homeLast').innerHTML = last ? `<section class="panel hero" aria-label="Last used"><div class="lcd" aria-hidden="true"><div class="lcd-face"><div class="lcd-row"><span>Last used</span>${room.tuned[last] ? `<span>Tuned ${esc(dayLabel(room.tuned[last]).toLowerCase())}</span>` : ''}</div>
     <div class="dots">${esc(instName(last).toUpperCase())}</div><div class="sub">${esc(lt)}  ${esc(notesOf(last, lt))}</div></div></div>
     <button class="cta" data-act="tuneLast">${ICON.play}Tune ${esc(fullName(last).toLowerCase())}</button></section>` : '';
-  $('homeGrid').innerHTML = `<div class="igrid">${homeKeys(last).map(k => instKey(k, 'pickInst')).join('')}<button class="icard" data-act="changeInst" style="--h:var(--ink-2)"><span class="bar-h" aria-hidden="true"></span><span><b>All instruments</b><small>${INSTRUMENTS.length} to choose from</small></span></button></div>`;
+  $('homeGrid').innerHTML = `<div class="igrid">${homeKeys(last).map(k => instKey(k, 'pickInst')).join('')}<button class="icard" data-act="changeInst" style="--h:var(--ink-2)"><span class="bar-h" aria-hidden="true"></span><span><b>All</b><small>${INSTRUMENTS.length} instruments</small></span></button></div>`;
   $('homeTools').innerHTML = [['deskMetro', ICON.metro, 'Metronome'], ['deskPipe', ICON.tuneFork, 'Pitch pipe'], ['deskChords', ICON.chords, 'Chord library'], ['deskScales', ICON.scale, 'Scales'], ['toPractice', ICON.timer, 'Practice timer']]
     .map(([a, icon, t]) => `<button class="arow" data-act="${a}">${icon}<span><b>${t}</b></span></button>`).join('');
   renderStatus();
