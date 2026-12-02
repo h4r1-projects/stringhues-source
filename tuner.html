@@ -1829,13 +1829,17 @@ function groupedTunings(names, render) {
 const strCount = k => TUNINGS[k][firstTuning(k)].split(' ').length * (k === 'Mandolin' ? 2 : 1);   // a mandolin's 4 notes are pairs of strings
 // An instrument key: its colour band, name and string count. Home, the picker and the wall use the same key
 const instKey = (k, act, pressed) => `<button class="icard" data-act="${act}" data-inst="${esc(k)}" style="--h:${hueOf(k)}"${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}><span class="bar-h" aria-hidden="true"></span><span><b>${esc(fullName(k))}</b><small>${strCount(k)} strings</small></span></button>`;
+// Home offers five instruments, not all twelve: the ones you tuned most recently (the last used one has the hero key above), topped up
+// with the common ones. Everything else is behind "All instruments", which opens the grouped picker.
+const HOME_FIRST = ['Guitar', 'Ukulele', 'Bass', 'Violin', 'Banjo', 'Mandolin'];
+const homeKeys = last => [...new Set([...Object.keys(room.tuned || {}).filter(k => INSTRUMENTS.includes(k)).sort((x, y) => String(room.tuned[y]).localeCompare(String(room.tuned[x]))), ...HOME_FIRST])].filter(k => k !== last).slice(0, 5);
 function renderRoom() {
   if ($('room').hidden) return;
   const last = INSTRUMENTS.includes(room.lastInst) ? room.lastInst : '', lt = last === inst ? tuning : firstTuning(last || 'Guitar');
   $('homeLast').innerHTML = last ? `<section class="panel hero" aria-label="Last used"><div class="lcd" aria-hidden="true"><div class="lcd-face"><div class="lcd-row"><span>Last used</span>${room.tuned[last] ? `<span>Tuned ${esc(dayLabel(room.tuned[last]).toLowerCase())}</span>` : ''}</div>
     <div class="dots">${esc(instName(last).toUpperCase())}</div><div class="sub">${esc(lt)}  ${esc(notesOf(last, lt))}</div></div></div>
     <button class="cta" data-act="tuneLast">${ICON.play}Tune ${esc(fullName(last).toLowerCase())}</button></section>` : '';
-  $('homeGrid').innerHTML = groupedKeys('igrid', k => instKey(k, 'pickInst'));
+  $('homeGrid').innerHTML = `<div class="igrid">${homeKeys(last).map(k => instKey(k, 'pickInst')).join('')}<button class="icard" data-act="changeInst" style="--h:var(--ink-2)"><span class="bar-h" aria-hidden="true"></span><span><b>All instruments</b><small>${INSTRUMENTS.length} to choose from</small></span></button></div>`;
   $('homeTools').innerHTML = [['deskMetro', ICON.metro, 'Metronome'], ['deskPipe', ICON.tuneFork, 'Pitch pipe'], ['deskChords', ICON.chords, 'Chord library'], ['deskScales', ICON.scale, 'Scales'], ['toPractice', ICON.timer, 'Practice timer']]
     .map(([a, icon, t]) => `<button class="arow" data-act="${a}">${icon}<span><b>${t}</b></span></button>`).join('');
   renderStatus();

@@ -10,13 +10,13 @@
   // The room: painted, alive, seven places; the card says what the room knows and opens each place
   tab('room'); await w(800);
   ok('room shows with tabs', vis() === 'room' && !$('tabs').hidden);
-  ok('home lists every instrument as a labelled button', $('homeGrid').querySelectorAll('[data-act="pickInst"]').length === INSTRUMENTS.length && [...$('homeGrid').children].every(b => b.textContent.trim().length > 2));
+  ok('home offers five instruments and an All instruments key, each labelled', $('homeGrid').querySelectorAll('[data-act="pickInst"]').length === 5 && !!$('homeGrid').querySelector('[data-act="changeInst"]') && [...$('homeGrid').querySelectorAll('.icard')].every(b => b.textContent.trim().length > 2));
   ok('home has no guitar-first action', !/Tune guitar/i.test($('room').textContent) && /Choose your instrument/.test($('room').textContent));
   ok('home is StringHues, with no pixel room, fire or sound button', /StringHues/.test($('room').textContent) && !document.getElementById('roomArt') && !document.getElementById('soundBtn') && !/fire|ember/i.test($('room').textContent));
-  ok('every instrument key carries its colour band', [...$('homeGrid').querySelectorAll('.icard')].every(b => /--h:var\(--hue-/.test(b.getAttribute('style')) && b.querySelector('.bar-h')));
+  ok('every instrument key carries its colour band', [...$('homeGrid').querySelectorAll('[data-act="pickInst"]')].every(b => /--h:var\(--hue-/.test(b.getAttribute('style')) && b.querySelector('.bar-h')));
   ok('every home tool is a labelled button', $('homeTools').querySelectorAll('button').length === 5 && [...$('homeTools').querySelectorAll('b')].map(b => b.textContent).join() === 'Metronome,Pitch pipe,Chord library,Scales,Practice timer');
   room.lastInst = ''; saveRoom(); renderRoom(); ok('no last-used shortcut on a first visit', !$('homeLast').children.length);
-  await tap($('homeGrid').querySelector('[data-inst="Cello"]'), 600);
+  await tap($('homeGrid').querySelector('[data-act="changeInst"]'), 400); ok('All instruments opens every instrument, grouped', $('sheetBody').querySelectorAll('[data-act="pickInst"]').length === INSTRUMENTS.length && $('sheetBody').querySelectorAll('.grp').length === 2); await tap($('sheetBody').querySelector('[data-inst="Cello"]'), 700);
   ok('choosing an instrument goes straight to its tuner', vis() === 'tuner' && inst === 'Cello');
   ok('the choice is remembered as last used', saved().lastInst === 'Cello');
   ok('tuner title shows instrument, tuning and reference pitch', /Cello/.test($('titleBtn').textContent) && /Standard tuning, A4 440 Hz/.test($('titleBtn').textContent));
