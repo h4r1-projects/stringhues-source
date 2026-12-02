@@ -538,11 +538,8 @@
     <h1 class="wordmark"><i aria-hidden="true"><b style="background:var(--hue-Guitar)"></b><b style="background:var(--hue-12-String)"></b><b style="background:var(--hue-Ukulele)"></b><b style="background:var(--hue-Banjo)"></b><b style="background:var(--hue-Bass)"></b><b style="background:var(--hue-Violin)"></b></i>StringHues</h1>
     <div class="hero" aria-hidden="true"><div class="bands"><i style="background:var(--hue-Guitar)"></i><i style="background:var(--hue-12-String)"></i><i style="background:var(--hue-Ukulele)"></i><i style="background:var(--hue-Banjo)"></i><i style="background:var(--hue-Bass)"></i><i style="background:var(--hue-Violin)"></i></div><p class="display">Tune<br>every<br>string</p></div>
     <p class="lead">A tuner and practice kit for string instruments.</p>
-    <p class="lbl">Pick your instrument</p>
-    <div class="igrid" id="welcomeInst"></div>
-    <div class="mic"><b>The tuner listens through your microphone</b><small>Sound is analysed on this phone as you play. Nothing is recorded, stored or sent anywhere.</small></div>
-    <button class="cta" id="allowMic">Allow microphone</button>
-    <button class="link" id="skipMic">Continue without the tuner</button>
+    <div class="mic"><b>The tuner listens through your microphone</b><small>Sound is analysed on this phone as you play. Nothing is recorded, stored or sent anywhere. Android asks for permission the first time you open the tuner.</small></div>
+    <button class="cta" id="getStarted">Get started</button>
   </section>
 
   <section id="gallery" class="screen wallscreen" hidden>
@@ -1728,23 +1725,11 @@ function renderTour() {
   $('tourNext').textContent = last ? 'Get started' : 'Next';
   if (tourI) $('tourH').focus({ preventScroll: true });   // screen readers hear each step's title
 }
-function endTour() { if (onboarded) { tourI = 0; back(); } else { renderWelcome(); turn('fwd'); showScreen('welcome'); } }
+function endTour() { if (onboarded) { tourI = 0; back(); } else { turn('fwd'); showScreen('welcome'); } }
 $('tourNext').onclick = () => { if (tourI < TOUR.length - 1) { tourI++; renderTour(); } else endTour(); };
 $('tourSkip').onclick = endTour;
-// The welcome screen picks the first instrument: allowing the mic goes straight to its tuner, skipping goes to Home
-function renderWelcome() { $('welcomeInst').innerHTML = ['Guitar', '12-String', 'Ukulele', 'Banjo', 'Bass', 'Violin'].map(k => instKey(k, 'welcomePick', k === inst)).join(''); }
-$('welcomeInst').onclick = e => { const b = e.target.closest('[data-inst]'); if (!b) return; selectInst(b.dataset.inst); room.lastInst = inst; saveRoom(); renderWelcome(); };
-function finishWelcome(toTuner) {
-  onboarded = true; save();
-  if (toTuner) { room.lastInst = inst; room.intro = true; saveRoom(); tab('room'); ACTIONS.tuneLast(); }
-  else enterRoom();
-}
-$('allowMic').onclick = async () => {
-  $('allowMic').disabled = true; // one permission prompt at a time
-  try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); } catch {}
-  finishWelcome(true);
-};
-$('skipMic').onclick = () => finishWelcome(false);
+// The welcome screen ends the first run: Home opens and walks the person through itself
+$('getStarted').onclick = () => { onboarded = true; save(); enterRoom(); };
 $('careOther').onclick = () => ACTIONS.openBench();
 $('titleBtn').onclick = () => openSheet(presetsHtml(), 'Tuning');
 $('more').onclick = () => openSheet(optionsHtml(), 'Options');
@@ -2342,7 +2327,7 @@ document.addEventListener('click', e => { const b = e.target.closest('button, [r
 
 // Home walkthrough: shown once the first time Home opens, and again from Settings. Steps whose control is not on screen are left out.
 const WALK = [
-  { t: () => document.querySelector('#homeLast .cta') || document.querySelector('#homeGrid .icard'), h: 'Start tuning', p: 'Tap here to tune the instrument you used last. The tuner opens and starts listening.' },
+  { t: () => document.querySelector('#homeLast .cta'), h: 'Start tuning', p: 'Tap here to tune the instrument you used last. The tuner opens and starts listening.' },
   { t: () => $('homeGrid'), h: 'Pick an instrument', p: 'Tap any instrument to tune it. All instruments opens the full list of twelve.' },
   { t: () => $('homeTools'), h: 'Practice tools', p: 'A metronome, pitch pipe, chords, scales and a practice timer are one tap away.' },
   { t: () => $('tabs'), h: 'Find your way around', p: 'Instruments, Practice, Log and Settings are in this bar. Settings can replay this walkthrough and the intro.' },
