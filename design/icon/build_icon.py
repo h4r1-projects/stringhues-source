@@ -3,12 +3,12 @@ Run: python3 design/icon/build_icon.py   (needs Google Chrome on macOS to render
 import math, subprocess, os, tempfile
 ROOT = os.path.dirname(os.path.abspath(__file__)); RES = os.path.join(ROOT, '..', '..', 'android', 'app', 'src', 'main', 'res')
 HUES = ['#E4572E', '#F0A202', '#8FB339', '#2BB39B', '#3A86C8', '#C2549D']
-XS = [31.5, 40.5, 49.5, 58.5, 67.5, 76.5]; WIDTHS = [4.6, 4.0, 3.5, 3.0, 2.6, 2.2]
-BG, INK, CX, CY, R_RING, R_SAFE = '#1D1C1A', '#EEEBE3', 54, 54, 22, 31.5
+XS = [30.25, 39.75, 49.25, 58.75, 68.25, 77.75]; WIDTHS = [6.4, 6.0, 5.6, 5.2, 4.8, 4.4]
+BG, INK, CX, CY, R_RING, R_SAFE = '#1D1C1A', '#EEEBE3', 54, 54, 22, 33
 
 def half(x): return math.sqrt(max(R_SAFE ** 2 - (x - CX) ** 2, 0))
 def strings_svg(): return ''.join(f'<line x1="{x}" y1="{CY - half(x):.1f}" x2="{x}" y2="{CY + half(x):.1f}" stroke="{c}" stroke-width="{w}" stroke-linecap="round"/>' for x, w, c in zip(XS, WIDTHS, HUES))
-def mark_svg(): return strings_svg() + f'<circle cx="{CX}" cy="{CY}" r="{R_RING}" fill="none" stroke="{BG}" stroke-width="8"/><circle cx="{CX}" cy="{CY}" r="{R_RING}" fill="none" stroke="{INK}" stroke-width="3"/>'
+def mark_svg(): return strings_svg() + f'<circle cx="{CX}" cy="{CY}" r="{R_RING}" fill="none" stroke="{INK}" stroke-width="4"/>'
 def full_svg(): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><rect width="108" height="108" fill="{BG}"/>{mark_svg()}</svg>\n'
 open(os.path.join(ROOT, 'stringhues-icon.svg'), 'w').write(full_svg())
 
@@ -16,7 +16,7 @@ open(os.path.join(ROOT, 'stringhues-icon.svg'), 'w').write(full_svg())
 circle = lambda r, cx=CX, cy=CY: f'M{cx + r},{cy}A{r},{r} 0 1,1 {cx - r},{cy}A{r},{r} 0 1,1 {cx + r},{cy}Z'
 def vpath(d, stroke, w, cap='round'): return f'    <path android:pathData="{d}" android:strokeColor="{stroke}" android:strokeWidth="{w}" android:strokeLineCap="{cap}" android:fillColor="#00000000"/>\n'
 def vec(size, vb, body, comment): return f'<?xml version="1.0" encoding="utf-8"?>\n<!-- {comment} (master: design/icon/stringhues-icon.svg, built by design/icon/build_icon.py) -->\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="{size}dp" android:height="{size}dp" android:viewportWidth="{vb}" android:viewportHeight="{vb}">\n{body}</vector>\n'
-fg = ''.join(vpath(f'M{x},{CY - half(x):.1f}L{x},{CY + half(x):.1f}', c, w) for x, w, c in zip(XS, WIDTHS, HUES)) + vpath(circle(R_RING), BG, 8) + vpath(circle(R_RING), INK, 3)
+fg = ''.join(vpath(f'M{x},{CY - half(x):.1f}L{x},{CY + half(x):.1f}', c, w) for x, w, c in zip(XS, WIDTHS, HUES)) + vpath(circle(R_RING), INK, 4)
 open(os.path.join(RES, 'drawable', 'ic_launcher_mark.xml'), 'w').write(vec(108, 108, fg, 'StringHues mark: six instrument-hue strings crossing a ring'))
 def mono_strings(gap, w_scale=1.0, cx=CX, cy=CY, r_ring=R_RING, r_safe=R_SAFE, xs=XS, widths=WIDTHS):
     out = ''
@@ -47,4 +47,6 @@ for dens, px in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('x
     for name, kind in (('ic_launcher', 'square'), ('ic_launcher_round', 'round')): render(shaped(kind), px, os.path.join(RES, f'mipmap-{dens}', f'{name}.png'), True)
 for out in (os.path.join(ROOT, 'play-icon-512.png'), os.path.join(ROOT, '..', '..', 'fastlane', 'metadata', 'android', 'en-US', 'images', 'icon.png'), os.path.expanduser('~/emberluth-site/assets/icon.png')):
     if os.path.isdir(os.path.dirname(out)): render(full_svg(), 512, out, False)
+render(full_svg(), 4096, os.path.join(ROOT, 'stringhues-icon-4096.png'), False)
+render(full_svg(), 1024, os.path.join(ROOT, 'stringhues-icon-1024.png'), False)
 print('icon set built')
