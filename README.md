@@ -1,14 +1,31 @@
-# StringHues
+<p align="center">
+  <img src="docs/banner.svg" alt="StringHues: a free, offline tuner and practice kit for string players" width="100%">
+</p>
 
-<img src="fastlane/metadata/android/en-US/images/icon.png" alt="StringHues app icon" width="96" align="right">
+<p align="center">
+  <a href="https://github.com/h4r1-projects/stringhues-source/releases/latest"><img src="https://img.shields.io/badge/Download-Android%20APK-c24b18?style=for-the-badge&logo=android&logoColor=white" alt="Download the Android APK"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/h4r1-projects/stringhues-source/releases/latest"><img src="https://img.shields.io/github/v/release/h4r1-projects/stringhues-source?label=release&color=e2a43a" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Android-7.0%2B-3ddc84?logo=android&logoColor=white" alt="Android 7.0 and up">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-3e82d4" alt="Apache-2.0 licence"></a>
+  <img src="https://img.shields.io/badge/data%20collected-none-2fb49a" alt="No data collected">
+  <img src="https://img.shields.io/badge/works-offline-b4559e" alt="Works offline">
+</p>
+
+<p align="center">
+  <a href="https://github.com/h4r1-projects/stringhues-source/releases/latest"><b>Download</b></a> ·
+  <a href="https://h4r1-projects.github.io/stringhues/">Website</a> ·
+  <a href="https://h4r1-projects.github.io/stringhues/privacy.html">Privacy policy</a> ·
+  <a href="https://h4r1-projects.github.io/stringhues/terms.html">Terms</a>
+</p>
 
 A free, private tuner and practice kit for string players. It works fully offline, has no accounts, no ads and no tracking,
 and collects no data.
 
-[Website](https://h4r1-projects.github.io/stringhues/) · [Privacy policy](https://h4r1-projects.github.io/stringhues/privacy.html) · [Terms](https://h4r1-projects.github.io/stringhues/terms.html)
-
-<p>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="19%" alt="Tuner">
+<p align="center">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="19%" alt="Tuner locked on E2, in tune">
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="19%" alt="Screenshot 2">
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="19%" alt="Screenshot 3">
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="19%" alt="Screenshot 4">
@@ -43,8 +60,11 @@ sent anywhere, and the app contains no code that makes network requests. Everyth
 
 ## Install
 
-- **F-Droid:** submission in progress.
-- **Build it yourself:** see below.
+1. Open the [latest release](https://github.com/h4r1-projects/stringhues-source/releases/latest) on your phone and download `StringHues-2.0.0.apk`.
+2. Open the file. Android will ask you to allow installs from your browser or file manager the first time.
+3. Check the download against the `.sha256` file on the release page if you want to be sure it is untouched.
+
+Android 7.0 or newer. F-Droid is planned. You can also build it yourself, see below.
 
 ## Build
 
