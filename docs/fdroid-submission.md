@@ -4,11 +4,12 @@ F-Droid builds the app from source and signs it with its own key, so the signed 
 testing only. What F-Droid needs from this repo is already in place: an Apache-2.0 `LICENSE`, no Google libraries or
 trackers, and Fastlane metadata in `fastlane/metadata/android/en-US/` (title, descriptions, changelog, icon, screenshots).
 
-## Before submitting
-1. Make `h4r1-projects/stringhues-source` **public** (F-Droid must be able to clone it). Review what is tracked first:
-   `launch/` (marketing notes), `docs/rebuild-plan.md` and `docs/security-report.md` are internal; remove or move them if
-   you do not want them public. Secrets scan of the whole history: clean (gitleaks, 2026-12-02).
-2. Merge `redesign/hardware` into `main`, then tag the release: `git tag v2.0.0 && git push origin v2.0.0`.
+## Status
+- `h4r1-projects/stringhues-source` is public, `main` holds the release, and `v2.0.0` is tagged.
+- Internal notes (launch plan, security checklist, rebuild plan) are kept out of the repo and out of its history.
+- Still to check before opening the merge request: phone-test the release build, and decide whether to drop the unused
+  `INTERNET` permission from `AndroidManifest.xml` (the app makes no network requests; F-Droid lists it as a permission).
+- If the tag moves, update `commit:` in the recipe below.
 
 ## Draft recipe (`metadata/com.stringhues.app.yml` in your fork of gitlab.com/fdroid/fdroiddata)
 This is a starting point, not tested against F-Droid's build server. Check it with `fdroid lint` and `fdroid build`.
