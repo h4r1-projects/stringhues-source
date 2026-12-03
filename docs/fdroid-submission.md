@@ -7,8 +7,9 @@ trackers, and Fastlane metadata in `fastlane/metadata/android/en-US/` (title, de
 ## Status
 - `h4r1-projects/stringhues-source` is public, `main` holds the release, and `v2.0.0` is tagged.
 - Internal notes (launch plan, security checklist, rebuild plan) are kept out of the repo and out of its history.
-- Still to check before opening the merge request: phone-test the release build, and decide whether to drop the unused
-  `INTERNET` permission from `AndroidManifest.xml` (the app makes no network requests; F-Droid lists it as a permission).
+- `INTERNET` stays in the manifest although the app makes no network requests: without it the WebView's `getUserMedia` never
+  opens the microphone (tested on an emulator, the tuner hung on "Listening"). Mention this in the F-Droid merge request.
+- Still to check before opening the merge request: phone-test the release build.
 - If the tag moves, update `commit:` in the recipe below.
 
 ## Draft recipe (`metadata/com.stringhues.app.yml` in your fork of gitlab.com/fdroid/fdroiddata)
