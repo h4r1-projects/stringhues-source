@@ -90,13 +90,12 @@ lint/tmp/
 # Android Profiling
 *.hprof
 
-# Cordova plugins for Capacitor
-capacitor-cordova-android-plugins
+# Cordova plugin module for Capacitor: tracked, so F-Droid can build without the Capacitor CLI (needs Node 22)
 
 # Copied web assets
 app/src/main/assets/public
 
 # Generated Config files
 app/src/main/assets/capacitor.config.json
-app/src/main/assets/capacitor.plugins.json
-app/src/main/res/xml/config.xml
+# app/src/main/assets/capacitor.plugins.json is tracked for the same reason
+# app/src/main/res/xml/config.xml is tracked for the same reason

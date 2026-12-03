@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "sync": "mkdir -p www && cp tuner.html www/index.html && rm -rf www/art && cp -R art www/art && npx cap sync",
+    "assets:android": "mkdir -p android/app/src/main/assets/public && cp tuner.html android/app/src/main/assets/public/index.html && rm -rf android/app/src/main/assets/public/art && cp -R art android/app/src/main/assets/public/art && cp capacitor.config.json android/app/src/main/assets/capacitor.config.json && touch android/app/src/main/assets/public/cordova.js android/app/src/main/assets/public/cordova_plugins.js",
     "apk": "npm run sync && cd android && ./gradlew assembleDebug",
     "test": "node tests/pitch.test.mjs && node tests/phone.test.mjs && node tests/chords.test.mjs && node tests/lifecycle.test.mjs && node tests/room.test.mjs && node tests/intonation.test.mjs",
     "e2e": "cp tuner.html www/index.html && node tests/e2e/run.mjs"
