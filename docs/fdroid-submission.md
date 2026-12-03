@@ -11,7 +11,7 @@ trackers, and Fastlane metadata in `fastlane/metadata/android/en-US/` (title, de
 - Reproducibility: a clean build of the pinned commit using the recipe steps has the same content checksum for every APK entry
   as the published release APK (363 entries), and two clean builds in different folders are byte-identical. The recipe now sets
   `binary:` (the GitHub release asset) and `AllowedAPKSigningKeys` (the release certificate's public SHA-256) so F-Droid can verify.
-- The recipe pins commit `acb39e70ef89dfec73a7a89cf49b6685cbb8e367`, which `v2.0.0` points at. If the tag or commit moves, update
+- The recipe pins commit `1f7969d4d8ab53097a05842748fd59b64f726097`, which `v2.0.0` points at. If the tag or commit moves, update
   `commit:` and rebuild the release asset from the new tag.
 - `INTERNET` stays in the manifest although the app makes no network requests: without it the WebView's `getUserMedia` never
   opens the microphone (tested on an emulator, the tuner hung on "Listening").
@@ -39,7 +39,7 @@ Repo: https://github.com/h4r1-projects/stringhues-source.git
 Builds:
   - versionName: 2.0.0
     versionCode: 1
-    commit: acb39e70ef89dfec73a7a89cf49b6685cbb8e367
+    commit: 1f7969d4d8ab53097a05842748fd59b64f726097
     subdir: android/app
     sudo:
       - apt-get update
